@@ -2,23 +2,23 @@
 // A cabana é só o lado de fora (js/cabana.js: cabana, garagem com a caminhonete e o lago): a mesma vista fica atrás da abertura e da escolha da tralha. Não se entra nela.
 // Trocar de lago recarrega a página já no lago escolhido (a memória do celular não aguenta os dois juntos); a escolha vai pelo caderno e pela sessão.
 import { criarDiario } from './diario.js';
-const CABANA = false; // vira true quando js/cabana.js (a vista externa) entrar; até lá fica a imagem do lago atrás da abertura e da tralha
+const CABANA = false; // vira true quando js/cabana.js (a vista externa) entrar; até lá fica a imagem parada da cabana atrás da abertura e da tralha
 const IDA = 'pesqueiro.ida', poe = v => { try { sessionStorage.setItem(IDA, v); return true; } catch (e) { return false; } };
-const pinta = (cls = '') => `<picture class="${cls}"><source media="(orientation:landscape)" srcset="img/abre_h.webp"><img src="img/abre_v.webp" alt="" draggable="false"></picture>`;
+const pinta = (cls = '') => `<picture class="${cls}"><source media="(orientation:landscape)" srcset="img/cabana_h.webp"><img src="img/cabana_v.webp" alt="" draggable="false"></picture>`;
 
 export async function criarFluxo({ op, Q }) {
   const { LAGOS } = await import('./lagos.js');
   const diario = criarDiario(), lago = LAGOS[globalThis.LAGO] ? globalThis.LAGO : globalThis.LAGO = 'pesqueiro', direto = !!LAGOS[globalThis.IDA];
-  let querTV = 0, onde = direto ? 'indo' : 'abertura', C = null, tela = null, N = null, P = null, lagoOk = 0, muda = null, t = 0, som = null; const F = { lago, diario, get onde() { return onde; }, get tela() { return tela; }, get C() { return C; } };
+  let quer = '', querTV = 0, onde = direto ? 'indo' : 'abertura', C = null, tela = null, N = null, P = null, lagoOk = 0, muda = null, t = 0, som = null; const F = { lago, diario, get onde() { return onde; }, get tela() { return tela; }, get C() { return C; } };
   // ---------- abertura ----------
   const iphone = /iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches, ab = document.createElement('section'); ab.id = 'abre2'; ab.setAttribute('aria-label', 'Abertura');
-  ab.innerHTML = `${pinta()}<div class="tit"><h1>Pesqueiro</h1></div><div class="pe">${direto ? `<p role="status">Indo para ${LAGOS[lago].nome}</p>` : `<div class="dois"><button class="a-ir">Começar</button><button class="a-tv">Jogar na TV</button></div>${iphone ? '<p>Para jogar em tela cheia no iPhone: Compartilhar, depois Adicionar à Tela de Início.</p>' : ''}`}</div>`; document.body.append(ab);
+  ab.innerHTML = `${pinta()}<div class="tit"><h1>Pesqueiro</h1></div><div class="pe">${direto ? `<p role="status">Indo para ${LAGOS[lago].nome}</p>` : `<div class="menu"><button class="a-ir">Jogar</button><button class="a-op" data-ir="varas">Montar a tralha</button><button class="a-op" data-ir="lago">Escolher o lago</button><button class="a-tv">Jogar na TV</button></div>${iphone ? '<p>Para jogar em tela cheia no iPhone: Compartilhar, depois Adicionar à Tela de Início.</p>' : ''}`}</div>`; document.body.append(ab);
   const fundo = document.createElement('div'); fundo.id = 'fundo'; fundo.hidden = true; fundo.innerHTML = pinta(); document.body.append(fundo);
   const cheia = () => { const d = document.documentElement; if (!document.fullscreenElement && document.fullscreenEnabled && matchMedia('(pointer:coarse)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); };
   const some = () => { ab.classList.add('sai'); setTimeout(() => { ab.hidden = true; }, 750); };
-  { const b = ab.querySelector('.a-ir'), v = ab.querySelector('.a-tv'); if (b) b.onclick = () => { cheia(); some(); cabana(); }; if (v) v.onclick = () => { querTV = 1; cheia(); some(); cabana(); }; }
+  { const b = ab.querySelector('.a-ir'), v = ab.querySelector('.a-tv'); const entra = q => { quer = q; cheia(); some(); cabana(); }; if (b) b.onclick = () => entra('jogar'); for (const o of ab.querySelectorAll('.a-op')) o.onclick = () => entra(o.dataset.ir); if (v) v.onclick = () => { querTV = 1; entra(''); }; }
   // ---------- cabana ----------
-  const cabana = () => { onde = 'cabana'; document.querySelector('#painel').style.visibility = 'hidden'; if (tela) { tela.mostra(1); tela.tv(querTV); } fundo.hidden = !!C; if (C) { C.hora(tela.S.clima); C.tamanho(innerWidth, innerHeight); } };
+  const cabana = () => { onde = 'cabana'; document.querySelector('#painel').style.visibility = 'hidden'; if (tela) { tela.mostra(1); tela.tv(querTV); if (quer === 'jogar') tela.jogar(); else if (quer) tela.aba(quer); quer = ''; } fundo.hidden = !!C; if (C) { C.hora(tela.S.clima); C.tamanho(innerWidth, innerHeight); } };
   const lagoDentro = e => { onde = 'lago'; fundo.hidden = true; tela.mostra(0); document.querySelector('#painel').style.visibility = ''; const pesca = P.pesca; Q.equipe = { vara: e.vara, linha: e.linha }; muda(e.clima, true); pesca.arma({ estilo: e.estilo, isca: e.isca, ajuste: e.ajuste }); pesca.comecar(); casa.hidden = false; const tv = P.tv; if (tv) { if (querTV && !tv.on) { querTV = 0; tv.convida(); } else if (tv.lembrado()) tv.liga(true); } if (!ab.hidden) some(); };
   const vai = (e, outro) => { if (outro) { if (!poe(e.lago)) location.hash = e.lago; onde = 'indo'; ab.hidden = false; ab.classList.remove('sai'); ab.querySelector('.pe').innerHTML = `<p role="status">Indo para ${LAGOS[e.lago].nome}</p>`; tela.mostra(0); setTimeout(() => location.reload(), 350); return; } lagoDentro(e); };
   F.cabana = async a => { N = a.N; const iscas = await (await fetch('dados/iscas.json')).json(), { criarTela } = await import('./cabanatela.js');

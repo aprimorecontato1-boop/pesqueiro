@@ -46,6 +46,7 @@ export function criarTela({ raiz, diario, iscas, LAGOS, lagoAtual, aoIr, aoTempo
   // com o lago ainda chegando, o toque já vale: entra assim que ficar pronto
   const outro = () => S.lago !== lagoAtual, botao = () => { ir.querySelector('span').textContent = viva === 2 && !pronto ? `Chegando no lago ${Math.round(carga * 100)}%` : 'Ir pescar'; ir.classList.toggle('espera', viva === 2 && !pronto); };
   const vai = () => { guarda(); if (!outro() && !pronto) { viva = 2; botao(); return; } aoIr(O.escolha(), outro()); };
+  O.jogar = () => vai(); // botão Jogar da abertura: entra com a última tralha usada
   el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; som(); if (b.classList.contains('c-tv')) { O.tv(aoTV()); return; } if (d.aba) O.aba(d.aba); else if (d.vara) O.vara(d.vara); else if (d.isca) O.isca(d.isca); else if (d.linha) O.linha(d.linha); else if (d.lago) O.lago(d.lago); else if (d.tempo) O.tempo(d.tempo); else if (d.aj) { S.ajuste = +d.aj; pinta(); guarda(); } else if (b === ir) vai(); });
   for (const n of ['touchstart', 'touchmove']) corpo.addEventListener(n, e => e.stopPropagation(), { passive: true });
   const ch = $('.c-cheia'); if (document.fullscreenEnabled) { ch.hidden = false; ch.addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); }); }
