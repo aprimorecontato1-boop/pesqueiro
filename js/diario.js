@@ -1,0 +1,37 @@
+// Caderno do pescador: samburá do dia, recordes, álbum, nível e desafios. Fica guardado só neste aparelho (localStorage); se o aparelho não deixar guardar, vale até fechar.
+import { CLASSES, pontos } from './equipe.js';
+const CH = 'pesqueiro.caderno.1', ORD = ['jovem', 'comum', 'trofeu', 'unico'];
+export const NOMES = { tilapia: 'Tilápia', piau: 'Piau', matrinxa: 'Matrinxã', dourado: 'Dourado', tambacu: 'Tambacu', tambaqui: 'Tambaqui', pirarucu: 'Pirarucu', pacu: 'Pacu', tucunare: 'Tucunaré', carpa: 'Carpa', capim: 'Carpa-capim', cabecuda: 'Carpa cabeçuda', pintado: 'Pintado', pirarara: 'Pirarara' };
+const kg = v => v.toFixed(1).replace('.', ',');
+const TITULO = ['Aprendiz de barranco', 'Pescador de fim de semana', 'Amigo da tilápia', 'Mão boa', 'Leitor de água', 'Caçador de tamba', 'Dono do píer', 'Mestre da artificial', 'Lenda do pesqueiro'];
+export const faixa = n => 60 * n * (n + 1); // pontos para passar do nível n
+// desafios: curtos, um de cada tipo por dia, sorteados pela data
+const TIPO = [
+  [['Pegue 3 peixes', 3, () => 1], ['Pegue 5 peixes', 5, () => 1], ['Pegue 2 espécies diferentes', 2, (p, d) => d.dia.filter(q => q.especie === p.especie).length === 1 ? 1 : 0], ['Some 20 kg no samburá', 20, p => p.kg]],
+  [['Um dourado na artificial', 1, p => p.especie === 'dourado'], ['Um piau na vara de mão', 1, p => p.especie === 'piau'], ['Duas tilápias', 2, p => p.especie === 'tilapia'], ['Uma matrinxã', 1, p => p.especie === 'matrinxa'], ['Um tambacu', 1, p => p.especie === 'tambacu'], ['Um tambaqui na ração', 1, p => p.especie === 'tambaqui']],
+  [['Um peixe acima de 10 kg', 1, p => p.kg >= 10], ['Um troféu de qualquer peixe', 1, p => p.classe === 'trofeu' || p.classe === 'unico'], ['Um peixe na chuva', 1, p => ['garoa', 'chuva', 'temporal'].includes(p.clima)], ['Um peixe no fim de tarde', 1, p => p.clima === 'tarde'], ['Um pirarucu', 1, p => p.especie === 'pirarucu'], ['Um peixe com névoa', 1, p => p.clima === 'nevoa']],
+];
+const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const semente = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+const num = (v, d = 0) => Number.isFinite(+v) ? +v : d;
+
+export function criarDiario() {
+  let D = { v: 1, xp: 0, total: 0, rec: {}, data: '', dia: [], feito: [0, 0, 0], ganhou: [0, 0, 0], escolha: {} }; const O = {};
+  // lê com cuidado: caderno velho ou estragado nunca pode travar o jogo
+  try { const q = JSON.parse(localStorage.getItem(CH) || 'null'); if (q && q.v === 1) D = { ...D, xp: Math.max(0, num(q.xp)), total: Math.max(0, num(q.total)), rec: q.rec && typeof q.rec === 'object' ? q.rec : {}, data: String(q.data || ''), dia: Array.isArray(q.dia) ? q.dia.filter(p => p && NOMES[p.especie] && num(p.kg) > 0) : [], feito: [0, 1, 2].map(i => num(q.feito && q.feito[i])), ganhou: [0, 1, 2].map(i => num(q.ganhou && q.ganhou[i])), escolha: q.escolha && typeof q.escolha === 'object' ? q.escolha : {} }; } catch (e) { /* segue com o caderno em branco */ }
+  const salva = () => { try { localStorage.setItem(CH, JSON.stringify(D)); return true; } catch (e) { return false; } };
+  const vira = () => { const h = hoje(); if (D.data !== h) { D.data = h; D.dia = []; D.feito = [0, 0, 0]; D.ganhou = [0, 0, 0]; salva(); } }; vira();
+  const deHoje = () => TIPO.map((l, i) => l[semente(D.data + '#' + i) % l.length]);
+  O.nivel = () => { let n = 1; while (D.xp >= faixa(n)) n++; const a = n > 1 ? faixa(n - 1) : 0; return { n, titulo: TITULO[Math.min(TITULO.length - 1, n - 1)], xp: D.xp, falta: faixa(n) - D.xp, parte: (D.xp - a) / (faixa(n) - a) }; };
+  O.desafios = () => { vira(); return deHoje().map(([t, alvo], i) => ({ texto: t, alvo, feito: Math.min(alvo, D.feito[i]), pronto: D.feito[i] >= alvo })); };
+  /** p: { especie, nome, kg, cm, seg, classe, clima, isca, lago }. Devolve o que mudou, para a tela comemorar */
+  O.pegou = p => {
+    vira(); const n0 = O.nivel().n, q = { especie: p.especie, kg: +p.kg.toFixed(2), cm: p.cm, classe: p.classe, clima: p.clima, lago: p.lago, isca: p.isca, h: Date.now() }; D.dia.push(q); if (D.dia.length > 200) D.dia.shift(); D.total++;
+    const ch = p.lago + ':' + p.especie, velho = D.rec[ch], recorde = !velho || q.kg > velho.kg; if (recorde) D.rec[ch] = { ...q, vezes: (velho ? num(velho.vezes) : 0) + 1, classes: velho && velho.classes || {} }; else velho.vezes = num(velho.vezes) + 1; const c = D.rec[ch].classes; c[p.classe] = num(c[p.classe]) + 1;
+    let xp = pontos(p.especie, p.kg) + (recorde && velho ? 10 : 0); const novos = []; deHoje().forEach(([t, alvo, f], i) => { D.feito[i] += num(f(q, D)); if (D.feito[i] >= alvo && !D.ganhou[i]) { D.ganhou[i] = 1; xp += 40; novos.push(t); } });
+    D.xp += xp; salva(); const n1 = O.nivel(); return { recorde: recorde && !!velho, primeiro: !velho, xp, desafios: novos, subiu: n1.n > n0 ? n1 : null };
+  };
+  O.sambura = () => { vira(); const l = D.dia; return { lista: l.slice().reverse(), n: l.length, soma: l.reduce((a, p) => a + p.kg, 0), maior: l.reduce((a, p) => !a || p.kg > a.kg ? p : a, null) }; };
+  O.recordes = lago => Object.entries(D.rec).filter(([k]) => !lago || k.startsWith(lago + ':')).map(([k, r]) => ({ especie: r.especie, nome: NOMES[r.especie] || '', kg: num(r.kg), classe: ORD.includes(r.classe) ? r.classe : 'comum', lago: k.split(':')[0], data: r.h, vezes: num(r.vezes, 1), classes: r.classes || {} })).filter(r => r.nome).sort((a, b) => b.kg - a.kg);
+  O.escolha = v => { if (v) { D.escolha = { ...D.escolha, ...v }; salva(); } return D.escolha; }; O.total = () => D.total; O.kg = kg; O.classe = c => (CLASSES[c] || CLASSES.comum).nome; O.guarda = salva; return O;
+}

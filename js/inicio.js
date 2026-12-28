@@ -1,0 +1,46 @@
+import './qual.js';
+import { desiste, abriu } from './rede.js'; // antes de tudo: internet que falha
+import * as THREE from './three.module.js';
+import { criarNucleo, criarGravador } from './nucleo.js';
+import { G, tempo, mudaClima, passaClima, nuvemEm, ABRE } from './glob.js';
+const $ = s => document.querySelector(s), celular = matchMedia('(pointer:coarse)').matches, op = new URLSearchParams(location.search + '&' + location.hash.slice(1));
+const cena = new THREE.Scene(), cam = new THREE.PerspectiveCamera(58, 1, .08, 600), Q = { celular }; cam.position.set(.9, 2.5, 5.6); cam.lookAt(.9, 1, -8); cam.layers.enable(1);
+const barra = f => { $('#barra i').style.width = Math.round(f * 100) + '%'; FLUXO && FLUXO.progresso(f); };
+const falha = (e, onde) => { console.error(onde, e); desiste(e, onde); };
+let P = {}, N, grava, roda = false, parado = false;
+// fluxo do jogo: abertura -> cabana -> lago (js/fluxo.js). Os testes automáticos entram direto no lago (#passo=...), como antes; com cabana=1 eles passam pelo fluxo inteiro
+const FLUXO = op.has('cabana') || !op.has('passo') && !op.has('direto') ? await (await import('./fluxo.js')).criarFluxo({ op, Q }) : null;
+async function inicio() {
+  N = await criarNucleo($('#c'), { celular, dpr: +op.get('dpr') || 0 }); if (FLUXO) await FLUXO.cabana({ N, Q, op }); grava = criarGravador(N); Q.N = N; /* foto */ const r = N.r, tam = () => { const w = innerWidth, h = innerHeight; N.tamanho(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); FLUXO && FLUXO.tamanho(w, h); }; addEventListener('resize', tam); tam(); barra(.06);
+  const passo = async (nome, onde, f, ate) => { try { P[nome] = await f(); } catch (e) { falha(e, onde); throw e; } barra(ate); };
+  const a = { renderer: r, scene: cena, cam, Q };
+  await Promise.all([passo('longe', 'fundo', async () => (await import('./longe.js')).criarLonge(a), .45), passo('perto', 'margem', async () => (await import('./perto.js')).criarPerto(a), .65)]);
+  if (P.longe.env) cena.environment = P.longe.env;
+  await passo('estrutura', 'quiosque', async () => (await import('./estrutura.js')).criarEstrutura({ ...a, perto: P.perto }), .70); // estrutura: antes da pescaria, porque muda perto.piso, luzEm e obstaculos
+  P.solBaixo = (await import('./sol.js')).criarSol({ ...a, ...P }); tempo.aoSol = P.solBaixo.muda; mudaClima(op.get('hora') || ABRE, true); // o primeiro quadro já sai nessa hora
+  await passo('cerca', 'cerca', async () => { try { return (await import('./cerca.js')).criarCerca({ ...a, ...P }); } catch (e) { console.warn('sem cerca', e); return null; } }, .72); // cerca no fundo do terreno, onde ele para de andar
+  const sol = new THREE.DirectionalLight(new THREE.Color().setRGB(1, .9505, .8346), 9.49); sol.position.copy(G.uSol.value).multiplyScalar(30); cena.add(sol, sol.target); P.sol = sol;
+  await passo('agua', 'água', async () => (await import('./agua.js')).criarAgua(a), .75);
+  await passo('pesca', 'pescador', async () => (await import('./pescaria.js')).criarPescaria({ ...a, ...P, painel: $('#painel') }), .92);
+  P.tv = (await import('./tv.js')).criarTV({ painel: $('#painel'), P: window.T.P, estado: () => P.pesca.estado() }); // modo TV
+  await passo('margem', 'beira', async () => { try { return await (await import('./margem.js')).criarMargem({ ...a, ...P }); } catch (e) { console.warn('sem beira', e); return null; } }, .93); { const h = op.get('hora') || ABRE; mudaClima(h, true); passaClima(.01); P.solBaixo.comeca(); mudaClima(h, true); } /* a sombra do sol baixo se faz aqui, atrás da barra; a segunda chamada é para clima.js acertar a luz do pescador */ // beira: faixa molhada, pedras, mato alto, taboa, aguapé
+  await passo('vida', 'bichos', async () => { try { return await (await import('./vida.js')).criarVida({ ...a, ...P }); } catch (e) { console.warn('sem bichos', e); return null; } }, .935);
+  await N.aquece(cena, cam); barra(1); roda = true; if (!FLUXO) requestAnimationFrame(quadro);
+}
+let ant = 0, t = 0; const passoFixo = +op.get('passo') || 0;
+function quadro(agora) {
+  requestAnimationFrame(quadro); if (parado || !roda && !(FLUXO && FLUXO.naCabana())) { ant = agora; return; } const real = ant ? (agora - ant) / 1000 : 1 / 60; ant = agora; const dt = passoFixo || Math.min(.05, real); if (FLUXO && FLUXO.naCabana()) { FLUXO.quadro(dt); return; } avanca(dt); if (!passoFixo) { N.ritmo(real); grava.anota(real); }
+}
+function avanca(dt) { t += dt; G.uT.value = t; P.pesca.atualizar(dt, t); P.tv && P.tv.atualizar(); P.perto.atualizar(dt, t); P.longe.atualizar(dt, t); P.agua.atualizar(dt, t); P.solBaixo.atualizar(dt); pisa(); N.escuro = tempo.esc; olha(dt); N.quadro(cena, cam, P.agua.refletir); }
+// onde estão as solas dos pés, para o contato no chão
+function pisa() { const c = window.T && window.T.corpo, s = c && c.pessoa; if (!s || !s.i) return; const h = c.rumo || 0, S = Math.sin(h), Q = Math.cos(h); ['peL', 'peR'].forEach((n, k) => { const p = s.p[s.i[n]]; if (p) G.uPe.value[k].set(c.pos.x - p.x * Q + (p.z + .07) * S, c.pos.y + p.y - .08, c.pos.z - p.x * S - (p.z + .07) * Q); }); }
+// o olho se acostuma: abre na sombra da mata, fecha no claro
+let olho = 1; const oF = new THREE.Vector3();
+function olha(dt) { if (!P.perto.luzEm) return; cam.getWorldDirection(oF); let s = 0; for (const [d, p] of [[1.5, .3], [5, .4], [9, .3]]) { const x = cam.position.x + oF.x * d, z = cam.position.z + oF.z * d; s += p * (z < -9 || Math.abs(x) > 23 || z > 15 ? 1 : P.perto.luzEm(x, z).ceu); } const q = 1 + .22 * Math.max(0, 1 - s * 1.15) + .10 * (1 - nuvemEm(cam.position.x, cam.position.z)); olho += (q - olho) * (1 - Math.exp(-dt / (q > olho ? 1.1 : .55))); N.olho = olho; }
+addEventListener('visibilitychange', () => { parado = document.hidden; ant = 0; });
+$('#entrar').onclick = () => { $('#abre').classList.add('sai'); $('#bt-teste').hidden = !op.has('passo'); /* o botão de teste só aparece nos testes */ P.pesca.comecar && P.pesca.comecar(); setTimeout(() => { $('#abre').hidden = true; }, 800); };
+$('#bt-teste').onclick = () => { $('#t-txt').textContent = grava.texto(); $('#teste').hidden = false; }; $('#t-fecha').onclick = () => { $('#teste').hidden = true; };
+$('#t-copia').onclick = async e => { try { await navigator.clipboard.writeText($('#t-txt').textContent); e.target.textContent = 'Copiado'; } catch (x) { e.target.textContent = 'Segure o texto e copie'; } setTimeout(() => { e.target.textContent = 'Copiar resultado'; }, 2500); };
+window.PV = { FLUXO, get N() { return N; }, P, cena, cam, G, THREE, avanca, para: v => { roda = !v; }, desenha: () => N.quadro(cena, cam, P.agua?.refletir) };
+if (FLUXO) { $('#abre').hidden = true; requestAnimationFrame(quadro); }
+inicio().then(() => { abriu(); $('#abre').classList.add('pronto'); const b = $('#entrar'); b.disabled = false; b.textContent = 'Entrar no lago'; window.PV.pronto = true; FLUXO && FLUXO.lagoPronto({ P, mudaClima, cam }); }).catch(e => { if (!$('#erro').textContent) falha(e, 'início'); if (FLUXO) FLUXO.falhou($('#erro').textContent); });

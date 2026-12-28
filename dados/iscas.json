@@ -1,0 +1,147 @@
+{
+ "obs": "Isca, peixe e tempo de espera. Fonte: research_notes/iscas_e_modalidades.md. 'quem' = chance de cada peixe pegar primeiro e 'ritmo' = multiplicador da espera sao estimativa do jogo, na ordem que as fontes indicam.",
+ "estilos": [
+  {
+   "id": "carretilha",
+   "nome": "Vara e carretilha",
+   "iscas": [
+    {
+     "id": "artificial",
+     "nome": "Isca artificial",
+     "peixe": "Dourado",
+     "especie": "dourado",
+     "escolhe": 1
+    },
+    {
+     "id": "racao",
+     "nome": "Ração na boia",
+     "peixe": "Tambaqui",
+     "especie": "tambaqui",
+     "escolhe": 1
+    },
+    {
+     "id": "chicotinho",
+     "nome": "Chicotinho com miçanga",
+     "peixe": "Tambacu, na cevadeira",
+     "especie": "tambacu",
+     "escolhe": 1,
+     "precisa": "ceva",
+     "ajuste": {
+      "nome": "Fundura da miçanga",
+      "opcoes": [
+       "Na superfície",
+       "A um palmo"
+      ]
+     }
+    },
+    {
+     "id": "fruta",
+     "nome": "Fruta na boia leve",
+     "peixe": "Matrinxã",
+     "especie": "matrinxa",
+     "escolhe": 1
+    },
+    {
+     "id": "viva",
+     "nome": "Tilápia viva",
+     "peixe": "Pirarucu",
+     "especie": "pirarucu",
+     "escolhe": 1
+    }
+   ]
+  },
+  {
+   "id": "mao",
+   "nome": "Vara de mão",
+   "iscas": [
+    {
+     "id": "massa",
+     "nome": "Massa",
+     "peixe": "Tilápia, às vezes piau",
+     "ritmo": {
+      "tilapia": 0.85,
+      "piau": 1.1,
+      "tambaqui": 1
+     },
+     "quem": {
+      "tilapia": 0.76,
+      "piau": 0.18,
+      "tambaqui": 0.06
+     }
+    },
+    {
+     "id": "minhoca",
+     "nome": "Minhoca",
+     "peixe": "Tilápia e piau, pega rápido",
+     "ritmo": {
+      "tilapia": 0.7,
+      "piau": 0.8
+     },
+     "quem": {
+      "tilapia": 0.68,
+      "piau": 0.32
+     }
+    },
+    {
+     "id": "milho",
+     "nome": "Milho verde",
+     "peixe": "Piau, às vezes tilápia",
+     "ritmo": {
+      "tilapia": 1.3,
+      "piau": 0.8,
+      "tambaqui": 1.1
+     },
+     "quem": {
+      "tilapia": 0.24,
+      "piau": 0.71,
+      "tambaqui": 0.05
+     }
+    },
+    {
+     "id": "queijo",
+     "nome": "Queijo",
+     "peixe": "Piau",
+     "ritmo": {
+      "tilapia": 1.5,
+      "piau": 0.9
+     },
+     "quem": {
+      "tilapia": 0.1,
+      "piau": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "id": "espera",
+   "nome": "Vara armada",
+   "obs": "espera: peixe de fundo com a vara no suporte. 'quem' e 'ritmo' sao estimativa do jogo. Especie que ainda nao existe no jogo e ignorada; enquanto nenhuma da lista existe, vale 'provisorio'.",
+   "provisorio": { "pirarucu": 0.6, "tambaqui": 0.4 },
+   "iscas": [
+    { "id": "posta", "nome": "Cabeça e posta de peixe", "curto": "Posta de peixe", "peixe": "Pirarara e pintado", "ritmo": { "pirarara": 0.9, "pintado": 1.1 }, "quem": { "pirarara": 0.64, "pintado": 0.36 } },
+    { "id": "tuvira", "nome": "Tuvira", "peixe": "Pintado, às vezes pirarara", "ritmo": { "pirarara": 1.1, "pintado": 0.85 }, "quem": { "pirarara": 0.32, "pintado": 0.68 } },
+    { "id": "salsicha", "nome": "Salsicha", "peixe": "Pirarara e redondos", "ritmo": { "pirarara": 1, "pintado": 1.3, "pacu": 0.9, "tambaqui": 1 }, "quem": { "pirarara": 0.5, "pintado": 0.12, "pacu": 0.16, "tambaqui": 0.22 } },
+    { "id": "minhocucu", "nome": "Minhocuçu", "peixe": "Pintado e o que vier", "ritmo": { "pirarara": 1, "pintado": 0.9, "pacu": 0.8, "carpa": 0.9 }, "quem": { "pintado": 0.4, "pirarara": 0.26, "pacu": 0.18, "carpa": 0.16 } },
+    { "id": "massa", "nome": "Massa no chuveirinho", "curto": "Massa", "peixe": "Carpa e cabeçuda", "ritmo": { "carpa": 0.9, "cabecuda": 1.1 }, "quem": { "carpa": 0.56, "cabecuda": 0.44 } }
+   ]
+  }
+ ],
+ "peso": {
+  "tilapia": [
+   0.35,
+   1.0,
+   3.2
+  ],
+  "piau": [
+   0.5,
+   1.3,
+   3.2
+  ],
+  "tambaqui": [
+   5,
+   6.5,
+   9
+  ]
+ },
+ "obs2": "escolhe = 1: a escolha vale até o jogador trocar; sem ele, depois do peixe a troca automática de espécie continua. precisa = módulo que tem de estar no jogo para a isca aparecer. ajuste = opções pequenas dentro da própria isca (índice 0, 1...)."
+}

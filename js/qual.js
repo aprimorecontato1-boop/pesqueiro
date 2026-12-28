@@ -1,0 +1,5 @@
+// Qual lago abrir: tem de rodar antes de todo o resto (é o primeiro import de inicio.js), porque os módulos do lago leem globalThis.LAGO ao carregar.
+const op = new URLSearchParams(location.search + '&' + location.hash.slice(1)), le = f => { try { return f(); } catch (e) { return null; } };
+const ida = le(() => sessionStorage.getItem('pesqueiro.ida')) || (/^#[a-z0-9]+$/.test(location.hash) ? location.hash.slice(1) : null), guardado = le(() => JSON.parse(localStorage.getItem('pesqueiro.caderno.1')).escolha.lago);
+le(() => sessionStorage.removeItem('pesqueiro.ida')); globalThis.IDA = ida; // ida: veio da cabana trocando de lago, entra direto
+globalThis.LAGO = String(op.get('lago') || ida || (op.has('passo') ? '' : guardado) || 'pesqueiro');

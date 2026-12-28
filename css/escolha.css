@@ -1,0 +1,14 @@
+/* escolha da modalidade e da isca: mesma cor, fonte e canto dos outros controles */
+.p-esc{position:absolute;left:calc(14px + var(--al));top:calc(64px + var(--at));width:min(312px,calc(100vw - 28px));padding:6px;border-radius:6px;background:rgba(16,22,15,.86);pointer-events:auto;touch-action:none}
+.p-esc .ab{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:4px}
+.p-esc button{pointer-events:auto;min-height:44px;border-radius:6px!important}
+#painel .p-esc .ab button{font:600 17px/1.05 var(--cond);padding:8px 6px;color:#d9d8ca;border-bottom:2px solid rgba(243,241,232,.18);border-radius:6px 6px 0 0!important}
+#painel .p-esc .ab button.on{color:var(--tinta);border-bottom-color:var(--ouro)}
+.p-esc .li{display:grid;gap:2px}
+#painel .p-esc .li button{display:block;width:100%;text-align:left;padding:7px 12px 8px}
+.p-esc .li b{display:block;font:600 20px/1.05 var(--cond)}.p-esc .li small{display:block;font:500 13px/1.2 Barlow,sans-serif;color:#d9d8ca;margin-top:2px}
+.p-esc .li .on{background:rgba(233,198,90,.16)!important}.p-esc .li .on b{color:var(--ouro)}
+.p-esc .li{max-height:calc(100vh - 150px);overflow:auto;touch-action:pan-y}
+.p-esc .aj{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 12px 6px}
+#painel .p-esc .li .aj button{min-height:44px;padding:6px 4px;text-align:center;font:500 14px/1.1 Barlow,sans-serif;color:#d9d8ca;background:rgba(243,241,232,.08)}
+#painel .p-esc .li .aj button.on{color:var(--ouro);background:rgba(233,198,90,.16)}

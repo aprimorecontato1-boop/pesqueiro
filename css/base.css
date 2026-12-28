@@ -1,0 +1,23 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#10160f;color:#f3f1e8;font:500 16px/1.4 Barlow,system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#painel{position:fixed;inset:0;pointer-events:none}
+#abre{position:fixed;inset:0;display:flex;align-items:flex-end;background:#10160f;transition:opacity .7s;padding:0 24px calc(48px + env(safe-area-inset-bottom));z-index:4}
+#abre.pronto{background:linear-gradient(#10160f00 45%,#10160fd9)}
+#abre[hidden]{display:none}
+#abre.sai{opacity:0;pointer-events:none}
+#abre h1{font:600 46px/1 'Barlow Condensed',Barlow,sans-serif;margin:0 0 8px}
+#abre p{margin:0 0 20px;max-width:32ch;color:#d9d8ca}
+#abre button,#teste button{font:600 18px/1 Barlow,sans-serif;color:#141a10;background:#e9c65a;border:0;border-radius:6px;padding:17px 26px;min-width:200px}
+#abre button:disabled{background:#3a4233;color:#c9ccba}
+#barra{height:3px;background:#ffffff26;margin-top:18px;width:min(320px,80vw)}#barra i{display:block;height:100%;width:0;background:#e9c65a;transition:width .3s}
+#abre.pronto #barra{visibility:hidden}
+#erro{color:#ffb9a3;margin-top:14px!important;min-height:1.4em}
+#bt-teste{position:fixed;z-index:3;right:calc(12px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));background:#10160f80;color:#f3f1e8;border:0;border-radius:6px;padding:12px 14px;font:500 14px/1 Barlow,sans-serif}
+#teste{position:fixed;inset:0;background:#0b0f0ae0;display:flex;align-items:center;justify-content:center;padding:20px;z-index:4}
+#teste[hidden]{display:none}
+.cx{max-width:480px;width:100%}.cx h2{font:600 28px/1 'Barlow Condensed',Barlow,sans-serif;margin:0 0 14px}
+#t-txt{white-space:pre-wrap;word-break:break-word;font:400 13px/1.5 ui-monospace,Menlo,monospace;background:#1a2117;padding:14px;border-radius:6px;max-height:50vh;overflow:auto;user-select:text;-webkit-user-select:text}
+.ln{display:flex;gap:10px;flex-wrap:wrap}#t-fecha{background:#3a4233!important;color:#f3f1e8!important}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.cr{font-size:13px;color:#b9bcab;margin:16px 0 0}.cr a{color:#e9c65a}

@@ -1,0 +1,28 @@
+// Casca do peixe: a pele de verdade (fatiada da própria malha) disponível para o processador. Serve para a mão encostar sem furar e sem sobrar vão.
+// Seção em cada altura s do corpo (0 = focinho, 1 = base da cauda): raio em função do ângulo (0 = dorso, +90° = lado esquerdo do peixe, 180° = barriga).
+import { Vector3 as V3 } from './three.module.js';
+import { NE, DS } from './espinha.js';
+const NS = 61, NT = 72, SM = 1.03, PI = Math.PI, TAU = 2 * PI, FATIAS = new WeakMap();
+function fatia(g) { // corta a malha do corpo em planos e guarda o contorno de cada fatia
+  if (FATIAS.has(g)) return FATIAS.get(g); const R = new Float32Array(NS * NT), p = g.attributes.position, ix = g.index, gr = g.groups[0] || { start: 0, count: ix.count }, f = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+  const risca = (k, a, b) => { const n = 1 + Math.ceil(Math.hypot(a[0] - b[0], a[1] - b[1]) / .002); for (let i = 0; i <= n; i++) { const u = i / n, y = a[0] + (b[0] - a[0]) * u, z = a[1] + (b[1] - a[1]) * u, r = Math.hypot(y, z), t = Math.floor(((Math.atan2(z, y) + TAU) % TAU) / TAU * NT + .5) % NT; if (r > R[k * NT + t]) R[k * NT + t] = r; } };
+  for (let i = gr.start; i < gr.start + gr.count; i += 3) { for (let j = 0; j < 3; j++) { const v = ix.getX(i + j); f[j][0] = p.getX(v); f[j][1] = p.getY(v); f[j][2] = p.getZ(v); } const x0 = Math.min(f[0][0], f[1][0], f[2][0]), x1 = Math.max(f[0][0], f[1][0], f[2][0]);
+    for (let k = Math.max(0, Math.ceil(x0 / SM * (NS - 1))); k <= Math.min(NS - 1, Math.floor(x1 / SM * (NS - 1))); k++) { const x = k * SM / (NS - 1), c = []; for (let j = 0; j < 3; j++) { const a = f[j], b = f[(j + 1) % 3]; if ((a[0] - x) * (b[0] - x) <= 0 && a[0] !== b[0]) { const u = (x - a[0]) / (b[0] - a[0]); c.push([a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u]); } } if (c.length >= 2) risca(k, c[0], c[1]); } }
+  for (let k = 0; k < NS; k++) { // pedaços do contorno sem ponto: preenche entre os vizinhos
+    const L = R.slice(k * NT, k * NT + NT), ok = []; for (let t = 0; t < NT; t++) if (L[t] > 0) ok.push(t); if (!ok.length) { if (k) for (let t = 0; t < NT; t++) R[k * NT + t] = R[(k - 1) * NT + t] * .8; continue; }
+    for (let j = 0; j < ok.length; j++) { const a = ok[j], b = ok[(j + 1) % ok.length], n = (b - a + NT) % NT || NT; for (let i = 1; i < n; i++) R[k * NT + (a + i) % NT] = L[a] + (L[b] - L[a]) * i / n; } }
+  FATIAS.set(g, R); return R;
+}
+export function criarCasca({ g, C, X, T, La, perfil }) {
+  let R; if (g && g.index && g.groups.length) R = fatia(g); else { R = new Float32Array(NS * NT); for (let k = 0; k < NS; k++) { const s = Math.min(1, k * SM / (NS - 1)), a = perfil(s, 1), b = -perfil(s, 2), w = perfil(s, 3); for (let t = 0; t < NT; t++) { const c = Math.cos(t / NT * TAU), n = Math.sin(t / NT * TAU), h = c > 0 ? a : b; R[k * NT + t] = 1 / Math.hypot(c / h, n / w); } } }
+  const raio = (s, t) => { const a = Math.min(NS - 1.001, Math.max(0, s / SM * (NS - 1))), i = Math.floor(a), u = a - i, b = ((t % TAU + TAU) % TAU) / TAU * NT, j = Math.floor(b), v = b - j, o = i * NT, n = o + NT, j0 = j % NT, j1 = (j + 1) % NT; return ((R[o + j0] * (1 - v) + R[o + j1] * v) * (1 - u) + (R[n + j0] * (1 - v) + R[n + j1] * v) * u) * C; };
+  const x = new V3(), tt = new V3(), l = new V3(), u = new V3(), d = new V3(), e1 = new V3(), O = { s: 0, t: 0, raio };
+  const quadro = s => { const f = Math.min(NE - 1.001, Math.max(0, s / DS)), i = Math.floor(f), k = f - i; x.lerpVectors(X[i], X[i + 1], k); tt.lerpVectors(T[i], T[i + 1], k).normalize(); if (s < 0) x.addScaledVector(tt, s * C); l.lerpVectors(La[i], La[i + 1], k); l.addScaledVector(tt, -l.dot(tt)).normalize(); u.crossVectors(l, tt); };
+  /** distância com sinal de um ponto do mundo até a pele (negativa = dentro). Deixa em O.s e O.t onde foi. */
+  O.dist = (w, perto) => { let s = perto; if (s === undefined) { let m = 1e9, i = 0; for (let k = 0; k < NE; k++) { const a = X[k], q = (a.x - w.x) ** 2 + (a.y - w.y) ** 2 + (a.z - w.z) ** 2; if (q < m) { m = q; i = k; } } s = i * DS; } for (let k = 0; k < 2; k++) { quadro(s); d.subVectors(w, x); s = Math.min(1.25, Math.max(-.05, s + d.dot(tt) / C)); } quadro(s); d.subVectors(w, x); const y = d.dot(u), z = d.dot(l), r = Math.hypot(y, z), t = Math.atan2(z, y); O.s = s; O.t = t; if (s < .002) return Math.hypot(r, Math.max(0, -s * C)); if (s > SM) return Math.abs(z) - .004 * C; const a = raio(s, t), dt = .05; if (r - a > .05) return r - a; const g1 = (raio(s, t + dt) - raio(s, t - dt)) / (2 * dt) / Math.max(a, 1e-4), g2 = (raio(s + .012, t) - raio(s - .012, t)) / (.024 * C); return (r - a) / Math.sqrt(1 + g1 * g1 + g2 * g2); };
+  /** ponto da pele em (s, t): posição, normal para fora, direção em volta (t crescendo) e direção para a cauda */
+  O.ponto = (s, t, p, n, dt, ds) => { const e = .06; quadro(s); const a = raio(s, t), c = Math.cos(t), k = Math.sin(t); p.copy(x).addScaledVector(u, a * c).addScaledVector(l, a * k); const a1 = raio(s, t + e), a0 = raio(s, t - e); dt.set(0, 0, 0).addScaledVector(u, a1 * Math.cos(t + e) - a0 * Math.cos(t - e)).addScaledVector(l, a1 * Math.sin(t + e) - a0 * Math.sin(t - e)).normalize(); const g2 = (raio(s + .02, t) - raio(s - .02, t)) / (.04 * C); ds.copy(tt).addScaledVector(u, g2 * c).addScaledVector(l, g2 * k); ds.addScaledVector(dt, -ds.dot(dt)).normalize(); n.crossVectors(dt, ds); if (n.dot(e1.set(0, 0, 0).addScaledVector(u, c).addScaledVector(l, k)) < 0) n.negate(); return p; };
+  /** 1 dorso, 2 barriga, 3 meia largura da seção, em metros */
+  O.meia = (s, k) => k === 1 ? raio(s, 0) : k === 2 ? raio(s, PI) : Math.max(raio(s, PI / 2), raio(s, PI / 2 + .3) * .955, raio(s, PI / 2 - .3) * .955); O.eixo = s => { quadro(s); return { p: x, t: tt, l, u }; };
+  return O;
+}

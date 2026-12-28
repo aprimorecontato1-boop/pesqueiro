@@ -1,0 +1,103 @@
+/* Tela da pesca: pouca coisa, legível no sol, sem tapar o lago */
+#painel{--tinta:#f3f1e8;--ouro:#e9c65a;--alerta:#ff7a4d;--escuro:#10160f;--al:env(safe-area-inset-left,0px);--ar:env(safe-area-inset-right,0px);--at:env(safe-area-inset-top,0px);--ab:env(safe-area-inset-bottom,0px);--cond:'Barlow Condensed','Arial Narrow',sans-serif;z-index:1;opacity:0;transition:opacity .6s}
+#painel.v{opacity:1}
+#painel [hidden]{display:none!important}
+#painel button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;-webkit-appearance:none;appearance:none}
+#painel:not(.v) *{pointer-events:none!important}
+.p-toque{position:absolute;inset:0;pointer-events:auto;touch-action:none}
+
+/* alavanca: nasce onde o polegar encosta */
+.p-anda{position:absolute;left:0;top:0;width:116px;height:116px;margin:-58px 0 0 -58px;border-radius:50%;border:1.5px solid rgba(243,241,232,.42);background:rgba(16,22,15,.14);opacity:.0;transition:opacity .18s;will-change:transform}
+.p-anda i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:rgba(243,241,232,.72)}
+.p-anda.v{opacity:1}.p-anda.desc{opacity:.34;transition:opacity .8s}
+
+/* botão do polegar direito */
+.p-acao{position:absolute;right:calc(24px + var(--ar));bottom:calc(34px + var(--ab));width:104px;height:104px;border-radius:50%;pointer-events:auto;touch-action:none;display:grid;place-items:center;color:var(--tinta);transition:transform .1s,opacity .25s}
+.p-acao svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.p-acao circle{fill:none;stroke-width:3}
+.p-acao .fu{fill:rgba(16,22,15,.5);stroke:rgba(243,241,232,.5);stroke-width:1.5;transition:fill .12s,stroke .12s}
+.p-acao .an{stroke:var(--ouro);stroke-width:5;stroke-linecap:round;stroke-dasharray:0 400;opacity:0}
+.p-acao .an.v{opacity:1}
+.p-acao span{position:relative;font:600 19px/1 var(--cond);letter-spacing:.01em;text-shadow:0 1px 5px rgba(0,0,0,.45)}
+.p-acao.ap{transform:scale(.95)}.p-acao.ap .fu{fill:rgba(16,22,15,.68)}
+.p-acao.ja .fu{fill:var(--ouro);stroke:var(--ouro)}.p-acao.ja span{color:#141a10;text-shadow:none;font-size:27px}.p-acao.ja{animation:p-bate .34s infinite alternate ease-in-out}
+.p-acao.fora{opacity:0;pointer-events:none}
+@keyframes p-bate{to{transform:scale(1.09)}}
+
+/* freio: cinco traços, do mais solto ao mais preso */
+.p-freio{position:absolute;right:calc(52px + var(--ar));bottom:calc(152px + var(--ab));width:52px;padding:6px 0 4px;pointer-events:auto;touch-action:none;display:grid;justify-items:center;gap:0;opacity:0;transition:opacity .3s;margin-right:-2px}
+.p-freio.v{opacity:1}.p-freio:not(.v){pointer-events:none}
+.p-freio b{display:grid;place-items:center;height:22px;width:52px}
+.p-freio b::after{content:'';display:block;height:5px;border-radius:3px;background:rgba(243,241,232,.34);box-shadow:0 0 0 1px rgba(16,22,15,.22);transition:background .15s}
+.p-freio b:nth-child(1)::after{width:40px}.p-freio b:nth-child(2)::after{width:34px}.p-freio b:nth-child(3)::after{width:28px}.p-freio b:nth-child(4)::after{width:22px}.p-freio b:nth-child(5)::after{width:16px}
+.p-freio b.on::after{background:var(--tinta)}.p-freio.forte b.on::after{background:var(--ouro)}
+.p-freio span{font:500 15px/1 var(--cond);margin-top:5px;text-shadow:0 1px 5px rgba(0,0,0,.7)}
+
+/* arco da tensão, colado na ponta da vara */
+.p-arco{position:absolute;left:0;top:0;width:96px;height:96px;margin:-48px 0 0 -48px;opacity:0;transition:opacity .3s;will-change:transform}
+.p-arco.v{opacity:1}
+.p-arco svg{width:100%;height:100%;overflow:visible}
+.p-arco path{fill:none;stroke-linecap:round;stroke-width:3.5}
+.p-arco .f{stroke:rgba(243,241,232,.3)}.p-arco .c{stroke:var(--tinta)}.p-arco .l{stroke:rgba(16,22,15,.35);stroke-width:5.5}
+.p-arco span{position:absolute;left:50%;top:-18px;transform:translateX(-50%);font:600 17px/1 var(--cond);font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 1px 5px rgba(0,0,0,.75)}
+
+/* frases */
+.p-dica{position:absolute;left:28px;right:28px;top:calc(76px + var(--at));text-align:center;font:600 23px/1.15 var(--cond);text-shadow:0 1px 3px rgba(0,0,0,.65),0 2px 14px rgba(0,0,0,.6);opacity:0;transition:opacity .2s;text-wrap:balance}
+.p-dica.v{opacity:1}
+.p-fim{position:absolute;left:24px;right:24px;top:calc(15% + var(--at));text-align:center;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s;text-shadow:0 1px 3px rgba(0,0,0,.6),0 3px 20px rgba(0,0,0,.6)}
+.p-fim.v{opacity:1;transform:none}
+.p-fim b{display:block;font:600 44px/1 var(--cond)}.p-fim span{display:block;margin-top:6px;font:500 18px/1.3 Barlow,sans-serif;text-wrap:balance}
+
+/* durante o salto só fica o arco; o botão continua valendo */
+.p-mini{position:absolute;right:calc(28px + var(--ar));bottom:calc(152px + var(--ab));max-width:210px;text-align:right;font:600 18px/1.15 var(--cond);text-shadow:0 1px 3px rgba(0,0,0,.7),0 1px 10px rgba(0,0,0,.6);opacity:0;transition:opacity .2s;pointer-events:none}
+.p-mini.v{opacity:1}
+.salto .p-acao,.salto .p-freio,.salto .p-anda,.salto .p-topo,.salto .p-dica,.salto .p-arco span{opacity:0!important;transition:opacity .16s}
+
+/* topo: isca da vez e som */
+.p-topo{position:absolute;left:calc(14px + var(--al));top:calc(12px + var(--at));display:flex;gap:8px;transition:opacity .3s}
+.p-topo.fora{opacity:0}.p-topo.fora button{pointer-events:none}
+.p-topo button{pointer-events:auto;min-height:44px;border-radius:6px;background:rgba(16,22,15,.5)}
+.p-isca{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:12px;padding:6px 13px 7px!important;text-align:left}
+.p-isca b{display:block;font:600 20px/1 var(--cond)}.p-isca small{display:block;font:500 13px/1.1 Barlow,sans-serif;color:#d9d8ca;margin-top:2px}
+.p-topo svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+.p-clima{width:44px;display:grid;place-items:center}.p-clima[hidden]{display:none}.p-clima .sol,.p-clima .tarde,.p-clima .nevoa,.p-clima .chuva{display:none}.p-clima[data-c=sol] .sol,.p-clima[data-c=tarde] .tarde,.p-clima[data-c=nevoa] .nevoa,.p-clima[data-c=chuva] .chuva{display:inline}
+.p-som{width:44px;display:grid;place-items:center}.p-som .x{display:none}.p-som.mudo .o{display:none}.p-som.mudo .x{display:inline}
+
+/* resultado: uma faixa embaixo, o peixe fica livre */
+.p-res{position:absolute;left:0;right:0;bottom:0;padding:70px calc(24px + var(--ar)) calc(30px + var(--ab)) calc(24px + var(--al));background:linear-gradient(rgba(16,22,15,0),rgba(16,22,15,.78) 55%);display:grid;grid-template-columns:1fr auto;align-items:end;gap:4px 16px;opacity:0;transform:translateY(14px);transition:opacity .45s,transform .45s;pointer-events:none}
+.p-res.v{opacity:1;transform:none}.p-res.v button{pointer-events:auto}
+.p-res h2{margin:0;font:600 26px/1 var(--cond)}
+.p-res strong{display:block;font:600 66px/.9 var(--cond);font-variant-numeric:tabular-nums;margin-top:4px}.p-res strong small{font-size:30px;margin-left:5px}
+.p-res p{margin:6px 0 0;font:500 16px/1.25 Barlow,sans-serif;color:#d9d8ca}
+.p-res button{font:600 19px/1 Barlow,sans-serif!important;color:#141a10!important;background:var(--ouro)!important;border-radius:6px;padding:17px 22px!important}
+#painel button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* ceva */
+.p-ceva{position:absolute;right:calc(41px + var(--ar));bottom:calc(152px + var(--ab));width:70px;height:70px;border-radius:50%!important;pointer-events:none;touch-action:none;background:rgba(16,22,15,.5)!important;box-shadow:inset 0 0 0 1.5px rgba(243,241,232,.5);font:600 18px/1 var(--cond)!important;color:var(--tinta)!important;text-shadow:0 1px 5px rgba(0,0,0,.45);opacity:0;transition:opacity .25s,transform .1s}.p-ceva.v{opacity:1;pointer-events:auto}.p-ceva:active{transform:scale(.95)}
+.salto .p-ceva{opacity:0!important;transition:opacity .16s}
+@media (orientation:landscape){.p-ceva{right:calc(146px + var(--ar));bottom:calc(20px + var(--ab))}}
+@media (orientation:landscape){.p-dica{top:calc(66px + var(--at));left:26%;right:26%}.p-fim{top:calc(9% + var(--at))}.p-freio{right:calc(146px + var(--ar));bottom:calc(20px + var(--ab))}}
+@media (prefers-reduced-motion:reduce){.p-acao.ja{animation:none}}
+/* céu claro de névoa ou chuva: fundo escuro atrás das letras de cima */
+#painel.palido .p-topo button{background:rgba(16,22,15,.56)}.palido .p-isca small{color:#f0efe4}.palido .p-dica{text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 16px rgba(0,0,0,.55)}
+/* modo foto (js/foto.js) */
+.f-toque{position:absolute;inset:0;touch-action:none;pointer-events:none}.f-toque.v{pointer-events:auto}
+.p-res.foto{display:block;padding:48px calc(16px + var(--ar)) calc(18px + var(--ab)) calc(16px + var(--al))}
+.f-info{display:grid;grid-template-columns:1fr auto;align-items:end;column-gap:14px}.f-info h2{grid-area:1/1}.f-info p{grid-area:2/1;margin-top:5px!important}.f-info strong{grid-area:1/2/3/3;font-size:48px!important;line-height:.86!important;margin:0!important}.f-info strong small{font-size:23px!important}
+.f-lin{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}
+.f-modo{display:flex;border-radius:6px;background:rgba(16,22,15,.62);box-shadow:inset 0 0 0 1.5px rgba(243,241,232,.42)}
+.p-res.foto button,.f-barra button{height:46px;padding:0 15px!important;border-radius:6px!important;font:600 17px/1 Barlow,sans-serif!important;white-space:nowrap;touch-action:manipulation}
+.p-res.foto .f-modo button,.f-barra .f-modo button{flex:1;padding:0 6px!important;color:var(--tinta)!important;background:none!important}
+.p-res.foto .f-modo button[aria-pressed=true],.f-barra .f-modo button[aria-pressed=true]{color:#141a10!important;background:var(--tinta)!important}
+.p-res.foto .f-foto,.f-barra .f-foto{color:var(--tinta)!important;background:rgba(16,22,15,.62)!important;box-shadow:inset 0 0 0 1.5px rgba(243,241,232,.42)}
+.f-barra{position:absolute;left:0;right:0;bottom:0;display:none;grid-template-columns:1fr auto auto;gap:8px;padding:0 calc(16px + var(--ar)) calc(18px + var(--ab)) calc(16px + var(--al));pointer-events:none}
+.f-sem .f-barra{display:grid}.f-sem .f-barra button{pointer-events:auto}.f-barra .f-volta{color:#141a10!important;background:var(--ouro)!important}
+.p-cam{width:44px;display:grid;place-items:center}
+.p-topo.fora.so-cam{opacity:1}.p-topo.fora.so-cam button:not(.p-cam){opacity:0}.p-topo.fora.so-cam .p-cam{pointer-events:auto}
+#painel.f-sem :is(.p-acao,.p-freio,.p-anda,.p-topo,.p-dica,.p-arco,.p-ceva,.p-senta,.p-cadeira),#painel.f-sem :is(.p-acao,.p-freio,.p-anda,.p-topo,.p-ceva,.p-senta,.p-cadeira) *{opacity:0!important;pointer-events:none!important}
+.f-leg{position:absolute;left:16px;right:16px;bottom:calc(16px + var(--ab));text-align:center;font:600 19px/1.1 var(--cond);letter-spacing:.01em;text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 12px rgba(0,0,0,.55);opacity:0;transition:opacity .25s;pointer-events:none}
+.f-dica{position:absolute;left:28px;right:28px;top:calc(22px + var(--at));text-align:center;font:600 21px/1.15 var(--cond);text-shadow:0 1px 3px rgba(0,0,0,.7),0 0 14px rgba(0,0,0,.6);opacity:0;transition:opacity .3s;pointer-events:none;text-wrap:balance}.f-dica.v{opacity:1}
+#painel.f-on:not(.f-limpa) .f-dica{padding-right:74px;padding-left:74px}
+#painel.f-limpa .f-leg{opacity:1}#painel.f-limpa :is(.p-res,.f-barra){opacity:0;transition:opacity .2s}#painel.f-limpa :is(.p-res,.p-topo,.f-barra) button{pointer-events:none!important}
+.foto-limpa #bt-teste{visibility:hidden}
+@media (orientation:landscape){.p-res.foto{display:flex;align-items:end;justify-content:space-between;gap:20px;padding-top:40px;padding-bottom:calc(12px + var(--ab))}.f-lin{display:flex;margin:0}.p-res.foto button,.f-barra button{height:44px;padding:0 13px!important;font-size:16px!important}.p-res.foto .f-modo button,.f-barra .f-modo button{min-width:62px}.f-lugar button{min-width:72px!important}.f-info strong{font-size:42px!important}.f-barra{justify-content:end;grid-template-columns:auto auto auto;padding-bottom:calc(12px + var(--ab))}}
+@media (orientation:landscape){#painel.f-on:not(.f-limpa) .f-dica,#painel.f-on.f-limpa .f-dica{left:calc(24px + var(--al,0px));right:auto;max-width:230px;text-align:left;padding:0;font-size:19px}}

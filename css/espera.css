@@ -1,0 +1,14 @@
+/* vara armada (js/espera.js): mesmas cores, fontes e cantos de painel.css */
+.p-esc .ab{grid-template-columns:1fr 1fr 1fr} /* três modalidades */
+.p-acao.esp span{max-width:92px;text-align:center}
+#painel .p-acao.esp.ja span{font-size:24px}
+#painel .p-esp{position:absolute;right:calc(137px + var(--ar));bottom:calc(64px + var(--ab));min-width:88px;min-height:44px;padding:0 12px;border-radius:6px;background:rgba(16,22,15,.5);color:var(--tinta);font:600 19px/1 var(--cond);text-shadow:0 1px 5px rgba(0,0,0,.45);pointer-events:auto;touch-action:none;white-space:nowrap}
+/* aviso da vara na beira da tela, com a seta para o lado em que ela está */
+#painel .p-avisa{position:absolute;left:0;top:0;min-height:44px;padding:0 13px;border-radius:6px;background:rgba(16,22,15,.62);color:var(--tinta);font:600 19px/1 var(--cond);display:flex;align-items:center;gap:8px;pointer-events:auto;touch-action:none;opacity:0;transition:opacity .2s;white-space:nowrap;will-change:transform}
+#painel .p-avisa.v{opacity:1}#painel .p-avisa:not(.v){pointer-events:none}
+#painel .p-avisa i{width:0;height:0;border:7px solid transparent;border-left:11px solid currentColor;border-right:0;order:2}
+#painel .p-avisa.esq i{order:0;border-right:11px solid currentColor;border-left:0}
+#painel .p-avisa.forte{background:var(--ouro);color:#141a10;text-shadow:none}
+.salto .p-esp,.salto .p-avisa{opacity:0!important;pointer-events:none!important}
+#painel.f-sem :is(.p-esp,.p-avisa){opacity:0!important;pointer-events:none!important}
+@media (orientation:landscape){#painel .p-esp{right:calc(232px + var(--ar));bottom:calc(33px + var(--ab))}}
