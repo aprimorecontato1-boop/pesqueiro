@@ -2,7 +2,7 @@
 import * as THREE from './three.module.js';
 import { bin } from './pacote.js';
 import { noMundo } from './glob.js';
-import { proporcao, FAIXA } from './tamanho.js'; // redondos: do filhote ao gigante
+import { proporcao, FAIXA, gordura } from './tamanho.js'; // redondos: do filhote ao gigante
 const guarda = new Map(), tl = new THREE.TextureLoader();
 // na placa de vídeo ficam só as duas últimas espécies: dispose solta a cópia da placa e o three.js reenvia sozinho se ela voltar a aparecer
 const ordem = []; function alivia(id) { const k = ordem.indexOf(id); if (k >= 0) ordem.splice(k, 1); ordem.push(id); while (ordem.length > 2) { const v = guarda.get(ordem.shift()); v && v.then(f => { for (const t of [f.cor, f.nor, f.met]) t.dispose(); }, () => {}); } }
@@ -23,8 +23,9 @@ const lin = (r, g, b) => [r, g, b].map(v => (v /= 255) < .04045 ? v / 12.92 : Ma
 // [tom, força, claridade, pintas, sobe o escuro] para o corpo e [tom, força, claridade, 0, sobe o escuro] para as nadadeiras. O tom não clareia: troca a cor e guarda a luz do desenho. O modelo é o adulto.
 const IDADE = {
   tambaqui: { jovem: [lin(168, 176, 150), .45, 1.03, 0, .016], nadJ: [lin(120, 112, 84), .35, 1, 0, .012], velho: [lin(92, 93, 98), .42, .84, 0, 0], nadV: [lin(26, 25, 27), .3, .85] }, // novo é prateado-esverdeado com o preto fraco; velho puxa para chumbo
-  tambacu: { jovem: [lin(178, 180, 166), .42, 1.02, .16, .014], nadJ: [lin(168, 100, 56), .28, 1, 0, .012], velho: [lin(88, 86, 90), .40, .84, 0, 0], nadV: [lin(28, 26, 26), .35, .85] },
+  tambacu: { jovem: [lin(178, 180, 166), .42, 1.02, .16, .014], nadJ: [lin(70, 72, 62), .28, 1, 0, .012], velho: [lin(88, 86, 90), .40, .84, 0, 0], nadV: [lin(28, 26, 26), .35, .85] },
   pacu: { jovem: [lin(196, 200, 194), .45, .94, .42, .004], nadJ: [lin(206, 84, 34), .42, .82, 0, 0], velho: [lin(96, 86, 92), .45, .80, 0, 0], nadV: [lin(96, 70, 40), .40, .82] }, // novo: prata com pintas apagadas e nadadeira laranja (com 5 cm é vermelha)
+  tucunare: { jovem: [lin(186, 172, 96), .30, .94, 0, .004], nadJ: [lin(190, 130, 60), .15], velho: [lin(204, 160, 40), .42, .92, 0, 0], nadV: [lin(196, 104, 40), .18, .95] }, // artificial: novo é oliva-amarelado; grande fica amarelo-ouro
   geral: { jovem: [lin(196, 198, 190), .22, 1, 0, .004], nadJ: [lin(180, 176, 160), .15], velho: [lin(96, 90, 80), .20, .90, 0, 0], nadV: [lin(70, 64, 56), .15, .92] },
 };
 function tintaIdade(id, cor, nad) { const T = IDADE[id] || IDADE.geral, a = Math.abs(cor), q = nad ? (cor < 0 ? T.nadJ : T.nadV) : cor < 0 ? T.jovem : T.velho, l = q[0][0] * .3 + q[0][1] * .59 + q[0][2] * .11; return { uTin: { value: new THREE.Vector4(q[0][0] / l, q[0][1] / l, q[0][2] / l, q[1] * a) }, uIda: { value: new THREE.Vector3(1 + ((q[2] ?? 1) - 1) * a, (q[3] || 0) * a, (q[4] || 0) * a) } }; }
@@ -32,15 +33,18 @@ function tintaIdade(id, cor, nad) { const T = IDADE[id] || IDADE.geral, a = Math
 function noTamanho(F, id, kg) {
   const p = proporcao(id, kg), g0 = F.g, C = F.C, op = C.op || .3, A = g0.attributes.position, N0 = g0.attributes.normal, R0 = g0.attributes.aRaiz, n = A.count, P = new Float32Array(n * 3), N = new Int8Array(n * 4), R = new Float32Array(n * 4), ix = g0.index.array, G = g0.groups, tipo = new Uint8Array(n), raiz = new Int32Array(n);
   const kr = (1 - op * p.cabeca) / (1 - op), X = x => x < op ? x * p.cabeca : x < 1 ? op * p.cabeca + (x - op) * kr : x, K = x => 1 + (p.largo - 1) * (.6 + .4 * Math.min(1, Math.max(0, x / op))); // a cabeça afina menos que o corpo
+  // peixefis: barriga e flancos enchem com o peso; papada e nuca um pouco; pedúnculo não
+  let vol = 0; for (let i = G[0].start; i < G[0].start + G[0].count; i += 3) { const a = ix[i], b = ix[i + 1], c = ix[i + 2]; vol += (A.getX(a) * (A.getY(b) * A.getZ(c) - A.getZ(b) * A.getY(c)) - A.getY(a) * (A.getX(b) * A.getZ(c) - A.getZ(b) * A.getX(c)) + A.getZ(a) * (A.getX(b) * A.getY(c) - A.getY(b) * A.getX(c))) / 6; }
+  const gd = gordura(id, kg, Math.abs(vol)) || [0, 0, 0, 0], sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, pap = FAIXA[id].jeito === 'redondo' ? 0 : .35 /* rosto aprovado pelo dono: no redondo nada muda até a guelra */, Wx = x => (pap * sm(op * .45, op * .9, x) + (1 - pap) * sm(pap ? op * .85 : op, op + .16, x)) * (1 - sm(.60, .99, x)), Wn = x => sm(op, op + .12, x) * (1 - sm(op + .12, .75, x)), Wp = x => sm(.68, .84, x) * (1 - sm(.93, 1.02, x)), GY = (x, y) => 1 + (y < 0 ? gd[0] * Wx(x) : gd[2] * Wn(x)) + gd[3] * Wp(x), GZ = x => 1 + gd[1] * Wx(x) + gd[3] * Wp(x);
   for (let k = 0; k < G.length; k++) for (let i = G[k].start; i < G[k].start + G[k].count; i++) tipo[ix[i]] = k; for (let i = 0; i < n; i++) raiz[i] = i;
   if (G[1]) for (let i = G[1].start; i < G[1].start + G[1].count; i += 6) { const a = Math.min(ix[i], ix[i + 1], ix[i + 2]), b = Math.max(ix[i], ix[i + 1], ix[i + 2]); if (b - a > 1) { raiz[b] = raiz[a]; raiz[b + 1] = raiz[a + 1]; } } // cada raio da nadadeira sabe onde nasce
   const L = [0, 0, 0], olhos = [[0, 0, 0, 0], [0, 0, 0, 0]]; for (let i = 0; i < n; i++) if (tipo[i] === 2) { const o = olhos[A.getZ(i) > 0 ? 0 : 1]; o[0] += A.getX(i); o[1] += A.getY(i); o[2] += A.getZ(i); o[3]++; } for (const o of olhos) for (let k = 0; k < 3; k++) o[k] /= o[3] || 1;
   let comp = 1;
   for (let i = 0; i < n; i++) {
     const x = A.getX(i), y = A.getY(i), z = A.getZ(i), t = tipo[i]; let ax = N0.getX(i), ay = N0.getY(i), az = N0.getZ(i);
-    if (t === 0) { L[0] = X(x); L[1] = y * p.alto; L[2] = z * K(x); ax /= x < op ? p.cabeca : kr; ay /= p.alto; az /= K(x); const m = Math.hypot(ax, ay, az) || 1; ax /= m; ay /= m; az /= m; }
-    else { const o = t === 2 ? olhos[z > 0 ? 0 : 1] : null, rx = o ? o[0] : A.getX(raiz[i]), ry = o ? o[1] : A.getY(raiz[i]), rz = o ? o[2] : A.getZ(raiz[i]), e = o ? p.olho : p.nad; L[0] = X(rx) + (x - rx) * e; L[1] = ry * p.alto + (y - ry) * e; L[2] = rz * K(rx) + (z - rz) * e; if (t === 1) comp = Math.max(comp, L[0]); }
-    P.set(L, i * 3); N[i * 4] = Math.round(ax * 127); N[i * 4 + 1] = Math.round(ay * 127); N[i * 4 + 2] = Math.round(az * 127); const w = R0.getW(i); if (w) { R[i * 4] = X(R0.getX(i)); R[i * 4 + 1] = R0.getY(i) * p.alto; R[i * 4 + 2] = R0.getZ(i) * K(R0.getX(i)); R[i * 4 + 3] = w; }
+    if (t === 0) { L[0] = X(x); const gy = GY(x, y), gz = GZ(x), e = .004; ax = ax / (x < op ? p.cabeca : kr) - (ay * y * (GY(x + e, y) - GY(x - e, y)) / gy + az * z * (GZ(x + e) - GZ(x - e)) / gz) / (2 * e); L[1] = y * p.alto * gy; L[2] = z * K(x) * gz; ay /= p.alto * gy; az /= K(x) * gz; /* peixefis: a luz acompanha a forma nova */ const m = Math.hypot(ax, ay, az) || 1; ax /= m; ay /= m; az /= m; }
+    else { const o = t === 2 ? olhos[z > 0 ? 0 : 1] : null, rx = o ? o[0] : A.getX(raiz[i]), ry = o ? o[1] : A.getY(raiz[i]), rz = o ? o[2] : A.getZ(raiz[i]), e = o ? p.olho : p.nad; L[0] = X(rx) + (x - rx) * e; L[1] = ry * p.alto * GY(rx, ry) + (y - ry) * e; L[2] = rz * K(rx) * GZ(rx) + (z - rz) * e; if (t === 1) comp = Math.max(comp, L[0]); }
+    P.set(L, i * 3); N[i * 4] = Math.round(ax * 127); N[i * 4 + 1] = Math.round(ay * 127); N[i * 4 + 2] = Math.round(az * 127); const w = R0.getW(i); if (w) { R[i * 4] = X(R0.getX(i)); R[i * 4 + 1] = R0.getY(i) * p.alto * GY(R0.getX(i), R0.getY(i)); R[i * 4 + 2] = R0.getZ(i) * K(R0.getX(i)) * GZ(R0.getX(i)); R[i * 4 + 3] = w; }
   }
   const g = new THREE.BufferGeometry(); for (const k in g0.attributes) g.setAttribute(k, g0.attributes[k]); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); g.setAttribute('aRaiz', new THREE.BufferAttribute(R, 4)); g.setIndex(g0.index); for (const q of G) g.addGroup(q.start, q.count, q.materialIndex); g.boundingSphere = g0.boundingSphere.clone(); return { g, comp, p };
 }
@@ -77,7 +81,7 @@ export function criarForma(F, { dobra = null, escala = 1, luz = 1.3, claro = 1, 
       if (filme) s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>' + FILME_PARS)
         .replace('vec3 cN;cN.xy=(texture2D(clearcoatNormalMap,vClearcoatNormalMapUv).xy*2.-1.)*clearcoatNormalScale;', 'vec3 cN;cN.xy=(texture2D(clearcoatNormalMap,vClearcoatNormalMapUv).xy*2.-1.)*clearcoatNormalScale;_ag=vClearcoatNormalMapUv.y<.5?_gotas(vClearcoatNormalMapUv):vec3(0.);cN.xy=mix(cN.xy,_ag.xy,_ag.z*.85);')
         .replace('#include <clearcoat_normal_fragment_begin>', 'vec3 _ag=vec3(0.);\n#include <clearcoat_normal_fragment_begin>')
-        .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nfloat _az=texture2D(normalMap,vNormalMapUv).b;material.clearcoatRoughness=clamp(mix(_az*.62,.05,_ag.z),.05,.34);material.roughness=clamp(_az+.30,.35,.8);')
+        .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nfloat _az=texture2D(normalMap,vNormalMapUv).b;\n#ifdef USE_CLEARCOAT\nmaterial.clearcoatRoughness=clamp(mix(_az*.62,.05,_ag.z),.05,.34);\n#endif\nmaterial.roughness=clamp(_az+.30,.35,.8);')
         // o céu inteiro espelhado sai do verniz; aqui só o que o ambiente pronto não tem: a borda do céu em faixa fina por cima e a água verde por baixo
         .replace('_c=smoothstep(.12,.9,_r.y);reflectedLight.indirectSpecular+=(uCeu*.55+dot(uCeu,vec3(.15)))*.3183*_f*_c*1.5;', '_c=smoothstep(.62,.80,_r.y+.10*(_ns(_r.xz*7.)-.5))*(1.-.75*smoothstep(.24,.40,_az));_f=.03+.97*pow(1.-max(dot(_n,_v),0.),5.);reflectedLight.indirectSpecular+=(uCeu*.55+dot(uCeu,vec3(.15)))*.3183*_f*_c*1.6+uAgua*_f*smoothstep(-.05,-.5,_r.y)*.5;');
       noMundo(s);

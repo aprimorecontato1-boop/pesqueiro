@@ -1,0 +1,29 @@
+/* régua do chicote: a mesma peça na cabana, na bancada e no lago */
+.ch-r{--c:'Barlow Condensed','Arial Narrow',sans-serif;display:grid;grid-template-columns:92px 1fr;gap:4px 14px;align-items:start;color:#f3f1e8;user-select:none;-webkit-user-select:none}.ch-r[hidden]{display:none}
+.ch-d{grid-row:1/4;width:92px;height:176px;display:block;border-radius:6px;background:rgba(243,241,232,.10)}
+.ch-d .ag{fill:rgba(74,96,62,.62)}.ch-d .fl{stroke:rgba(243,241,232,.6);stroke-width:1.2;fill:none}.ch-d .li{fill:none;stroke:#f3f1e8;stroke-width:1.5}.ch-d .gr path{stroke:rgba(243,241,232,.5);stroke-width:1}.ch-d text{font:500 10px/1 Barlow,sans-serif;fill:#d9d8ca;text-anchor:end}.ch-d .gr path{transform:translateX(-14px)}
+.ch-d .an path{fill:none;stroke:#e6eaec;stroke-width:1.9;stroke-linecap:round}.ch-d .mi{fill:#ff2f6a;display:none}.ch-d .is{fill:#f4efe2;display:none}.mica .ch-d .mi{display:inline}.solto .ch-d .is{display:inline}
+.ch-n{margin:2px 0 0;font:600 17px/1 var(--c);color:#d9d8ca}.ch-v{display:block;margin:3px 0 2px;font:600 46px/1 var(--c);font-variant-numeric:tabular-nums;color:#f3f1e8}
+.ch-s{position:relative;height:44px;touch-action:none;cursor:pointer;pointer-events:auto;outline-offset:2px}
+.ch-s i,.ch-s s{position:absolute;left:15px;right:15px;top:19px;height:6px;border-radius:3px;background:rgba(243,241,232,.26)}.ch-s s{right:auto;width:calc((100% - 30px)*var(--q));background:#e9c65a;text-decoration:none}
+.ch-s i::after{content:'';position:absolute;left:calc(100%*var(--pd));top:10px;width:2px;height:7px;margin-left:-1px;background:rgba(243,241,232,.75)}
+.ch-s u{position:absolute;left:calc((100% - 30px)*var(--q));top:7px;width:30px;height:30px;border-radius:50%;background:#f3f1e8;box-shadow:0 1px 5px rgba(0,0,0,.5);text-decoration:none}
+.ch-b{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ch-r button{pointer-events:auto;touch-action:manipulation;min-height:44px;border:0;border-radius:6px!important;color:#f3f1e8!important;background:rgba(243,241,232,.12)!important}
+.ch-r .ch-m{font:600 26px/1 var(--c)!important}.ch-r button:active{background:rgba(243,241,232,.24)!important}
+.ch-r .ch-i{grid-column:1/3;display:flex!important;align-items:center;justify-content:space-between;gap:10px;padding:0 14px!important;margin-top:4px!important;text-align:left}.ch-r .ch-i[hidden]{display:none!important}
+.ch-i span{font:600 17px/1 var(--c)}.ch-i em{font:500 13px/1.1 Barlow,sans-serif;color:#d9d8ca}.ch-r .ch-i[aria-pressed=true]{background:rgba(233,198,90,.18)!important}.ch-i[aria-pressed=true] span{color:#e9c65a}
+.ch-p{grid-column:2;margin:4px 0 0;font:500 13px/1.2 Barlow,sans-serif;color:#d9d8ca}
+/* no lago */
+.p-chi{position:absolute;left:calc(14px + var(--al));top:calc(64px + var(--at));width:min(330px,calc(100vw - 28px));box-sizing:border-box;padding:12px;border-radius:6px;background:rgba(16,22,15,.88);pointer-events:auto;touch-action:none}
+#painel .p-chi .ch-ok{display:block;width:100%;min-height:46px;margin-top:10px;border-radius:6px;color:#141a10;background:var(--ouro);font:600 18px/1 Barlow,sans-serif;pointer-events:auto}
+#painel .p-chib{position:absolute;left:calc(14px + var(--al));top:calc(64px + var(--at));min-height:44px;display:flex;align-items:center;gap:8px;padding:0 13px 0 9px;border-radius:6px;background:rgba(16,22,15,.5);pointer-events:auto;touch-action:none;font:600 18px/1 var(--cond);color:var(--tinta)}
+.p-chib svg{width:18px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}#painel.palido .p-chib{background:rgba(16,22,15,.56)}
+#painel.chi-on .p-dica{opacity:0}
+#painel.com-chi .p-dica{top:calc(118px + var(--at))}
+#painel.f-sem .p-chib,#painel.f-sem .p-chi,#painel.tv .p-chib,.salto .p-chib{opacity:0!important;pointer-events:none!important}
+#painel .p-esc .li .aj.um{grid-template-columns:1fr}#painel .p-esc .li .aj button.ch-e{display:flex;align-items:center;justify-content:space-between;padding:6px 12px;color:var(--tinta)}.ch-e b{font:600 17px/1 var(--cond)!important}
+/* na cabana */
+.c-chi{margin:0 0 4px;padding:12px;border-radius:6px;background:rgba(243,241,232,.06)}.c-chi:empty{display:none}
+@media (orientation:landscape){#painel.com-chi .p-dica{top:calc(66px + var(--at))}
+.p-chi{width:min(430px,calc(100vw - 28px));top:calc(62px + var(--at));max-height:calc(100vh - 70px);overflow:auto}.p-chi .ch-r{grid-template-columns:92px 1fr 1fr}.p-chi .ch-d{grid-row:1/4}.p-chi .ch-c{grid-column:2/4}.p-chi .ch-r .ch-i{grid-column:2/4;margin-top:0!important}.p-chi .ch-p{grid-column:2/4;margin:0}#painel .p-chi .ch-ok{min-height:44px;margin-top:8px}}
+@media (orientation:landscape) and (max-height:430px){.p-chi .ch-v{font-size:34px;margin:0}.p-chi .ch-c{display:grid;grid-template-columns:1fr 104px;column-gap:12px;align-items:center}.p-chi .ch-n{grid-column:1}.p-chi .ch-v{grid-column:1}.p-chi .ch-s{grid-column:1/3}.p-chi .ch-b{grid-column:2;grid-row:1/3}.p-chi .ch-d{height:160px}}

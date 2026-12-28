@@ -3,43 +3,38 @@
 import { ESPECIES } from './briga.js';
 const cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
 
-export const VARAS = [
-  { id: 'leve', nome: 'Vara leve', forca: '14 libras', max: 6.4, rec: 1.45, curso: 1.05, lance: 1, frase: 'Arremessa isca leve longe. Matrinxã é com ela.' },
-  { id: 'media', nome: 'Vara média', forca: '25 libras', max: 11.3, rec: 1.45, curso: 1.15, lance: 1, frase: 'Recolhe rápido. Boa para dourado na artificial.' },
-  { id: 'pesada', nome: 'Vara pesada', forca: '30 libras', max: 13.6, rec: 1.25, curso: 1.2, lance: .92, frase: 'Força para segurar tambaqui e tambacu.' },
-  { id: 'extra', nome: 'Vara extrapesada', forca: '80 libras', max: 36.2, rec: 1.05, curso: 1.3, lance: .8, frase: 'Para pirarucu. Pesada demais para o resto.' },
-  { id: 'fundo', nome: 'Vara de espera', forca: '60 libras', max: 27.2, rec: 1.15, curso: 1.2, lance: .85, frase: 'Fica armada no suporte enquanto você anda, senta e ceva.' },
-  { id: 'mao', nome: 'Vara de mão', forca: '4,5 metros', max: 5.2, rec: 1.3, curso: 1, lance: 1, frase: 'Sem carretilha. Tilápia e piau na beirada.' },
-];
-// resistência aproximada de náilon comum por grossura, do lado seguro
-export const LINHAS = [
-  { id: 'l30', nome: '0,30 mm', max: 7, frase: 'Some na água. O peixe desconfia menos.' },
-  { id: 'l40', nome: '0,40 mm', max: 12, frase: 'O meio-termo do pesqueiro.' },
-  { id: 'l50', nome: '0,50 mm', max: 17, frase: 'Aguenta corrida comprida de tambaqui.' },
-  { id: 'l80', nome: '0,80 mm', max: 38, frase: 'Para gigante. Peixe pequeno enxerga e refuga.' },
-];
+// as listas moram em dados/pecas.json (para crescer sem mexer no código); carregaPecas enche estas aqui antes de a tela abrir
+export const VARAS = [], CARRETEIS = [], LINHAS = [], LIDERES = [], PONTAS = [], MONTAGENS = {}, ISCAS = {}, CONJUNTOS = [];
+export function carregaPecas(d) { for (const [L, n] of [[VARAS, 'varas'], [CARRETEIS, 'carreteis'], [LINHAS, 'linhas'], [LIDERES, 'lideres'], [PONTAS, 'pontas'], [CONJUNTOS, 'conjuntos']]) L.splice(0, L.length, ...(d[n] || [])); Object.assign(MONTAGENS, d.montagens); Object.assign(ISCAS, d.iscas); if (d.semMolinete) { CARRETEIS.splice(0, 9, ...CARRETEIS.filter(c => c.id !== 'molinete')); for (const c of CONJUNTOS) c.carretel = 'carretilha'; } /* "semMolinete": true em pecas.json tira o molinete da prateleira e da mão */ return d; }
 /** Iscas da vara armada: o texto só promete peixe que já existe no jogo. */
-export function iscasDaCasa(D) { const nm = q => Object.entries(q || {}).filter(([e]) => ESPECIES[e]).sort((a, b) => b[1] - a[1]).map(([e]) => ESPECIES[e].nome); for (const e of D.estilos) if (e.id === 'espera') for (const i of e.iscas) { let l = nm(i.quem); if (!l.length) l = nm(e.provisorio); if (l.length) i.peixe = l[0] + (l.length > 1 ? ' e ' + l[1].toLowerCase() : ''); } return D; }
-export const vara = id => VARAS.find(v => v.id === id) || VARAS[1], linha = id => LINHAS.find(l => l.id === id) || LINHAS[1];
+import { texto as textoIsca } from './quempega.js'; import { LAGOS } from './lagos.js'; // iscas: até três peixes, do que mais pega para o que menos pega
+export function iscasDaCasa(D) { const nm = q => Object.entries(q || {}).filter(([e]) => ESPECIES[e]).sort((a, b) => b[1] - a[1]).map(([e]) => ESPECIES[e].nome); const nome = k => ESPECIES[k] && ESPECIES[k].nome, lago = (LAGOS[globalThis.LAGO] || {}).peixes; for (const e of D.estilos) for (const i of e.iscas) if (e.id === 'carretilha') i.peixe = textoIsca(i, nome, lago); else if (e.id === 'espera') { const q = nm(i.quem).length ? i.quem : e.provisorio; if (nm(q).length) i.peixe = textoIsca({ quem: q }, nome); } return D; } // iscas
+export const vara = id => VARAS.find(v => v.id === id) || VARAS[1], linha = id => LINHAS.find(l => l.id === id) || LINHAS[1], carretel = id => CARRETEIS.find(c => c.id === id) || CARRETEIS[0], lider = id => LIDERES.find(l => l.id === id) || LIDERES[0]; // escolha antiga, sem carretel nem líder: carretilha e sem líder, os números de antes
 /** conjunto recomendado para cada peixe: o que o jogo usava antes de existir a cabana */
 export const IDEAL = { matrinxa: ['leve', 'l30'], dourado: ['media', 'l40'], tambaqui: ['pesada', 'l50'], tambacu: ['pesada', 'l50'], pirarucu: ['extra', 'l80'], tilapia: ['mao', 'l30'], piau: ['mao', 'l30'], pacu: ['media', 'l40'], tucunare: ['media', 'l40'], carpa: ['pesada', 'l40'], capim: ['pesada', 'l50'], cabecuda: ['pesada', 'l50'], pintado: ['fundo', 'l80'], pirarara: ['fundo', 'l80'] };
 
-/** junta as peças. especie: o peixe que a isca chama */
-export function monta(idVara, idLinha, especie) {
-  const v = vara(idVara), l = linha(idLinha), s = ESPECIES[especie], mao = v.id === 'mao', ideal = s.max, max = mao ? s.max : Math.min(v.max, l.max), elo = mao || v.max <= l.max * 1.0 ? 'vara' : 'linha', falta = max / ideal, grossa = mao ? 1 : l.max / linha(IDEAL[especie][1]).max;
+/** junta as peças. especie: o peixe que a isca chama. mais: { carretel, lider, isca } (isca = peso 'leve' ou 'pesada'). Sem "mais", ou com carretilha e sem líder, a conta é a de antes */
+export function monta(idVara, idLinha, especie, mais = {}) {
+  const v = vara(idVara), l = linha(idLinha), s = ESPECIES[especie], mao = v.id === 'mao', c = carretel(mao ? '' : mais.carretel), ld = mao ? lider('sem') : lider(mais.lider), freio = mao ? 0 : c.freio[v.id], ideal = s.max;
+  // elo mais fraco: quem cede primeiro. O freio só conta quando segura menos que a vara e a linha
+  let max = mao ? s.max : Math.min(v.max, l.max), elo = mao || v.max <= l.max * 1.0 ? 'vara' : 'linha'; if (!mao && ld.max && ld.max < max) { max = ld.max; elo = 'lider'; } if (!mao && freio < max) { max = freio; elo = 'freio'; }
+  const falta = max / ideal, vista = ld.max ? Math.min(l.max, ld.max) * .8 : l.max, grossa = mao ? 1 : vista / linha(IDEAL[especie][1]).max; // o líder transparente é o que o peixe vê
   // linha grossa aparece na água: a espera cresce. Linha fina demais para o peixe não ajuda além do normal
   const espera = grossa > 1.05 ? cl(1 + .45 * Math.log2(grossa), 1, 1.9) : grossa < .95 ? cl(1 + .12 * Math.log2(grossa), .82, 1) : 1;
+  // molinete: a linha sai do carretel parado, isca leve vai mais longe; linha grossa e dura sai pior
+  const lance = mao ? 1 : v.lance * (mais.isca === 'leve' ? c.leve : 1) * (l.max >= 17 ? c.grossa : 1);
   const nota = falta >= .97 ? (falta > 1.7 ? 'forte' : 'bom') : falta >= .55 ? 'risco' : 'fraco';
-  return { vara: v.id, linha: l.id, max, rec: mao ? s.rec : v.rec, curso: mao ? s.curso : v.curso, lance: mao ? 1 : v.lance, espera, elo, folga: falta, nota, especie };
+  return { vara: v.id, linha: l.id, carretel: c.id, lider: ld.id, max, rec: mao ? s.rec : v.rec, curso: mao ? s.curso : v.curso, lance, espera, elo, folga: falta, nota, especie, forcas: mao ? [] : [['vara', 'Vara', v.max], ['freio', 'Freio', freio], ['linha', 'Linha', l.max], ...(ld.max ? [['lider', 'Líder', ld.max]] : [])] };
 }
 export const COR = { bom: 'verde', forte: 'amarelo', risco: 'amarelo', fraco: 'vermelho' };
 /** uma frase curta, do jeito que um amigo falaria */
 export function conselho(m) {
-  const s = ESPECIES[m.especie], n = s.nome.toLowerCase(), q = m.elo === 'vara' ? 'a vara' : 'a linha';
+  const s = ESPECIES[m.especie], n = s.nome.toLowerCase(), q = { vara: 'a vara', linha: 'a linha', lider: 'o líder', freio: 'o freio do molinete' }[m.elo];
   if (m.vara === 'mao') return 'Pronta. Na vara de mão quem segura é o seu braço.';
+  if (m.nota === 'fraco' && m.elo === 'freio') return `Fraco para ${n}. O freio do molinete não segura a corrida. A carretilha segura.`;
   if (m.nota === 'fraco') return `Fraco para ${n}. Se ele correr, ${q} quebra primeiro.`;
-  if (m.nota === 'risco') return `Dá, mas no limite. ${q[0].toUpperCase() + q.slice(1)} é o ponto fraco: freio solto.`;
-  if (m.nota === 'forte') return `Sobra força. O ${n} pode refugar, e freio apertado rasga a boca.`;
+  if (m.nota === 'risco') return `Dá, mas no limite. ${q[0].toUpperCase() + q.slice(1)} é o ponto fraco: ${m.elo === 'freio' ? 'deixe correr.' : 'freio solto.'}`;
+  if (m.nota === 'forte') return `Sobra força. ${/^(carpa|matrinx|til|pirarara)/.test(n) ? 'A' : 'O'} ${n} pode refugar, e freio apertado rasga a boca.`;
   return m.espera > 1.05 ? `Aguenta bem, mas a linha grossa aparece e o ${n} demora mais.` : `Conjunto certo para ${n}.`;
 }
 /** ficha do peixe para a briga: a mesma de briga.js com a força do conjunto */

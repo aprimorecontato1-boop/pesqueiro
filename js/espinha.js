@@ -1,6 +1,7 @@
 // Coluna do peixe: 17 pontos calculados no processador; a placa de vídeo só veste o corpo em volta deles.
 // É o ÚNICO lugar onde o corpo dobra. Serve para qualquer malha em repouso com: focinho em x=0, base da cauda em x=1, y para cima, z para o lado esquerdo do peixe.
 import { Vector3, Vector4 } from './three.module.js';
+import { GLSL as CARNE, uniformes } from './carne.js'; // peixefis
 import { semBarba, PARS_BARBA } from './barbilhao.js'; // couro: barbilhões
 export const NE = 17, SMAX = 1.3, DS = SMAX / (NE - 1);
 export const criarEspinha = () => ({
@@ -9,6 +10,7 @@ export const criarEspinha = () => ({
   uC: { value: 1 }, // comprimento padrão (focinho até a base da cauda) em metros
   uPt: { value: new Vector4(.15, .15, 0, 0) }, // peitoral esquerda aberta, direita aberta, batida, pélvicas
   uBG: { value: new Vector4(0, 0, 0, 0) }, // boca aberta (rad), brânquia aberta (0..1)
+  ...uniformes(), // peixefis: carne
   ...semBarba(), // couro
 });
 const PARS = `uniform vec3 uEs[17];uniform vec4 uLa[17];uniform float uC;uniform vec4 uPt,uBG;
@@ -33,9 +35,10 @@ vec3 _pr(vec3 q){
 if(aRaiz.w!=0.){vec3 o=q-aRaiz.xyz;float s=sign(aRaiz.w);float an=abs(aRaiz.w)>.7?(s>0.?uPt.x:uPt.y):uPt.w;float c=cos(an),k=sin(an);o=vec3(c*o.x-k*s*o.z*.4,o.y,o.z+s*k*o.x);float b=uPt.z*(abs(aRaiz.w)>.7?1.:.4);o.y+=b*length(o.xz);q=aRaiz.xyz+o;}
 #endif
 return q;}
-vec3 _tt,_ll,_uu,_pp;float _ww;` + PARS_BARBA; // couro
+vec3 _tt,_ll,_uu,_pp;float _ww;
+${CARNE}` + PARS_BARBA; // couro
 const N = `#include <beginnormal_vertex>
-espinha(position.x,_pp,_tt,_ll,_uu,_ww);objectNormal=normalize(_tt*objectNormal.x+_uu*objectNormal.y+_ll*objectNormal.z);
+espinha(position.x,_pp,_tt,_ll,_uu,_ww);carne(position,_uu,_ll,objectNormal);objectNormal=normalize(_tt*objectNormal.x+_uu*objectNormal.y+_ll*objectNormal.z);
 #ifdef COM_BARBA
 if(aBarb.x>.5&&uBv>0.){vec3 bp;barba(bp,objectNormal);}
 #endif`; // couro
@@ -44,7 +47,12 @@ const V = `#include <begin_vertex>
 #ifdef COM_FLEX
 q.z+=_ww*aFlex*aFlex;
 #endif
-transformed=_pp+(_uu*q.y+_ll*q.z)*uC;}
+{vec3 o=position,n=vec3(0.,1.,0.);
+#ifdef COM_RAIZ
+if(aRaiz.w!=0.)o=aRaiz.xyz;
+#endif
+q.yz+=carne(o,_uu,_ll,n);}
+transformed=_pp+(_uu*q.y+_ll*q.z)*uC;} // carne: a nadadeira par anda junto com a raiz dela
 #ifdef COM_BARBA
 if(aBarb.x>.5&&uBv>0.){vec3 bn;barba(transformed,bn);}
 #endif`; // couro

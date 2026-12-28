@@ -12,7 +12,9 @@ export const ISCAS = { artificial: 'superficie', helice: 'helice', meiaagua: 'me
 // cad: intervalo entre movimentos que ele aceita (começa, bom); pausa: quanto ele espera a isca parada (s); naPausa: quanto prefere bater com ela parando; erra: chance de errar a primeira batida
 export const GOSTO = {
   dourado: { cad: [.17, .28], pausa: 1.0, naPausa: .35, erra: .42, isca: { superficie: .92, helice: .85, meia: 1.15 }, reto: 1.25 },
-  tucunare: { cad: [.22, .40], pausa: 1.9, naPausa: .75, erra: .5, isca: { superficie: 1.1, helice: 1.12, meia: .88 }, reto: .8 } };
+  tucunare: { cad: [.22, .40], pausa: 1.9, naPausa: .75, erra: .5, isca: { superficie: 1.1, helice: 1.12, meia: .88 }, reto: .8 },
+  matrinxa: { cad: [.15, .25], pausa: 1.1, naPausa: .6, erra: .45, isca: { superficie: 1, helice: .85, meia: 1.05 }, reto: .9 }, // iscas: puxada irregular, bate na parada
+  pirarucu: { cad: [.28, .5], pausa: 2.2, naPausa: .6, erra: .4, isca: { superficie: .8, helice: .8, meia: 1 }, reto: .7 } };
 const SEGURA = .20; // até aqui é toquinho; acima disso é recolher
 
 /* ---------- modelos: próprios, sem marca. Comprida em z, cabeça em +z ---------- */
@@ -63,7 +65,7 @@ export function criarArtificial(J) {
   // ---- estado do peixe
   const f = { fase: 'longe', t: 0, aten: 0, limiar: 1, I: 0, erros: 0, x: 0, z: 0, seg: 0, sinal: 0, lado: 1, alto: 0, viu: 0, teto: 1 };
   A.w = w; A.f = f; A.s = s; A.conta = { toques: 0, seguiu: 0, desistiu: 0, errou: 0, bateu: 0 };
-  const G = () => GOSTO[J.esp] || GOSTO.dourado;
+  const G = () => GOSTO[J.esp] || GOSTO.dourado, tr = [0, 0, 0]; // iscas: puxada reta, paradas, toques seguidos
   // ponto batido: lançar, ver fugir ou perder sempre no mesmo lugar deixa o peixe arisco ali; passa sozinho em uns 3 minutos. Números estimados
   const PT = [], RAIO = 4.5, marca = (x, z, n) => { PT.push({ x, z, n, t: J.ts }); if (PT.length > 40) PT.shift(); }, batido = (x, z) => { let s = 0; for (const p of PT) if (Math.hypot(p.x - x, p.z - z) < RAIO) s += p.n * Math.exp(-Math.max(0, J.ts - p.t) / 150); return Math.min(4, s); };
   A.batido = batido; A.refugo = () => clamp(.10 + .35 * (1 - J.ativo()) + .07 * batido(q.p.x, q.p.z), .08, .45); // chance de o peixe seguir e não bater, mesmo com bom trabalho
@@ -132,9 +134,10 @@ export function criarArtificial(J) {
     else { A.conta.errou++; f.erros++; f.fase = 'passou'; f.t = rnd(.9, 1.5); f.I = Math.min(f.I, .56); const a = rumo + rnd(-.5, .5); s.vx = Math.sin(a) * rnd(.8, 1.5); s.vz = -Math.cos(a) * rnd(.8, 1.5); s.some = rnd(.22, .5); s.rolV += rnd(-20, 20); f.x = x + Math.sin(rumo) * 2.6; f.z = z - Math.cos(rumo) * 2.6; if (nSeguiu < 2) { nSeguiu = 2; P.dica('Bateu e errou. Continue trabalhando', 3.4); } } }
   function peixe(dt) { const p = J.peixe, g = G(); if (!p) return; const parada = w.tMexe, reta = w.tRec; ep.manso = f.fase !== 'pegou' && f.fase !== 'passou'; /* de tocaia, na arrancada do bote e indo embora não faz espuma: quem espirra é a batida */ f.t += f.fase === 'passou' || f.fase === 'bote' ? 0 : dt;
     // o que derruba o interesse: parada comprida e puxada reta. Isca que nunca foi trabalhada não soma nada
+    { const q = reta > 1 ? 0 : parada > .5 && parada < 2 ? 1 : 2; for (let i = 0; i < 3; i++) tr[i] += ((i === q ? 1 : 0) - tr[i]) * (1 - Math.exp(-dt / 5)); } // iscas: como ele vem trabalhando nos últimos segundos
     if (parada > g.pausa) { f.aten = Math.max(0, f.aten - .16 * dt); f.I = Math.max(0, f.I - .42 * dt); } else if (reta > 1.3) { f.aten += .055 * dt * g.reto * (tipo === 'meia' ? 1.5 : 1); f.I = Math.max(.12, f.I - .07 * dt); } else if (reta > 0) { f.aten += .05 * dt; f.I = Math.min(f.teto, clamp(f.I + .06 * dt)); }
     if (f.fase === 'longe') { if (f.aten > f.limiar && parada < g.pausa && w.nT + reta > 0) surge(); return; }
-    if (f.fase === 'embora') { D.set(f.x, -1.5, f.z); ep.estado = f.t < 1 ? 'corre' : 'livre'; ep.destino = D; if (f.t > 3) { p.grupo.visible = false; f.fase = 'longe'; f.limiar = rnd(.6, 1.2) * J.calma(); f.t = 0; } return; }
+    if (f.fase === 'embora') { D.set(f.x, -1.5, f.z); ep.estado = f.t < 1 ? 'corre' : 'livre'; ep.destino = D; if (f.t > 3) { p.grupo.visible = false; f.fase = 'longe'; f.limiar = rnd(.6, 1.2) * J.calma(); f.t = 0; if (J.outro) J.outro({ jeito: tr }); /* iscas: o próximo depende do trabalho */ } return; }
     if (f.fase === 'pegou') { D.set(f.x, -.45, f.z); ep.estado = 'corre'; ep.destino = D; return; }
     // atrás da isca: quanto mais interessado, mais perto e mais raso; na pausa ele encosta
     let ux = q.p.x - corpo.ponta.x, uz = q.p.z - corpo.ponta.z; const d = Math.hypot(ux, uz) || 1; ux /= d; uz /= d; const TL = p.comprimento, y0 = -s.prof;

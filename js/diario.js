@@ -8,7 +8,7 @@ export const faixa = n => 60 * n * (n + 1); // pontos para passar do nível n
 // desafios: curtos, um de cada tipo por dia, sorteados pela data
 const TIPO = [
   [['Pegue 3 peixes', 3, () => 1], ['Pegue 5 peixes', 5, () => 1], ['Pegue 2 espécies diferentes', 2, (p, d) => d.dia.filter(q => q.especie === p.especie).length === 1 ? 1 : 0], ['Some 20 kg no samburá', 20, p => p.kg]],
-  [['Um dourado na artificial', 1, p => p.especie === 'dourado'], ['Um piau na vara de mão', 1, p => p.especie === 'piau'], ['Duas tilápias', 2, p => p.especie === 'tilapia'], ['Uma matrinxã', 1, p => p.especie === 'matrinxa'], ['Um tambacu', 1, p => p.especie === 'tambacu'], ['Um tambaqui na ração', 1, p => p.especie === 'tambaqui']],
+  [['Um dourado na artificial', 1, p => p.especie === 'dourado'], ['Um tucunaré na artificial', 1, p => p.especie === 'tucunare'] /* artificial */, ['Um piau na vara de mão', 1, p => p.especie === 'piau'], ['Duas tilápias', 2, p => p.especie === 'tilapia'], ['Uma matrinxã', 1, p => p.especie === 'matrinxa'], ['Um tambacu', 1, p => p.especie === 'tambacu'], ['Um tambaqui na ração', 1, p => p.especie === 'tambaqui']],
   [['Um peixe acima de 10 kg', 1, p => p.kg >= 10], ['Um troféu de qualquer peixe', 1, p => p.classe === 'trofeu' || p.classe === 'unico'], ['Um peixe na chuva', 1, p => ['garoa', 'chuva', 'temporal'].includes(p.clima)], ['Um peixe no fim de tarde', 1, p => p.clima === 'tarde'], ['Um pirarucu', 1, p => p.especie === 'pirarucu'], ['Um peixe com névoa', 1, p => p.clima === 'nevoa']],
 ];
 const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
