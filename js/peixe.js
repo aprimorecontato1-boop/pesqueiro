@@ -21,21 +21,26 @@ import { NE, DS, criarEspinha, dobrar } from './espinha.js';
 import { criarRespingos } from './respingo.js';
 import { criarCasca } from './casca.js';
 import { altura as fundoEm } from './terreno.js';
+import { metros } from './tamanho.js'; // redondos
 const V3 = THREE.Vector3, PI = Math.PI, GRAV = 9.81, H = 1 / 120, ang = a => { a %= 2 * PI; return a > PI ? a - 2 * PI : a < -PI ? a + 2 * PI : a; }, R = Math.random;
 export const VIVO = {
   // vara de mao: jeito de nadar estimado por mim (sem medida publicada); k é o do modelo
   tilapia: { k: 19, varre: .95, vmax: 2.7, acel: 13, giro: 7, onda: 1.15, amp: [.011, 0, .12, .3, 1.5], banca: .55, dobra: .13, passada: .68, salto: null, sacode: 6.5 },
   piau: { k: 14, varre: 1, vmax: 3.7, acel: 21, giro: 9, onda: 1.02, amp: [.012, 0, .13, .25, 1.45], banca: .5, dobra: .16, passada: .72, salto: null, sacode: 7 },
-  tambaqui: { k: 33, varre: .92, vmax: 3.3, acel: 9, giro: 4.6, onda: 1.2, amp: [.010, 0, .118, .3, 1.5], banca: .62, dobra: .115, passada: .68, salto: null, sacode: 3.4 },
+  tambaqui: { k: 26, varre: .92, vmax: 3.3, acel: 9, giro: 4.6, onda: 1.2, amp: [.010, 0, .118, .3, 1.5], banca: .62, dobra: .115, passada: .68, salto: null, sacode: 3.4 },
   tambacu: { k: 27, varre: .94, vmax: 3.6, acel: 11, giro: 5, onda: 1.18, amp: [.010, 0, .120, .3, 1.5], banca: .62, dobra: .12, passada: .68, salto: null, sacode: 3.7 },
+  pacu: { k: 25, varre: .94, vmax: 3.8, acel: 14, giro: 5.8, onda: 1.16, amp: [.010, 0, .122, .3, 1.5], banca: .62, dobra: .12, passada: .68, salto: null, sacode: 4.6 }, // redondos: menor e mais ligeiro que o tambaqui
   matrinxa: { k: 17, varre: 1, vmax: 4.1, acel: 24, giro: 9, onda: 1.02, amp: [.012, 0, .13, .25, 1.45], banca: .5, dobra: .16, passada: .72, salto: { alt: [.35, .75], ang: 62, vezes: [2, 4], sac: 6.2, sacA: .5, rola: 1.7, tomba: 1.6 }, sacode: 6 },
   dourado: { k: 15.5, varre: 1, vmax: 4.7, acel: 21, giro: 7.4, onda: 1.0, amp: [.013, 0, .13, .22, 1.4], banca: .5, dobra: .17, passada: .72, salto: { alt: [.7, 1.35], ang: 68, vezes: [3, 5], sac: 4.9, sacA: .72, rola: 1.45, tomba: 1.25 }, sacode: 4.8 },
+  // carpas: k do modelo; velocidade, giro e batida estimados pelo jeito descrito na pesquisa (OBSERVADO.md da frente carpas), sem medida publicada
+  carpa: { k: 17, varre: .93, vmax: 2.9, acel: 10, giro: 5, onda: 1.1, amp: [.011, 0, .122, .28, 1.45], banca: .55, dobra: .14, passada: .68, salto: null, sacode: 4.2 }, // carpas
   pirarucu: { k: 8.6, varre: .86, vmax: 3.7, acel: 10, giro: 2.9, onda: .86, amp: [.012, 0, .115, .12, 1.3], banca: .35, dobra: .2, passada: .62, salto: { alt: [.55, 1.05], ang: 61, vezes: [1, 3], sac: 2.4, sacA: .62, rola: 1.45, tomba: -.32 }, sacode: 2.7 },
 };
 const EST = { livre: [.22, .75], corre: [1, 1.15], vira: [.95, 1.1], briga: [.55, 1], circula: [.55, .9], cabeceia: [.4, .6, 1], sobe: [.9, 1.1], cansa: [.25, .55, 0, .55], vem: [.4, .7], respira: [.2, .5], vencido: [.12, .16, 0, 1], rede: [.1, .1, 0, 1], salto: [.9, 1] };
+EST.fuca = [.28, .5]; // carpas: focinho no fundo, devagar
 // forma modelada (peixeforma.js); enquanto uma espécie não tiver dados, usa a forma antiga
-async function formaNova({ especie, comprimento }) {
-  const m = await import('./peixeforma.js'); const F = await m.carregarForma(especie), malha = m.criarForma(F, {}); return { malha, padrao: comprimento / F.C.comp, perfil: medePerfil(F.g) };
+async function formaNova({ especie, comprimento, kg }) {
+  const m = await import('./peixeforma.js'); const F = await m.carregarForma(especie === 'carpa' && R() < .22 ? 'carpa_espelho' : especie) /* carpas: uma em cada cinco húngaras é espelho */, malha = m.criarForma(F, { kg }); /* redondos: corpo, olho e pintura do tamanho dele */ return { malha, padrao: comprimento / (malha.userData.comp || F.C.comp), perfil: medePerfil(malha.userData.malha.geometry), propria: malha.userData.propria };
 }
 function medePerfil(g) { const p = g.attributes.position, ix = g.index, gr = g.groups[0] || { start: 0, count: ix.count }, B = Array.from({ length: 21 }, (_, i) => [i / 20, -9, 9, .001]); for (let i = gr.start; i < gr.start + gr.count; i++) { const v = ix.getX(i), k = Math.round(p.getX(v) * 20); if (k < 0 || k > 20) continue; const b = B[k]; b[1] = Math.max(b[1], p.getY(v)); b[2] = Math.min(b[2], p.getY(v)); b[3] = Math.max(b[3], Math.abs(p.getZ(v))); } return B.filter(b => b[1] > -9); }
 async function formaAntiga({ renderer, especie, comprimento }) {
@@ -43,7 +48,7 @@ async function formaAntiga({ renderer, especie, comprimento }) {
   if (!sp.pronto) { sp.pronto = 1; await carregarMedidas([sp]); } await carregarPele(sp); return { malha: makeFish(renderer, sp, { quality: 1, size: 1024, hero: true }), perfil: sp.prof, padrao: comprimento / 1.17 };
 }
 export async function criarPeixe({ renderer, scene, agua, especie = 'tambaqui', kg = 12, Q = {} }) {
-  const D = VIVO[especie], TL = Math.cbrt(kg / D.k), ped = { renderer, especie, comprimento: TL, Q }; let forma = null; try { forma = await formaNova(ped); } catch (e) { forma = await formaAntiga(ped); }
+  const D = VIVO[especie], TL = metros(especie, kg, D.k) /* redondos */, ped = { renderer, especie, comprimento: TL, kg, Q }; let forma = null; try { forma = await formaNova(ped); } catch (e) { forma = await formaAntiga(ped); }
   const C = forma.padrao || TL / 1.17, U = criarEspinha(); U.uC.value = C; const S = await criarRespingos({ scene, agua, Q }); S.agua = agua || S.agua;
   const grupo = new THREE.Group(); grupo.name = 'peixe'; grupo.add(forma.malha); forma.malha.scale.setScalar(1); const malhas = []; forma.malha.traverse(o => { if (o.isMesh) { malhas.push(o); o.frustumCulled = false; for (const m of [].concat(o.material)) dobrar(m, U, o.geometry); } }); scene.add(grupo);
   const perfil = forma.perfil || [[0, .01, -.02, .02], [.4, .1, -.1, .06], [1, .04, -.04, .02]], per = (s, k) => { let i = 0; while (i < perfil.length - 2 && s > perfil[i + 1][0]) i++; const a = perfil[i], b = perfil[i + 1]; return lerp(a[k], b[k], clamp((s - a[0]) / (b[0] - a[0]))); };
@@ -87,7 +92,7 @@ export async function criarPeixe({ renderer, scene, agua, especie = 'tambaqui', 
     if (puxado) { const k = 1 - Math.exp(-h * 3.2 / Math.sqrt(TL)); V.x += (vd.x - V.x) * k; V.z += (vd.z - V.z) * k; } else { V.x = sy * nv + lx; V.z = cy * nv + lz; }
     // ---- profundidade: dorso perto da superfície quando a regra pede, nunca dentro do chão
     let yq = temD ? dA.y : P.y; const chao = fundoEm(P.x, P.z) + alb + .06, meia = (alt + alb) * .5, deita = Math.min(1, Math.abs(rol) / 1.3), semi = lerp(alt, per(.4, 3) * C, deita), teto = est === 'vencido' || est === 'rede' ? -semi * .25 : est === 'cabeceia' ? -alt * .35 : est === 'respira' ? -alt * .55 : -alt * .62; yq = clamp(Math.min(yq, teto), Math.min(chao, teto), teto); const vy = clamp((yq - P.y) * 2.6, -1.6, 1.4) * (est === 'livre' ? .5 : 1); V.y += clamp(vy - V.y, -h * 7, h * 7); P.addScaledVector(V, h); if (P.y > teto + .05) P.y = damp(P.y, teto, 6, h);
-    const thA = est === 'respira' ? .32 * sstep(0, .5, idade) * (1 - sstep(1.1, 1.6, idade)) - .3 * sstep(1.3, 1.8, idade) : clamp(Math.atan2(V.y, Math.max(.7, Math.abs(nv))), -.6, .6); th += (thA - th) * (1 - Math.exp(-h * 5)); 
+    const thA = est === 'fuca' ? -.42 + .09 * Math.sin(tr * 2.3) /* carpas */ : est === 'respira' ? .32 * sstep(0, .5, idade) * (1 - sstep(1.1, 1.6, idade)) - .3 * sstep(1.3, 1.8, idade) : clamp(Math.atan2(V.y, Math.max(.7, Math.abs(nv))), -.6, .6); th += (thA - th) * (1 - Math.exp(-h * 5)); 
     // ---- rolagem: inclina na curva, deita quando cansa
     const alvoR = clamp(om * nv / GRAV * 1.6 * D.banca, -.7, .7) + (E[3] || 0) * lado * (est === 'cansa' ? .55 + .5 * Math.sin(tr * .9) : 1.42 + .06 * Math.sin(tr * 1.7)) * (est === 'cansa' ? 1 - fol * .5 : 1), wr = 4.2 / Math.sqrt(TL + .3); omR += ((alvoR - rol) * wr * wr - omR * wr * 1.7) * h; rol += omR * h;
     // ---- a coluna segue o caminho: o rumo da cabeça desce pelo corpo na velocidade do nado
@@ -165,6 +170,6 @@ export async function criarPeixe({ renderer, scene, agua, especie = 'tambaqui', 
   O.pular = ({ altura, rumo, ang: gr } = {}) => { if (J || mao) return null; const s = D.salto; if (!s) return null; const h = altura ?? lerp(s.alt[0], s.alt[1], R()), a = (gr ?? s.ang * (.92 + .16 * R())) * PI / 180, vy = Math.sqrt(2 * GRAV * h), v0 = vy / Math.sin(a); lado = R() < .5 ? 1 : -1; const cor = Math.min(1.35, v0 * v0 / (2 * D.acel * 2.4)), fundo = Math.max(fundoEm(P.x, P.z) + .3, -(.16 + TL * .30 + cor * .5)); J = { fase: P.y > fundo + .06 ? 'mergulha' : 'sobe', t: 0, alt: h, ang: a, v0, rumo: rumo ?? psi, fundo, saiu: 0, caiu: 0 }; return { aviso: .3 + v0 / (D.acel * 2.4) + (P.y - fundo) / (v0 * .5), voo: 2 * vy / GRAV, altura: h }; };
   O.naMao = m => { mao = m; J = null; O.noAr = false; O.noColo = 1; }; O.meia = (s, k) => per(Math.min(1, s), k) * C; // k: 1 topo, 2 baixo, 3 meia largura
   O.solta = rampa => { O.noColo = 0; mao = null; if (rampa || X[0].y < -.06 && P.y > -.2) { tEsc = tEsc0 = rampa ? 1.6 : .55; tomba = rampa === 2; if (tomba) tEsc = tEsc0 = 1.9; psi = TH[0]; th = PT[0]; } else if (P.y > .02) J = { fase: 'ar', t: 0, alt: P.y, ang: 1, v0: 1, rumo: psi, fundo: -1, saiu: 1, caiu: 0, E: .22, wp: 0, wr: 0, voo: .2, pico: P.y, y0: P.y, vy0: 0, solto: 1 }; }; O.debate = f => { flap = f; tFlap = 2 + R() * 3; };
-  O.livrar = () => { scene.remove(grupo); forma.livrar ? forma.livrar() : grupo.traverse(o => { if (o.isMesh) { for (const m of [].concat(o.material)) m.dispose(); if (!forma.padrao || o.geometry.attributes.aFin) o.geometry.dispose(); } }); };
+  O.livrar = () => { scene.remove(grupo); forma.livrar ? forma.livrar() : grupo.traverse(o => { if (o.isMesh) { for (const m of [].concat(o.material)) m.dispose(); if (!forma.padrao || forma.propria || o.geometry.attributes.aFin) o.geometry.dispose(); } }); };
   poe(); mostra(0); return O;
 }

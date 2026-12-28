@@ -17,6 +17,7 @@ async function inicio() {
   await Promise.all([passo('longe', 'fundo', async () => (await import('./longe.js')).criarLonge(a), .45), passo('perto', 'margem', async () => (await import('./perto.js')).criarPerto(a), .65)]);
   if (P.longe.env) cena.environment = P.longe.env;
   await passo('estrutura', 'quiosque', async () => (await import('./estrutura.js')).criarEstrutura({ ...a, perto: P.perto }), .70); // estrutura: antes da pescaria, porque muda perto.piso, luzEm e obstaculos
+  { const m = await import('./mata.js'); m.quebraFila(P.estrutura); m.criarInsetos(cena); } // natureza: outra margem sem fileira igual
   P.solBaixo = (await import('./sol.js')).criarSol({ ...a, ...P }); tempo.aoSol = P.solBaixo.muda; mudaClima(op.get('hora') || ABRE, true); // o primeiro quadro já sai nessa hora
   await passo('cerca', 'cerca', async () => { try { return (await import('./cerca.js')).criarCerca({ ...a, ...P }); } catch (e) { console.warn('sem cerca', e); return null; } }, .72); // cerca no fundo do terreno, onde ele para de andar
   const sol = new THREE.DirectionalLight(new THREE.Color().setRGB(1, .9505, .8346), 9.49); sol.position.copy(G.uSol.value).multiplyScalar(30); cena.add(sol, sol.target); P.sol = sol;

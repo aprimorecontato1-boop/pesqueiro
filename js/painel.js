@@ -52,7 +52,7 @@ export function criarPainel(el) {
   const mini = $('.p-mini'); P.salto = (v, txt) => { so('sal', !!v, k => cls(el, 'salto', k)); so('min', v && txt || '', k => { cls(mini, 'v', k); if (k) mini.textContent = k; }); };
   let tF = 0; P.fim = (a, b, dur = 3.6) => { fim.firstChild.textContent = a; fim.lastChild.textContent = b || ''; cls(fim, 'v', a); tF = a ? dur : 0; };
   P.isca = (a, b) => { so('isc', a + b, () => { topo.querySelector('b').textContent = a; topo.querySelector('small').textContent = b; }); }; P.topo = v => so('top', !!v, k => cls(topo, 'fora', !k)); P.anda = v => so('and', !!v, k => { anda.hidden = !k; });
-  P.resultado = r => { if (!r) { cls(res, 'v', 0); return; } res.querySelector('h2').textContent = r.nome; res.querySelector('p').textContent = r.linha; P.peso(0); cls(res, 'v', 1); }; P.peso = kg => { const t = kg.toFixed(1).replace('.', ','); so('kg', t, v => { res.querySelector('strong').innerHTML = v + '<small>kg</small>'; }); };
+  P.resultado = r => { if (!r) { cls(res, 'v', 0); return; } res.querySelector('h2').textContent = r.nome; res.querySelector('p').textContent = r.linha; P.peso(0); cls(res, 'v', 1); }; P.peso = kg => { /* redondos: miúdo com duas casas (0,15), senão 150 g virava 0,1 */ const t = kg.toFixed(kg < .995 ? 2 : 1).replace('.', ','); so('kg', t, v => { res.querySelector('strong').innerHTML = v + '<small>kg</small>'; }); };
   P.quadro = dt => { if (tD > 0 && (tD -= dt) <= 0) P.dica(''); if (tF > 0 && (tF -= dt) <= 0) cls(fim, 'v', 0); };
   P.arrasto = () => { const r = [ent.gx, ent.gy]; ent.gx = ent.gy = 0; return r; };
   return P;

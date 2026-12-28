@@ -1,5 +1,6 @@
 // Regras da briga: linha elástica, freio que cede, peixe com força, fôlego e gênio próprios. Não desenha nada; só decide.
 // Distâncias em metros, forças em quilos na linha, tempo em segundos. Rumo 0 = olhando para -z, cresce para +x (igual ao corpo.js).
+import { FAIXA, sorteia, metros } from './tamanho.js'; // redondos
 const cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, PASSO = 1 / 120, TAU = Math.PI * 2;
 const ang = a => { a %= TAU; return a > Math.PI ? a - TAU : a < -Math.PI ? a + TAU : a; };
 
@@ -8,13 +9,17 @@ export const ESPECIES = {
   // vara de mao: pesos típicos da pesquisa; forca, vel, folego, tempos e janela são estimativa minha.
   tilapia: { nome: 'Tilápia', kg: [.35, 3.2], tipico: 1, vara: 'mão', max: 5.2, rec: 1.3, curso: 1, forca: [1.55, .6], vel: 2.7, folego: 19, k: 19, isca: 'Massa', rig: 'boia', beliscos: [1, 3], entre: [.5, 1.1], janela: 1.35, tomada: 'afunda', boca: .8, espera: [5, 11], corrida: [.9, 1.8], vira: .8, circula: .5, cabeca: .15, vem: .15, poste: .1, saltos: null, fundo: .8, arranque: .3 }, // vara de mao
   piau: { nome: 'Piau', kg: [.5, 3.2], tipico: 1.3, vara: 'mão', max: 5.2, rec: 1.4, curso: 1, forca: [1.75, .55], vel: 3.7, folego: 18, k: 14, isca: 'Milho verde', rig: 'boia', beliscos: [1, 3], entre: [.22, .5], janela: .95, tomada: 'dispara', boca: 1, espera: [5, 12], corrida: [.8, 1.7], vira: .9, circula: .4, cabeca: .2, vem: .15, poste: .1, saltos: null, fundo: .7, arranque: .35 }, // vara de mao
-  tambaqui: { nome: 'Tambaqui', kg: [8, 28], tipico: 14, vara: '30 lb', max: 13.6, rec: 1.25, curso: 1.2, forca: [2.2, .62], vel: 3.4, folego: 21.5, k: 33,
+  tambaqui: { nome: 'Tambaqui', kg: [8, 28], tipico: 14, vara: '30 lb', max: 13.6, rec: 1.25, curso: 1.2, forca: [2.2, .62], vel: 3.4, folego: 21.5, k: 26,
     isca: 'Ração na boia', rig: 'cevadeira', beliscos: [2, 4], entre: [.55, 1.15], janela: 1.25, tomada: 'afunda', boca: 1.25, espera: [5, 11],
     corrida: [2.6, 4.6], vira: .75, circula: .5, cabeca: .2, vem: .15, poste: .45, saltos: null, fundo: .95, arranque: .38 },
   // ceva: tambacu (tambaqui x pacu). k vem do modelo; o resto são estimativas a partir do tambaqui: corre mais comprido e pesado, não pula
   tambacu: { nome: 'Tambacu', kg: [6, 25], tipico: 12, vara: '30 lb', max: 13.6, rec: 1.25, curso: 1.2, forca: [2.3, .62], vel: 3.5, folego: 22.5, k: 27, // ceva
     isca: 'Miçanga na superfície', rig: 'cevadeira', beliscos: [1, 2], entre: [.7, 1.4], janela: 1.3, tomada: 'dispara', boca: 1.6, mole: 2.8, espera: [20, 38], // ceva
     corrida: [2.8, 4.7], vira: .68, circula: .42, cabeca: .22, vem: .13, poste: .45, saltos: null, fundo: .8, arranque: .4 }, // ceva
+  // redondos: pacu. Mastiga e acomoda a isca antes de correr, boca dura; briga curta e forte para o tamanho, sem salto. forca, vel e folego são estimativa a partir do tambaqui
+  pacu: { nome: 'Pacu', kg: [1.5, 9], tipico: 4, vara: '20 lb', max: 9, rec: 1.35, curso: 1.1, forca: [2.4, .62], vel: 3.8, folego: 18.5, k: 25,
+    isca: 'Bolinha de massa', rig: 'boia', beliscos: [2, 4], entre: [.35, .85], janela: 1.05, tomada: 'afunda', boca: 1.45, espera: [4, 9],
+    corrida: [1.7, 3.2], vira: .82, circula: .5, cabeca: .22, vem: .15, poste: .35, saltos: null, fundo: .85, arranque: .36 },
   matrinxa: { nome: 'Matrinxã', kg: [1, 4], tipico: 2, vara: '14 lb', max: 6.4, rec: 1.45, curso: 1.05, forca: [2.3, .7], vel: 4.1, folego: 15.5, k: 17,
     isca: 'Fruta na boia leve', rig: 'boia', beliscos: [1, 2], entre: [.22, .42], janela: .78, tomada: 'dispara', boca: 1.05, espera: [3.5, 8],
     corrida: [1.1, 2.1], vira: .9, circula: .22, cabeca: .22, vem: .16, poste: .12, fundo: .4, arranque: .3,
@@ -23,14 +28,21 @@ export const ESPECIES = {
     isca: 'Isca artificial', rig: 'artificial', beliscos: [0, 0], entre: [.3, .4], janela: .8, tomada: 'explode', boca: 1.2, espera: [2.5, 6],
     corrida: [1.6, 3], vira: .7, circula: .16, cabeca: .3, vem: .1, poste: .2, fundo: .35, arranque: .35,
     saltos: { ini: 1, chance: .42, perto: .8, max: 7, h: [.7, 1.35], pausa: 1.5, aviso: .62, solta: [.32, .72] } },
+  // carpas: pesos e jeito com fonte no OBSERVADO.md da frente carpas; forca, vel, folego e tempos são estimativa minha a partir do tambaqui
+  // comum: pesada, corrida reta e firme, e de vez em quando encosta o focinho no fundo (fuca = chance)
+  carpa: { nome: 'Carpa húngara', kg: [1.5, 18], tipico: 5, vara: '20 lb', max: 9.1, rec: 1.3, curso: 1.2, forca: [2.05, .62], vel: 2.9, folego: 24, k: 17, // carpas
+    isca: 'Massa no fundo', rig: 'boia', beliscos: [3, 6], entre: [.4, 1.1], janela: 1.4, tomada: 'afunda', boca: 2.2, dura: .52, espera: [7, 15], fuca: .24,
+    corrida: [2.6, 4.6], vira: .35, circula: .5, cabeca: .14, vem: .1, poste: .3, saltos: null, fundo: 1, arranque: .4 },
   pirarucu: { nome: 'Pirarucu', kg: [25, 90], tipico: 45, vara: '80 lb', max: 36.2, rec: 1.05, curso: 1.3, forca: [2.35, .64], vel: 3.7, folego: 28, k: 8.6,
     isca: 'Tilápia na boia', rig: 'boia', beliscos: [1, 1], entre: [.9, 1.5], janela: 1.35, tomada: 'arrasta', boca: 1.5, espera: [6, 12],
     corrida: [3, 5], vira: .45, circula: .38, cabeca: .34, vem: .07, poste: .25, fundo: .8, arranque: .4, respira: .16, mole: 2.5,
     saltos: { ini: .8, chance: .15, perto: .35, max: 3, h: [.55, 1.05], pausa: 9, aviso: .95, solta: [.48, .43] } },
 };
 export const FREIOS = [.27, .39, .52, .66, .82]; // cinco pontos do freio, em fração do que a linha aguenta
-export const comprimento = (e, kg) => Math.cbrt(kg / ESPECIES[e].k);
-export const sorteiaPeso = (e, R = Math.random) => { const s = ESPECIES[e], g = Math.sqrt(-2 * Math.log(1 - R())) * Math.cos(TAU * R()); return cl(s.tipico * Math.exp(g * .38), ...s.kg); };
+// redondos: 'kg' acima é o porte comum (a base das contas de salto e linha frouxa); o peso sorteado vai do filhote ao recorde (js/tamanho.js)
+const porte = (s, kg) => cl((kg - s.kg[0]) / (s.kg[1] - s.kg[0]));
+export const comprimento = (e, kg) => metros(e, kg, ESPECIES[e].k);
+export const sorteiaPeso = (e, R = Math.random, isca) => { if (FAIXA[e]) return sorteia(e, isca, R); /* redondos */ const s = ESPECIES[e], g = Math.sqrt(-2 * Math.log(1 - R())) * Math.cos(TAU * R()); return cl(s.tipico * Math.exp(g * .38), ...s.kg); };
 const CORRE = { corre: 1, vira: 1, sobe: 1 };
 
 export class Briga {
@@ -41,6 +53,7 @@ export class Briga {
     this.comp = comprimento(especie, kg); this.tau = s.folego * Math.pow(kg, .335); this.e = 1; this.vx = this.vz = 0; this.rumo = Math.atan2(x - px, -(z - pz)); this.quer = this.rumo; this.dir = rnd() < .5 ? -1 : 1;
     this.L = this.dist; this.h = .45; this.T = 0; this.pico = 0; this.prende = 0; this.solta = 0; this.puxa = 0; this.furo = .42 * (1 - qualidade); this.gasto = 0; this.excesso = 0; this.frouxa = 0; this.poste = 0; this.t = 0; this.resto = 0;
     this.saltos = 0; this.ultSalto = -99; this.contra = 0; this.arrancou = 0; this.mudancas = 0; this.fim = null; this.y = -.4; this.pulso = 0; this.parado = 0; this.cedeu = 0; this.eventos = []; this.dica = {}; this.maxD = 0;
+    this.miudo = cl(1 - kg / s.kg[0]); const mx = (FAIXA[especie] || {}).max || s.kg[1]; this.enorme = kg > s.kg[1] ? cl(Math.log(kg / s.kg[1]) / Math.log(mx / s.kg[1])) : 0; // redondos: fora do porte comum. No porte comum os dois valem 0 e nada muda
     this.estado = ''; this.primeira = 1; const a = s.corrida; this.entra('corre', a[0] + (a[1] - a[0]) * (.55 + .45 * rnd()) * (kg > 18 ? 1.25 : 1)); this.quer = this.rumo + this.dir * .25; this.primSalto = s.saltos && rnd() < s.saltos.ini ? .7 + rnd() * .9 : 0;
   }
   get dist() { return Math.hypot(this.x - this.px, this.z - this.pz); }
@@ -60,6 +73,7 @@ export class Briga {
     if (S === 'corre') { u = this.primeira ? 1.12 : 1; } else if (S === 'vira') { u = .95; giro = 3.2; } else if (S === 'circula') { u = .5 + .08 * Math.sin(this.t * 1.1); this.quer = a + this.dir * (1.5 - .1 * Math.sin(this.t * .7)); }
     else if (S === 'cabeceia') { u = this.T < .05 * s.max ? .65 : .36; } else if (S === 'cansa') { u = .1; this.quer = a + this.dir * 1.15; giro = .8; } else if (S === 'vem') { u = .2 + .1 * (this.kg < 5); this.quer = a + Math.PI - this.dir * .35; giro = 3; }
     else if (S === 'sobe') { u = .9; } else if (S === 'respira') { u = .14; } else if (S === 'vencido') { u = .03; this.quer = a + Math.PI; giro = 1; }
+    else if (S === 'fuca') { u = .34; this.quer = a + this.dir * .9; giro = 1; } // carpas: colada no fundo, pesa mais do que corre
     this.contra = Math.abs(i.lado) > .3 && (CORRE[S] || S === 'circula' || S === 'cabeceia') ? -Math.sign(i.lado) * Math.sign(ang(this.quer - a) || this.dir) : 0; const contra = this.contra > 0 && this.T > s.max * .12;
     if (contra) { this.virando = (this.virando || 0) + dt * (.6 + this.T / F); if (this.virando > 1.5 && S !== 'sobe') { this.virando = 0; this.dir *= -1; if (S === 'corre') this.quer = a + this.dir * .5; this.avisa('virou'); } } else this.virando = Math.max(0, (this.virando || 0) - dt);
     if (!noAr) { const g = ang(this.quer - this.rumo), m = giro * dt * (this.kg > 30 ? .7 : 1); this.rumo = ang(this.rumo + cl(g, -m, m)); }
@@ -84,18 +98,18 @@ export class Briga {
     // ---- fôlego: gasta com o que nada e com o que a linha segura
     const g = (.2 + .5 * u + .85 * Math.min(1.2, T / this.F) * (contra ? 1.4 : 1)) / this.tau; this.e = cl(this.e - g * dt + (T < .07 * F && !CORRE[S] && S !== 'vencido' ? .011 * dt : 0) + (S === 'respira' && r < .3 ? .03 * dt : 0));
     // ---- riscos
-    if (i.recolhe && this.solta > .12) this.gasto = cl(this.gasto + dt * .13 * cl(this.F / s.max, .55, 1.5)); // recolher contra a corrida torce e gasta a linha
+    if (i.recolhe && this.solta > .12) this.gasto = cl(this.gasto + dt * .13 * (1 - .4 * this.enorme) /* redondos */ * cl(this.F / s.max, .55, 1.5)); // recolher contra a corrida torce e gasta a linha
     if (s.frag && T > .3 * s.max) this.gasto = cl(this.gasto + dt * s.frag * (CORRE[S] || S === 'cabeceia' ? 1.6 : .7)); // tralha fraca para o peixe: a linha vai se gastando só de segurar
-    const bk = s.boca * this.F * .95; let df = .07 / this.tau + .3 * Math.max(0, T / bk - .88); // freio demais para o tamanho do peixe rasga a boca
-    this.teima = i.recolhe && (CORRE[S] || S === 'cabeceia') && T > .3 * F && (rec < .6 * s.rec || T > .9 * F) ? (this.teima || 0) + dt : Math.max(0, (this.teima || 0) - 3 * dt); if (this.teima > .55) df += .24 * cl((this.teima - .55) * 2); // insistir na manivela contra a corrida ou a cabeçada
-    if (noAr) { const alta = this.h > .3 || i.recolhe; this.alta = alta; const w = (this.kg - s.kg[0]) / (s.kg[1] - s.kg[0]), so = s.saltos.solta; df = alta ? (so[0] + (so[1] - so[0]) * w) / Math.max(.6, this.durSalto) * (this.h > .6 ? 1.15 : 1) : .012; }
+    const bk = s.boca * this.F * .95 + this.miudo * .3 * s.max /* redondos: o miúdo vem de arrasto, não rasga à toa */; let df = .07 / this.tau + .3 * Math.max(0, T / bk - .88); // freio demais para o tamanho do peixe rasga a boca
+    this.teima = i.recolhe && (CORRE[S] || S === 'cabeceia') && T > .3 * F + this.miudo * .14 * s.max && (rec < .6 * s.rec || T > .9 * F) ? (this.teima || 0) + dt : Math.max(0, (this.teima || 0) - 3 * dt); if (this.teima > .55) df += .24 * (1 - (s.dura || 0)) /* carpas: beiço de borracha aguenta mais */ * cl((this.teima - .55) * 2) * (1 - .30 * this.enorme) /* redondos: anzol grande em boca grande demora mais a rasgar */; // insistir na manivela contra a corrida ou a cabeçada
+    if (noAr) { const alta = this.h > .3 || i.recolhe; this.alta = alta; const w = porte(s, this.kg), so = s.saltos.solta; df = alta ? (so[0] + (so[1] - so[0]) * w) * (1 - .12 * this.enorme) /* redondos */ / Math.max(.6, this.durSalto) * (this.h > .6 ? 1.15 : 1) : .012; }
     this.depois = Math.max(0, (this.depois || 0) - dt); this.furo = cl(this.furo + df * dt * (1 - .65 * this.facil), 0, noAr || this.depois > .22 ? .99 : 1); if (this.furo >= (this.depois > 0 && this.depois < .22 ? .98 : 1)) return this.perde(noAr || this.depois > 0 ? 'cuspiu' : 'rasgou');
     const lim = this.limite; if (T > lim) { this.excesso += dt; if (this.excesso > .95 + .35 * this.facil) return this.perde(this.gasto > .45 ? 'gastou' : 'arrebentou'); } else this.excesso = Math.max(0, this.excesso - dt * 1.4);
-    const mole = !noAr && r < .022; if (mole) { this.frouxa += dt; const leve = Math.max(0, 1 - (this.kg - s.kg[0]) / (s.kg[1] - s.kg[0]) / .55); /* peixe pequeno perdoa mais a linha frouxa; o grande continua igual */ if (this.frouxa > ((s.mole || 2) * (1 + .9 * leve) + .7 * this.facil) * (1 - .42 * this.furo)) return this.perde('escapou'); } else this.frouxa = Math.max(0, this.frouxa - dt * 3);
+    const mole = !noAr && r < .022; if (mole) { this.frouxa += dt; const leve = Math.max(0, 1 - porte(s, this.kg) / .55); /* peixe pequeno perdoa mais a linha frouxa; o grande continua igual */ if (this.frouxa > ((s.mole || 2) * (1 + .9 * leve) + .7 * this.facil) * (1 - .42 * this.furo)) return this.perde('escapou'); } else this.frouxa = Math.max(0, this.frouxa - dt * 3);
     let toca = 0; if (M && M.postes && T > .02 * s.max && d > 2) for (const p of M.postes) { const ex = this.x - this.px, ez = this.z - this.pz, q = cl(((p[0] - this.px) * ex + (p[1] - this.pz) * ez) / (d * d)), D2 = Math.hypot(this.px + ex * q - p[0], this.pz + ez * q - p[1]), alt = 2.3 * (1 - (q * d - 1.5) / (d - 1.5)); if (q < .985 && D2 < p[2] + .05 && alt < (p[3] ?? .95)) { toca = 1; this.qual = p; break; } } // só onde a linha já desceu abaixo do topo do poste
     this.poste = cl(this.poste + (toca ? dt / 1.7 * (.5 + r) * (contra ? .55 : 1) : -dt * .7)); this.toca = toca; if (this.poste >= 1) return this.perde('poste');
     // ---- fundura
-    const raso = .1 + .16 * this.comp, fu = s.fundo * cl((this.e - .12) / .55) * cl((d - 2) / 6), al = { corre: .3 + fu * .35, vira: .25 + fu * .2, circula: .28 + fu, cabeceia: .2 + fu * .5, cansa: .2 + fu * .8, vem: .3 + fu * .3, sobe: .1, respira: .02, vencido: .02 }[S];
+    const raso = .1 + .16 * this.comp, fu = s.fundo * cl((this.e - .12) / .55) * cl((d - 2) / 6), al = { corre: .3 + fu * .35, vira: .25 + fu * .2, circula: .28 + fu, cabeceia: .2 + fu * .5, cansa: .2 + fu * .8, vem: .3 + fu * .3, sobe: .1, respira: .02, vencido: .02, fuca: .4 + fu * 1.3 /* carpas */ }[S];
     if (!noAr) this.y += (-(al + raso * (S === 'vencido' ? .2 : S === 'respira' ? .35 : 1)) - this.y) * Math.min(1, dt * (S === 'sobe' ? 4.5 : 1.5));
     // ---- perto do pescador: arranca uma última vez; vencido e ao alcance, entrega
     if (d < 4.6 && !this.arrancou && !noAr && S !== 'sobe' && S !== 'vencido') { this.arrancou = 1; this.avisa('viu'); const q = s.saltos; if (q && R() < q.perto && this.saltos < q.max + 1) this._sobe(); else { this.dir = R() < .5 ? -1 : 1; this.entra('corre', 1.7 + R() * 1.1); this.quer = a + this.dir * .7; this.e = Math.max(this.e, .2); } }
@@ -112,8 +126,9 @@ export class Briga {
     if (S === 'salto') { this.depois = .5; this.y = -.25; this.avisa('caiu', this.hSalto); this.L = Math.min(this.L, this.dist + .3); const de = q.max > 4 && this.saltos < 3 && R() < .5 && this.t < 12; if (de) return this._sobe(); this.entra('corre', er(.9, 1.7)); this.quer = this.rumo; return; }
     if (e < .085 || S === 'vencido') { if (S !== 'vencido') this.avisa('vencido'); return this.entra('vencido', 9); }
     if (S === 'corre' && this.primeira) { this.primeira = 0; if (R() < s.vira) { this.dir *= -1; this.entra('vira', er(.8, 1.4)); this.quer = a + this.dir * er(1.1, 1.7); return; } }
-    if (q && this.saltos < q.max && this.t - this.ultSalto > q.pausa && this.dist > 4 && e > .16 && R() < q.chance) return this._sobe();
+    if (q && this.saltos < q.max && this.t - this.ultSalto > q.pausa && this.dist > 4 && e > .16 && R() < q.chance * (1 - .3 * this.enorme) /* redondos: gigante pula menos */) return this._sobe();
     this.dir = R() < .5 ? -1 : 1; const al = this.mundo && this.mundo.alvoPoste && e > .15 && S !== 'corre' && R() < s.poste ? this.mundo.alvoPoste(this) : null; if (al) { this.quer = Math.atan2(al[0] - this.x, -(al[1] - this.z)); this.dir = Math.sign(ang(this.quer - a)) || 1; this.avisa('poste'); return this.entra('corre', er(1.8, 3)); } // vai para debaixo do píer
+    if (s.fuca && S !== 'fuca' && S !== 'cansa' && this.dist > 5 && e > .2 && R() < s.fuca) { this.avisa('fuca'); return this.entra('fuca', er(1.6, 3)); } // carpas
     const w = R(), can = .3 + .32 * (1 - e), calmo = S === 'cansa' || S === 'respira', T = this.kg > 50 ? 2 : this.kg > 35 ? 1.45 : this.kg > 18 ? 1.2 : 1;
     if (s.respira && e < .8 && R() < s.respira && this.t - (this.ultAr || 0) > 14) { this.ultAr = this.t; this.entra('respira', 1.5); this.avisa('respira'); return; }
     if (!calmo && w < can + .3) return this.entra('cansa', er(2.4, 4.2) * T * (1 + .7 * (1 - e))); if (w > 1 - s.vem && this.dist > 8 && e > .3) { this.avisa('vem'); return this.entra('vem', er(1.4, 2.4)); }

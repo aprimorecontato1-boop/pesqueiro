@@ -6,6 +6,7 @@ import * as THREE from './three.module.js';
 import { clamp, lerp, damp, sstep } from './glob.js';
 import { altura as fundoEm } from './terreno.js'; import { G as LUZ } from './glob.js';
 import { ESPECIES } from './briga.js';
+import { FAIXA, sorteia as sorteiaKg } from './tamanho.js'; // redondos
 import { VM, criarVaraMao, criarMiudos } from './varamao.js';
 const V3 = THREE.Vector3, PI = Math.PI, SOL = LUZ.uSol, R = Math.random, ang = a => { a %= 2 * PI; return a > PI ? a - 2 * PI : a < -PI ? a + 2 * PI : a; }, rnd = (a, b) => a + (b - a) * R(), Y = new V3(0, 1, 0);
 export const NA_MAO = 1.6, GRANDE = 3.8; // até 1,6 kg sai no braço; acima disso, passaguá; de 3,8 kg para cima a linha não aguenta
@@ -42,7 +43,7 @@ export function criarPescaMao(J) {
   const O = { on: false, vara, pequeno: 0, dado: null, peso: null }, st = { nome: 'livre', t: 0, el: .3, car: 0 }, a = new V3(), b1 = new V3(), c1 = new V3(), v = new V3(), alvoMao = new V3(), alvo = new V3(), q0 = new THREE.Quaternion(), fio = { de: new V3(), u: 1 }, bo = { y: 0, vy: 0, tx: 0, tz: 0, wx: 0, wz: 0, s: 1 }, Q = vara.fis, bi = [0, 0, 0, 0, 0], hang = { p: new V3(), dir: new V3(0, 1, 0), rola: 0, apoio: [.0, .5] }; O.st = st; O.bo = bo; vara.piso = J.piso; vara.fundo = fundoEm;
   const vai = n => { st.nome = n; st.t = 0; }, d2w = (x, y, z, o) => { const s = Math.sin(corpo.rumo), c = Math.cos(corpo.rumo); return o.set(-x * c + z * s, y, -x * s - z * c); }, v2w = (x, y, z, o) => d2w(x, y, z, o).add(corpo.pos), pinca = o => { const h = corpo.maos.L; return o.copy(h.p).addScaledVector(h.f, .098).addScaledVector(h.n, .030); };
   O.liga = v => { v = !!v; if (v === O.on) return; O.on = v; corpo.trocaVara(v ? vara : null); M.nenhum(); T.nenhum(); L.modo = 'preso'; L.mao = null; fio.u = 1; vara.quebra = 1; vara.curva.zera(); vara.arruma(); vara.linha.visible = v; vai('livre'); };
-  O.vez = ''; O.cabeNaMao = kg => kg <= NA_MAO ? 1 : 0; O.sorteia = () => { const q = O.dado.quem; let r = R() * Object.values(q).reduce((x, y) => x + y, 0), e = Object.keys(q)[0]; for (const k in q) { r -= q[k]; if (r <= 0) { e = k; break; } } const [lo, md, hi] = O.peso[e]; O.vez = e; return [e, clamp(md * Math.exp((R() + R() + R() - 1.5) * .75), lo, hi)]; };
+  O.vez = ''; O.cabeNaMao = kg => kg <= NA_MAO ? 1 : 0; O.sorteia = () => { const q = O.dado.quem; let r = R() * Object.values(q).reduce((x, y) => x + y, 0), e = Object.keys(q)[0]; for (const k in q) { r -= q[k]; if (r <= 0) { e = k; break; } } const [lo, md, hi] = O.peso[e]; O.vez = e; return [e, FAIXA[e] ? clamp(sorteiaKg(e, md / FAIXA[e].meio, R), lo, hi) /* redondos: do filhote ao grande */ : clamp(md * Math.exp((R() + R() + R() - 1.5) * .75), lo, hi)]; };
 
   /* ---------- corpo: onde a vara fica e quem segura o quê ---------- */
   // levantou da cadeira com o peixe puxando: o peito sobe um palmo e o corpo vira para o peixe. As mãos cedem e a vara fica apontada, para isso não virar puxão na linha

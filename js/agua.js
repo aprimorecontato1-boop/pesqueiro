@@ -8,7 +8,7 @@ const val = v => ({ value: v }), HF = THREE.HalfFloatType, GR = 9.81;
 const PAUS = [[-.08, -1.88, .12], [1.88, -1.88, .12], [-.08, -4.77, .125], [1.89, -4.77, .12], [-.085, -7.66, .12], [1.89, -7.67, .125], [1.88, -8.05, .105], [-.08, -8.07, .095], [1.52, -8.93, .16], [.24, -8.93, .14]];
 const veloc = l => { const k = 6.2832 / l; return Math.sqrt(GR / k + 7.4e-5 * k); };
 export function criarAgua({ renderer: r, scene, Q = {} }) {
-  G.uAgua.value.set(.112, .124, .050); G.uTurva.value = 2.2; // água barrenta, verde-amarelada, como nos pesqueiros de verdade
+  G.uAgua.value.set(.030, .034, .017); G.uTurva.value = 1.5; // água barrenta, verde-amarelada, como nos pesqueiros de verdade
   const L = {}, NA = 24, NR = 2, NE = 40, T = () => G.uT.value;
   const branco = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); branco.needsUpdate = true; const meio = new THREE.DataTexture(new Uint8Array([128, 128, 0, 255]), 1, 1); meio.needsUpdate = true;
   // ---------- alvo do reflexo e alvo das marcas na água (anéis, rastro, espuma) ----------
@@ -52,7 +52,7 @@ export function criarAgua({ renderer: r, scene, Q = {} }) {
       float sg=sqrt(vr*.5);vec2 vh=normalize(V.xz);vec3 N2=normalize(vec3(-s.x-vh.x*sg,1.,-s.y-vh.y*sg)),R2=reflect(-V,N2);R2.y=max(R2.y,.004);vec2 bl=proj(vW+R2*t)-u1;
       float ln=length(bl*uPR);bl*=min(1.,uPR.y*.16/max(ln,.001));ln=min(ln,uPR.y*.16);float lo=log2(max(ln*.62,1.));
       vec3 rf=rfl(u1,lo)*.30+(rfl(u1+bl*.62,lo)+rfl(u1-bl*.62,lo))*.23+(rfl(u1+bl*1.35,lo)+rfl(u1-bl*1.35,lo))*.12;
-      vec3 co=rf*F;
+      float Fv=min(1.,F*mix(2.6,1.5,smoothstep(4.,22.,D)));vec3 co=rf*Fv; /* natureza: espelho mais forte */
       // faísca do sol, só no rumo dele
       vec3 Hs=normalize(V+uSol),Nb=N;float s2=vr*.5+.00016;
       // contra o sol cada marolinha vira um espelhinho que acende e apaga: relevo do tamanho de um ponto da tela, em duas escalas

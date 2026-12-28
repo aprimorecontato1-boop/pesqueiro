@@ -238,12 +238,13 @@ else{a=1.-smoothstep(.22,1.,length(vU));a*=a;}mgK=1.-vK.x*a;`, 'mgbolha', 'gl_Fr
   // onde o terreno acaba: uma faixa de mato alto fecha o fundo (o corpo para a 17,2 m do centro)
   for (let k = 0; k < 400; k++) { const a = ra(-.25, Math.PI + .25), r = 17.56 + 3.6 * R() * R(), x = CEN[0] + Math.cos(a) * r, z = CEN[1] + Math.sin(a) * r; if (dentro(x, z) && z < 15.8 && beira(x, z) > .3 && !obst(x, z, .1)) tufo(x, z, 1); }
   // taboa: touceiras na água rasa dos cantos
-  const taboais = [], pousos = [], taboal = (cx, cz, rx, rz, n) => { let q = 0; for (let k = 0; k < n; k++) { const a = ra(0, TAU), r = Math.sqrt(R()), x = cx + Math.cos(a) * r * rx, z = cz + Math.sin(a) * r * rz, y = alt(x, z), rcc = Math.hypot(x - CEN[0], z - CEN[1]); if (y < -.55 || y > .12 || corredor(x, z) < 1.35 || rcc > 17.25 && rcc < 17.95) continue; const Hp = ra(1.5, 2.45), g0 = ra(0, TAU); q++;
+  const taboais = [], pousos = [], taboal = (cx, cz, rx, rz, n, fundo = -.55) => { let q = 0; for (let k = 0; k < n; k++) { const a = ra(0, TAU), r = Math.sqrt(R()), x = cx + Math.cos(a) * r * rx, z = cz + Math.sin(a) * r * rz, y = alt(x, z), rcc = Math.hypot(x - CEN[0], z - CEN[1]); if (y < fundo || y > .12 || corredor(x, z) < 1.35 || rcc > 17.25 && rcc < 17.95) continue; const Hp = ra(1.5, 2.45), g0 = ra(0, TAU); q++;
       for (let j = 0, m = 4 + R() * 3 | 0; j < m; j++) lamina('taboa', x + ra(-.03, .03), y, z + ra(-.03, .03), Hp * ra(.72, 1.), ra(.007, .011), g0 + j * 2.4 + ra(-.4, .4), ra(.02, .2), ra(.5, .8), 0, verdeT(), ra(0, .6));
       if (R() < .3) lamina('taboa', x, y, z, Hp * ra(.5, .8), ra(.006, .009), ra(0, TAU), ra(.5, 1.05), .6, 0, palha(), 1);
       if (R() < .45) { const He = Math.min(2.7, Hp * ra(.95, 1.1)); lamina('taboa', x, y, z, He, .0042, g0, ra(0, .07), .45, 1, [.115, .145, .05], 0); if (R() < .5) pousos.push([x, y + He * .9, z]); } }
     if (q) taboais.push([cx, cz, Math.max(rx, rz)]); };
   { let p = naBeira(-20.1, -.3); taboal(p[0], p[1], 2.5, .85, 62); p = naBeira(-16.05, -.3); taboal(p[0], p[1], .8, .5, 15); p = naBeira(20.7, -.3); taboal(p[0], p[1], 2.3, .85, 56); }
+  taboal(-2.9, -2.3, .9, .9, 34, -1); taboal(4.9, -3.0, 1.0, .8, 34, -1); // natureza: taboa dos dois lados do píer, fora do corredor da linha
   beiraP.forEach(p => { if (p.pe && dentro(p.x, p.z) || R() > .1) return; taboal(p.x - p.nx * .3, p.z - p.nz * .3, ra(1.4, 3.), ra(1., 1.6), 12 + R() * 16 | 0); });
   // aguapé: manchas boiando encostadas na taboa
   const aguapes = [], roseta = (x, z, s) => { const n = 6 + R() * 4 | 0, g0 = ra(0, TAU); for (let k = 0; k < n; k++) { const g = g0 + k / n * TAU + ra(-.3, .3), baixa = k < 2, h = s * (baixa ? ra(.16, .24) : ra(.2, .38)); cartao('aguape', x + Math.cos(g) * .02, .004, z + Math.sin(g) * .02, h * ra(.42, .55), h, g, baixa ? ra(1.25, 1.5) : ra(.3, .95), 0, R()); }

@@ -2,27 +2,55 @@
 import * as THREE from './three.module.js';
 import { bin } from './pacote.js';
 import { noMundo } from './glob.js';
+import { proporcao, FAIXA } from './tamanho.js'; // redondos: do filhote ao gigante
 const guarda = new Map(), tl = new THREE.TextureLoader();
 // na placa de vídeo ficam só as duas últimas espécies: dispose solta a cópia da placa e o three.js reenvia sozinho se ela voltar a aparecer
 const ordem = []; function alivia(id) { const k = ordem.indexOf(id); if (k >= 0) ordem.splice(k, 1); ordem.push(id); while (ordem.length > 2) { const v = guarda.get(ordem.shift()); v && v.then(f => { for (const t of [f.cor, f.nor, f.met]) t.dispose(); }, () => {}); } }
 export async function carregarForma(id, base = '') {
   if (guarda.has(id)) { alivia(id); return guarda.get(id); }
   const p = (async () => {
-    const [b, cor, nor, met] = await Promise.all([bin(base + `dados/peixe_${id}.json`), tl.loadAsync(base + `img/peixe_${id}.webp`), tl.loadAsync(base + `img/peixe_${id}_n.webp`), tl.loadAsync(base + `img/peixe_${id}_m.webp`)]);
+    const [b, cor, nor, met] = await Promise.all([bin(base + `dados/peixe_${id.replace('_espelho', '')}.json`) /* carpas: a espelho usa a malha da comum, só a pele muda */, tl.loadAsync(base + `img/peixe_${id}.webp`), tl.loadAsync(base + `img/peixe_${id}_n.webp`), tl.loadAsync(base + `img/peixe_${id}_m.webp`)]);
     const nc = new DataView(b).getUint32(0, true), C = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, nc))), o = 4 + nc, n = C.n, q = new Uint16Array(b.slice(o + C.off.p, o + C.off.p + n * 8)), nr = new Int8Array(b.slice(o + C.off.nr, o + C.off.nr + n * 4)), uv = new Uint16Array(b.slice(o + C.off.uv, o + C.off.uv + n * 4)), ni = C.grupos.reduce((a, c) => a + c, 0), ix = new Uint16Array(b.slice(o + C.off.i, o + C.off.i + ni * 2));
     const pos = new Float32Array(n * 3), fl = new Float32Array(n); for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) pos[i * 3 + k] = C.min[k] + q[i * 4 + k] / 65535 * C.esc[k]; fl[i] = q[i * 4 + 3] / 65535; }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nr, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2, true)); g.setAttribute('aFlex', new THREE.BufferAttribute(fl, 1)); g.setAttribute('aRaiz', new THREE.BufferAttribute(new Float32Array(b.slice(o + C.off.rz, o + C.off.rz + n * 16)), 4)); g.setAttribute('aCara', new THREE.BufferAttribute(new Uint8Array(b.slice(o + C.off.ca, o + C.off.ca + n * 2)), 2, true)); g.setIndex(new THREE.BufferAttribute(ix, 1));
-    g.addGroup(0, C.grupos[0], 0); g.addGroup(C.grupos[0], C.grupos[1], 1); g.addGroup(C.grupos[0] + C.grupos[1], C.grupos[2], 0); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(.5, 0, 0), 1.2);
+    g.addGroup(0, C.grupos[0], 0); g.addGroup(C.grupos[0], C.grupos[1], 1); g.addGroup(C.grupos[0] + C.grupos[1], C.grupos[2], 0); if (C.grupos[3]) g.addGroup(C.grupos[0] + C.grupos[1] + C.grupos[2], C.grupos[3], 0); /* couro e carpas: barbilhões */ g.boundingSphere = new THREE.Sphere(new THREE.Vector3(.5, 0, 0), 1.2);
     cor.colorSpace = THREE.SRGBColorSpace; for (const t of [cor, nor, met]) { t.flipY = false; t.anisotropy = 8; } return { C, g, cor, nor, met };
   })(); guarda.set(id, p); p.catch(() => guarda.delete(id)); alivia(id); return p;
 }
+// redondos ---- idade do peixe: o mesmo modelo, esticado e pintado conforme o peso
+const lin = (r, g, b) => [r, g, b].map(v => (v /= 255) < .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4));
+// [tom, força, claridade, pintas, sobe o escuro] para o corpo e [tom, força, claridade, 0, sobe o escuro] para as nadadeiras. O tom não clareia: troca a cor e guarda a luz do desenho. O modelo é o adulto.
+const IDADE = {
+  tambaqui: { jovem: [lin(168, 176, 150), .45, 1.03, 0, .016], nadJ: [lin(120, 112, 84), .35, 1, 0, .012], velho: [lin(92, 93, 98), .42, .84, 0, 0], nadV: [lin(26, 25, 27), .3, .85] }, // novo é prateado-esverdeado com o preto fraco; velho puxa para chumbo
+  tambacu: { jovem: [lin(178, 180, 166), .42, 1.02, .16, .014], nadJ: [lin(168, 100, 56), .28, 1, 0, .012], velho: [lin(88, 86, 90), .40, .84, 0, 0], nadV: [lin(28, 26, 26), .35, .85] },
+  pacu: { jovem: [lin(196, 200, 194), .45, .94, .42, .004], nadJ: [lin(206, 84, 34), .42, .82, 0, 0], velho: [lin(96, 86, 92), .45, .80, 0, 0], nadV: [lin(96, 70, 40), .40, .82] }, // novo: prata com pintas apagadas e nadadeira laranja (com 5 cm é vermelha)
+  geral: { jovem: [lin(196, 198, 190), .22, 1, 0, .004], nadJ: [lin(180, 176, 160), .15], velho: [lin(96, 90, 80), .20, .90, 0, 0], nadV: [lin(70, 64, 56), .15, .92] },
+};
+function tintaIdade(id, cor, nad) { const T = IDADE[id] || IDADE.geral, a = Math.abs(cor), q = nad ? (cor < 0 ? T.nadJ : T.nadV) : cor < 0 ? T.jovem : T.velho, l = q[0][0] * .3 + q[0][1] * .59 + q[0][2] * .11; return { uTin: { value: new THREE.Vector4(q[0][0] / l, q[0][1] / l, q[0][2] / l, q[1] * a) }, uIda: { value: new THREE.Vector3(1 + ((q[2] ?? 1) - 1) * a, (q[3] || 0) * a, (q[4] || 0) * a) } }; }
+/** Malha do tamanho certo: corpo mais fino ou mais grosso, cabeça e olho maiores no novo, nadadeira presa na raiz. Divide com a original tudo o que não muda. */
+function noTamanho(F, id, kg) {
+  const p = proporcao(id, kg), g0 = F.g, C = F.C, op = C.op || .3, A = g0.attributes.position, N0 = g0.attributes.normal, R0 = g0.attributes.aRaiz, n = A.count, P = new Float32Array(n * 3), N = new Int8Array(n * 4), R = new Float32Array(n * 4), ix = g0.index.array, G = g0.groups, tipo = new Uint8Array(n), raiz = new Int32Array(n);
+  const kr = (1 - op * p.cabeca) / (1 - op), X = x => x < op ? x * p.cabeca : x < 1 ? op * p.cabeca + (x - op) * kr : x, K = x => 1 + (p.largo - 1) * (.6 + .4 * Math.min(1, Math.max(0, x / op))); // a cabeça afina menos que o corpo
+  for (let k = 0; k < G.length; k++) for (let i = G[k].start; i < G[k].start + G[k].count; i++) tipo[ix[i]] = k; for (let i = 0; i < n; i++) raiz[i] = i;
+  if (G[1]) for (let i = G[1].start; i < G[1].start + G[1].count; i += 6) { const a = Math.min(ix[i], ix[i + 1], ix[i + 2]), b = Math.max(ix[i], ix[i + 1], ix[i + 2]); if (b - a > 1) { raiz[b] = raiz[a]; raiz[b + 1] = raiz[a + 1]; } } // cada raio da nadadeira sabe onde nasce
+  const L = [0, 0, 0], olhos = [[0, 0, 0, 0], [0, 0, 0, 0]]; for (let i = 0; i < n; i++) if (tipo[i] === 2) { const o = olhos[A.getZ(i) > 0 ? 0 : 1]; o[0] += A.getX(i); o[1] += A.getY(i); o[2] += A.getZ(i); o[3]++; } for (const o of olhos) for (let k = 0; k < 3; k++) o[k] /= o[3] || 1;
+  let comp = 1;
+  for (let i = 0; i < n; i++) {
+    const x = A.getX(i), y = A.getY(i), z = A.getZ(i), t = tipo[i]; let ax = N0.getX(i), ay = N0.getY(i), az = N0.getZ(i);
+    if (t === 0) { L[0] = X(x); L[1] = y * p.alto; L[2] = z * K(x); ax /= x < op ? p.cabeca : kr; ay /= p.alto; az /= K(x); const m = Math.hypot(ax, ay, az) || 1; ax /= m; ay /= m; az /= m; }
+    else { const o = t === 2 ? olhos[z > 0 ? 0 : 1] : null, rx = o ? o[0] : A.getX(raiz[i]), ry = o ? o[1] : A.getY(raiz[i]), rz = o ? o[2] : A.getZ(raiz[i]), e = o ? p.olho : p.nad; L[0] = X(rx) + (x - rx) * e; L[1] = ry * p.alto + (y - ry) * e; L[2] = rz * K(rx) + (z - rz) * e; if (t === 1) comp = Math.max(comp, L[0]); }
+    P.set(L, i * 3); N[i * 4] = Math.round(ax * 127); N[i * 4 + 1] = Math.round(ay * 127); N[i * 4 + 2] = Math.round(az * 127); const w = R0.getW(i); if (w) { R[i * 4] = X(R0.getX(i)); R[i * 4 + 1] = R0.getY(i) * p.alto; R[i * 4 + 2] = R0.getZ(i) * K(R0.getX(i)); R[i * 4 + 3] = w; }
+  }
+  const g = new THREE.BufferGeometry(); for (const k in g0.attributes) g.setAttribute(k, g0.attributes[k]); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); g.setAttribute('aRaiz', new THREE.BufferAttribute(R, 4)); g.setIndex(g0.index); for (const q of G) g.addGroup(q.start, q.count, q.materialIndex); g.boundingSphere = g0.boundingSphere.clone(); return { g, comp, p };
+}
 // dobra: { pars, normal, vertice, uniforms, chave } — troca <common>, <beginnormal_vertex> e <begin_vertex>. Sem dobra o peixe fica reto.
-export function criarForma(F, { dobra = null, escala = 1, luz = 1.3, claro = 1 } = {}) {
+export function criarForma(F, { dobra = null, escala = 1, luz = 1.3, claro = 1, kg = 0 } = {}) {
+  const id = F.C.nome, tam = kg && FAIXA[id] ? noTamanho(F, id, kg) : null; // redondos: sem kg, igual ao que era
   const mk = nad => {
     const m = new THREE.MeshPhysicalMaterial({ map: F.cor, normalMap: F.nor, roughness: 1, metalness: 1, clearcoat: nad ? .35 : .85, clearcoatRoughness: .10, ior: 1.36, envMapIntensity: luz, side: nad ? THREE.DoubleSide : THREE.FrontSide }); if (nad) { m.alphaTest = .5; m.alphaToCoverage = true; }
     m.color.setScalar(nad ? 1.1 : claro); m.normalScale.set(1, 1); m.clearcoatNormalMap = F.nor; m.clearcoatNormalScale.setScalar(nad ? .3 : .45);
     m.onBeforeCompile = s => {
-      s.uniforms.tMet = { value: F.met }; if (dobra) Object.assign(s.uniforms, dobra.uniforms);
+      s.uniforms.tMet = { value: F.met }; if (dobra) Object.assign(s.uniforms, dobra.uniforms); if (tam) Object.assign(s.uniforms, tintaIdade(id, tam.p.cor, nad)); // redondos
       if (dobra) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + dobra.pars).replace('#include <beginnormal_vertex>', dobra.normal).replace('#include <begin_vertex>', dobra.vertice);
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tMet;')
         .replace('#include <map_fragment>', nad ? 'vec4 _p=texture2D(map,vMapUv);diffuseColor.rgb*=_p.rgb;float _w=max(fwidth(_p.a),.02);diffuseColor.a=clamp((_p.a-.45)/_w+.5,0.,1.);float _fino=1.-_p.a;' : 'diffuseColor.rgb*=texture2D(map,vMapUv).rgb;')
@@ -34,11 +62,13 @@ export function criarForma(F, { dobra = null, escala = 1, luz = 1.3, claro = 1 }
         // pele molhada: película de água que reflete o céu no dorso
         // nadadeira contra a luz: o sol atravessa a pele fina
         .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + (nad ? '#if NUM_DIR_LIGHTS>0\nreflectedLight.directDiffuse+=diffuseColor.rgb*directionalLights[0].color*max(0.,dot(-normal,directionalLights[0].direction))*.08*(.4+.6*_fino*3.);\n#endif' : `{vec3 _n=clearcoatNormal,_v=geometryViewDir,_r=inverseTransformDirection(reflect(-_v,_n),viewMatrix);float _f=.055+.75*pow(1.-max(dot(_n,_v),0.),4.),_c=smoothstep(.12,.9,_r.y);reflectedLight.indirectSpecular+=(uCeu*.55+dot(uCeu,vec3(.15)))*.3183*_f*_c*1.5;}`));
+      if (tam) s.fragmentShader = s.fragmentShader.replace('uniform sampler2D tMet;', 'uniform sampler2D tMet;uniform vec4 uTin;uniform vec3 uIda;').replace('#include <color_fragment>', `#include <color_fragment>
+{float _iv=vMapUv.y*2.;if(${nad ? 'true' : '_iv<1.'}){vec3 _ic=diffuseColor.rgb;float _il=dot(_ic,vec3(.3,.59,.11));_ic=(mix(_ic,uTin.rgb*_il,uTin.a)+uIda.z)*uIda.x;${nad ? '' : 'vec2 _iq=vMapUv*vec2(58.,40.),_ii=floor(_iq);float _ih=fract(sin(dot(_ii,vec2(12.98,78.23)))*43758.5);_ic*=1.-uIda.y*step(.5,_ih)*smoothstep(.36,.20,length(fract(_iq)-.5-vec2(_ih-.75,fract(_ih*7.)-.5)*.5))*smoothstep(.10,.22,_iv)*smoothstep(.78,.6,_iv)*smoothstep(.36,.46,vMapUv.x);'}diffuseColor.rgb=_ic;}}`); // redondos: tinta de jovem ou de velho
       noMundo(s);
     };
-    m.customProgramCacheKey = () => 'forma' + nad + (dobra ? dobra.chave || 'd' : ''); return m;
+    m.customProgramCacheKey = () => 'forma' + (tam ? 'i' : '') + nad + (dobra ? dobra.chave || 'd' : ''); return m;
   };
-  const me = new THREE.Mesh(F.g, [mk(false), mk(true)]); me.frustumCulled = false; const g = new THREE.Group(); g.add(me); me.scale.setScalar(escala); g.userData = { C: F.C, malha: me, mats: me.material }; return g;
+  const me = new THREE.Mesh(tam ? tam.g : F.g, [mk(false), mk(true)]); me.frustumCulled = false; const g = new THREE.Group(); g.add(me); me.scale.setScalar(escala); g.userData = { C: F.C, malha: me, mats: me.material, comp: tam ? tam.comp : F.C.comp, propria: !!tam }; /* propria: a malha é só deste peixe, quem tira o peixe solta ela */ return g;
 }
 // comprimento total em metros e escala do modelo (x vai de 0 a C.comp)
 export const medida = (C, kg) => Math.cbrt(kg / C.k), escalaDe = (C, kg) => medida(C, kg) / C.comp;
