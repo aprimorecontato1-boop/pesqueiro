@@ -4,7 +4,7 @@ export const G = {
   uT: { value: 0 }, uFogC: { value: new THREE.Vector3(.36, .43, .52) }, uFogD: { value: .0007 },
   // cor do corpo da água iluminada (refletância x luz / pi), direção e força do sol, luz do céu: unidades do cenário calculado
   uAgua: { value: new THREE.Vector3(.058, .077, .036) }, uSol: { value: new THREE.Vector3(-.617, .742, .262).normalize() }, uSolC: { value: new THREE.Vector3(9.49, 9.02, 7.92) },
-  uCeu: { value: new THREE.Vector3(1.25, 1.45, 2.13) }, uChao: { value: new THREE.Vector3(.35, .34, .16) }, uVento: { value: 1 }, uTurva: { value: 1 }, uSub: { value: 0 }, uPasse: { value: 0 }, uChuva: { value: 0 }, uMolhado: { value: 0 }, uNevoa: { value: 0 },
+  uCeu: { value: new THREE.Vector3(1.25, 1.45, 2.13) }, uChao: { value: new THREE.Vector3(.35, .34, .16) }, uVento: { value: 1 }, uTurva: { value: 1 }, uSub: { value: 0 }, uPasse: { value: 0 }, uChuva: { value: 0 }, uMolhado: { value: 0 }, uNevoa: { value: 0 }, uAlagado: { value: new THREE.Vector2(-99, 0) }, /* gigante: altura do mundo até onde a roupa entrou na água; quanto ainda está molhada */
   // ganho de luz (o olho se acostuma com o dia escuro), força da névoa e cor dela, reflexo do céu nas coisas molhadas, ruído de nuvem e névoa
   uLuz: { value: new THREE.Vector3(1, 1, 1) }, uNvC: { value: new THREE.Vector3(.5, .55, .6) }, uNv: { value: new THREE.Vector3(0, 1.5, 0) }, uCeuM: { value: new THREE.Vector3(.5, .55, .6) }, tNev: { value: null }, uBr: { value: 1 },
   // céu fechado (0 a 1), ganho da luz de céu na sombra, cor da mata iluminada e na sombra conforme a hora, ar entre a câmera e a mata, sombra de nuvem, cor do céu e clarão no rumo do sol

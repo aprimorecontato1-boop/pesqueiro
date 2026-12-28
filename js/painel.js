@@ -14,7 +14,7 @@ export function criarPainel(el) {
   el.innerHTML = HTML; const $ = s => el.querySelector(s), toque = $('.p-toque'), anda = $('.p-anda'), bola = anda.firstChild, acao = $('.p-acao'), an = $('.an'), fre = $('.p-freio'), tr = [...fre.querySelectorAll('b')], arco = $('.p-arco'), dica = $('.p-dica'), fim = $('.p-fim'), res = $('.p-res'), topo = $('.p-topo');
   // o que o jogador está fazendo agora
   const ent = { ax: 0, ay: 0, segura: false, toques: 0, solturas: 0, rapido: false /* dois toques e segura: recolhe rápido */, gx: 0, gy: 0, freio: 2, mexeu: 0 }, P = { ent, el, aoTocar: null, aoIsca: null, aoSom: null, aoDevolver: null, aoFreio: null };
-  let idA = null, idG = null, idB = null, idF = null, oa = [0, 0], og = [0, 0], ob = 0, freiar = false; const RAIO = 52;
+  Object.defineProperty(ent, 'mando', { get: () => idA !== null || !!ent.tv }); /* video: dedo na alavanca, mesmo parado no meio */ let idA = null, idG = null, idB = null, idF = null, oa = [0, 0], og = [0, 0], ob = 0, freiar = false; const RAIO = 52;
   const casa = () => { const h = el.clientHeight; anda.style.transform = `translate(92px,${h - 122}px)`; bola.style.transform = ''; }; casa(); addEventListener('resize', casa);
   const primeiro = () => { ent.mexeu++; P.aoTocar && P.aoTocar(); };
   toque.addEventListener('pointerdown', e => {

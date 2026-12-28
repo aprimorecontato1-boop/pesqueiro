@@ -27,7 +27,7 @@ const estilo = document.createElement('style'); estilo.textContent = '#abre2 .of
 const mostra = (fase, parte = estado.parte) => { estado.fase = fase; estado.parte = parte; pinta(); };
 
 // ---------- conferência ----------
-async function confere(c, L) { const falta = []; for (const [n, h] of Object.entries(L.arq)) { const r = await c.match(chave(h)); if (!r || (await r.blob()).size !== L.tam[n]) { if (r) await c.delete(chave(h)); falta.push([n, h]); } } return falta; }
+async function confere(c, L) { const falta = [], T = Object.entries(L.arq); for (let i = 0; i < T.length; i += 25) await Promise.all(T.slice(i, i + 25).map(async ([n, h]) => { const r = await c.match(chave(h)); if (!r || (await r.blob()).size !== L.tam[n]) { if (r) await c.delete(chave(h)); falta.push([n, h]); } })); return falta; } // 25 por vez: um a um, o aviso esperava o lago carregar
 
 // ---------- download ----------
 async function baixaTudo() {

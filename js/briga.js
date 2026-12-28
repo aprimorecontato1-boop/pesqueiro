@@ -46,6 +46,13 @@ export const ESPECIES = {
     isca: 'Tilápia na boia', rig: 'boia', beliscos: [1, 1], entre: [.9, 1.5], janela: 1.35, tomada: 'arrasta', boca: 1.5, espera: [6, 12],
     corrida: [3, 5], vira: .45, circula: .38, cabeca: .34, vem: .07, poste: .25, fundo: .8, arranque: .4, respira: .16, mole: 2.5,
     saltos: { ini: .8, chance: .15, perto: .35, max: 3, h: [.55, 1.05], pausa: 9, aviso: .95, solta: [.48, .43] } },
+  // couro: peixes de fundo, sem salto. planta = vontade de grudar no fundo com peso parado; margem = quantas vezes volta a correr quando vê a beirada. Pesos com fonte em couro/LEIAME; o resto é estimativa.
+  pirarara: { nome: 'Pirarara', kg: [6, 35], tipico: 15, vara: '60 lb', max: 27.2, rec: 1.05, curso: 1.3, forca: [2.75, .63], vel: 3.3, folego: 29, k: 18.5,
+    isca: 'Pedaço de peixe no fundo', rig: 'boia', beliscos: [1, 2], entre: [.9, 1.8], janela: 1.6, tomada: 'arrasta', boca: 1.7, bocaMin: 17, espera: [9, 20],
+    corrida: [3.6, 6.2], vira: .35, circula: .22, cabeca: .10, vem: .05, poste: .4, saltos: null, fundo: 1.25, arranque: .55, mole: 2.6, planta: .42, margem: 3 },
+  pintado: { nome: 'Pintado', kg: [3, 22], tipico: 7, vara: '40 lb', max: 18.1, rec: 1.2, curso: 1.2, forca: [2.3, .64], vel: 4.3, folego: 19, k: 8.8,
+    isca: 'Isca viva no fundo', rig: 'boia', beliscos: [1, 2], entre: [.5, 1.1], janela: 1.2, tomada: 'dispara', boca: 1.35, bocaMin: 11.5, espera: [8, 17],
+    corrida: [1.8, 3.4], vira: .6, circula: .2, cabeca: .42, vem: .1, poste: .3, saltos: null, fundo: 1.1, arranque: .45, mole: 2.3, planta: .1, margem: 2 },
 };
 export const FREIOS = [.27, .39, .52, .66, .82]; // cinco pontos do freio, em fração do que a linha aguenta
 // redondos: 'kg' acima é o porte comum (a base das contas de salto e linha frouxa); o peso sorteado vai do filhote ao recorde (js/tamanho.js)
@@ -53,6 +60,27 @@ const porte = (s, kg) => cl((kg - s.kg[0]) / (s.kg[1] - s.kg[0]));
 export const comprimento = (e, kg) => metros(e, kg, ESPECIES[e].k);
 export const sorteiaPeso = (e, R = Math.random, isca) => { if (FAIXA[e]) return sorteia(e, isca, R); /* redondos */ const s = ESPECIES[e], g = Math.sqrt(-2 * Math.log(1 - R())) * Math.cos(TAU * R()); return cl(s.tipico * Math.exp(g * .38), ...s.kg); };
 const CORRE = { corre: 1, vira: 1, sobe: 1 };
+// video: o gênio de cada peixe, para dar para reconhecer sem ler o nome. Os números são estimativa minha a partir do jeito descrito nas pesquisas das espécies.
+// arr = segundos da primeira arrancada | longa = chance de corrida comprida | zig = viradas súbitas por segundo de corrida | planta = vontade de parar pesado no fundo | cab = [batidas por segundo, força] da cabeçada
+// finge = chance de fingir que cansou | medo = [a que distância vê o pescador, quantas vezes volta a correr] | pier = vontade de rodar embaixo do píer | surto = quanto a velocidade varia dentro da corrida
+const BASE = { arr: [2.4, 4], longa: .2, zig: .25, planta: .12, cab: [3.6, .36], finge: .22, medo: [6, 2], pier: .4, surto: .22 };
+export const GENIO = {
+  tambaqui: { arr: [3.4, 5.8], longa: .30, zig: .10, planta: .20, cab: [2.5, .5], finge: .28, medo: [6.5, 2], pier: .55, surto: .18 }, // corrida comprida e pesada, depois roda largo
+  tambacu: { arr: [4, 6.6], longa: .46, zig: .07, planta: .10, cab: [2.8, .48], finge: .20, medo: [6.5, 2], pier: .45, surto: .24 }, // o que mais leva linha
+  pacu: { arr: [1.8, 3], longa: .08, zig: .55, planta: .10, cab: [4.8, .42], finge: .34, medo: [5.5, 3], pier: .75, surto: .30 }, // curto, teimoso, roda apertado perto do píer
+  carpa: { arr: [2.6, 4.4], longa: .34, zig: .04, planta: .10, cab: [2.1, .32], finge: .16, medo: [6, 2], pier: .30, surto: .10 }, // reta e constante, focinho no fundo
+  capim: { arr: [1.4, 2.4], longa: .22, zig: .40, planta: .04, cab: [3.6, .28], finge: .55, medo: [7, 3], pier: .30, surto: .34 }, // vem mansa e explode na beirada
+  cabecuda: { arr: [2.6, 4.2], longa: .28, zig: .05, planta: .16, cab: [1.9, .24], finge: .15, medo: [6, 1], pier: .30, surto: .10 },
+  matrinxa: { arr: [1.1, 2], longa: .10, zig: .95, planta: 0, cab: [6.4, .46], finge: .20, medo: [6, 2], pier: .15, surto: .40 }, // elétrica: muda de rumo a toda hora
+  dourado: { arr: [1.6, 2.8], longa: .18, zig: .45, planta: 0, cab: [5, .56], cabCorre: 1, finge: .16, medo: [7, 2], pier: .10, surto: .34 }, // salta e sacode a cabeça até correndo
+  tucunare: { arr: [1, 1.9], longa: .06, zig: .75, planta: .05, cab: [5.6, .5], cabCorre: .5, finge: .18, medo: [6, 2], pier: .35, surto: .36 }, // tranco curto e bruto, procura o píer
+  pirarucu: { arr: [3, 5], longa: .24, zig: .05, planta: .24, cab: [1.6, .55], finge: .36, medo: [7, 2], pier: .15, surto: .16 }, // lento e bruto; sobe para respirar
+  pirarara: { arr: [4, 6.8], longa: .42, zig: .04, planta: .42, cab: [1.4, .42], finge: .22, medo: [6, 3], pier: .55, surto: .14 }, // gruda no fundo
+  pintado: { arr: [2, 3.6], longa: .18, zig: .30, planta: .10, cab: [2.9, .54], cabCorre: .6, finge: .18, medo: [6, 2], pier: .40, surto: .28 }, // cabeçada seca
+};
+const GUINCHO = .2; // video: quanto a manivela arrasta sozinha, em fração do que a linha aguenta
+const DURA = 1.2; // video: ajuste geral de duração
+const CURSO = 1.9; // metros de linha que a ponta da vara ganha do ponto mais baixo ao mais alto (medido no corpo do jogo)
 
 export class Briga {
   /* mundo: { agua(x,z) -> tem água para nadar?, postes: [[x,z,raio]] }, qualidade: fisgada 0..1 */
@@ -60,10 +88,11 @@ export class Briga {
     const s = this.sp = ficha || ESPECIES[especie]; /* ficha: a mesma espécie com a força da tralha montada (js/equipe.js) */ Object.assign(this, { especie, kg, x, z, px, pz, mundo, facil, R: rnd });
     this.F = s.forca[0] * Math.pow(kg, s.forca[1]); this.massa = kg * 1.6; this.vmax = s.vel * (.92 + .08 * Math.min(2, kg / s.tipico)); this.c = this.F / (this.vmax * this.vmax);
     this.comp = comprimento(especie, kg); this.tau = s.folego * Math.pow(kg, .335); this.e = 1; this.vx = this.vz = 0; this.rumo = Math.atan2(x - px, -(z - pz)); this.quer = this.rumo; this.dir = rnd() < .5 ? -1 : 1;
-    this.L = this.dist; this.h = .45; this.T = 0; this.pico = 0; this.prende = 0; this.solta = 0; this.puxa = 0; this.furo = .42 * (1 - qualidade); this.gasto = 0; this.excesso = 0; this.frouxa = 0; this.poste = 0; this.t = 0; this.resto = 0;
+    const G = this.G = GENIO[especie] || BASE; this.gig = cl((kg - 30) / 75); this.voltas = this.gig > 0 ? Math.floor(1.7 + .9 * this.gig + rnd()) : 0; /* video: gigante (acima de 30 kg): quantas vezes volta a correr quando parece vencido */ this.brio = Math.exp(.2 * (rnd() + rnd() + rnd() - 1.5) * 1.6); this.tau *= DURA * this.brio * (1 - .22 * this.gig) * Math.pow(Math.max(1, kg / 10), -.2); this.calma = cl(55 / this.tau, .3, 1.25) * (1 + .4 * this.gig); /* briga comprida gasta linha e boca mais devagar, senão o grande nunca saía */ this.F *= .93 + .14 * rnd(); this.fa = rnd() * TAU; this.fb = rnd() * TAU; this.nViu = 0; this.zigT = 0; this.peso = 0; this.rege = 0; /* video: nem dois peixes do mesmo peso brigam igual */
+    this.L = this.dist; this.h = .8; this.ld = 0; this.fase = 'segura'; this.ft = 0; this.bn = 0; /* video: a fisgada termina com a vara alta */ this.T = 0; this.pico = 0; this.prende = 0; this.solta = 0; this.puxa = 0; this.furo = .42 * (1 - qualidade); this.gasto = 0; this.excesso = 0; this.frouxa = 0; this.poste = 0; this.t = 0; this.resto = 0;
     this.saltos = 0; this.ultSalto = -99; this.contra = 0; this.arrancou = 0; this.mudancas = 0; this.fim = null; this.y = -.4; this.pulso = 0; this.parado = 0; this.cedeu = 0; this.eventos = []; this.dica = {}; this.maxD = 0;
     this.miudo = cl(1 - kg / s.kg[0]); const mx = (FAIXA[especie] || {}).max || s.kg[1]; this.enorme = kg > s.kg[1] ? cl(Math.log(kg / s.kg[1]) / Math.log(mx / s.kg[1])) : 0; // redondos: fora do porte comum. No porte comum os dois valem 0 e nada muda
-    this.estado = ''; this.primeira = 1; const a = s.corrida; this.entra('corre', a[0] + (a[1] - a[0]) * (.55 + .45 * rnd()) * (kg > 18 ? 1.25 : 1)); this.quer = this.rumo + this.dir * .25; this.primSalto = s.saltos && rnd() < s.saltos.ini ? .7 + rnd() * .9 : 0;
+    this.estado = ''; this.primeira = 1; const a = G.arr; this.entra('corre', (a[0] + (a[1] - a[0]) * rnd()) * (kg > 18 ? 1.25 : 1) * (.75 + .25 * Math.min(1, kg / s.tipico)) * (1 + .7 * this.gig)); /* video */ this.quer = this.rumo + this.dir * .25; this.primSalto = s.saltos && rnd() < s.saltos.ini ? .7 + rnd() * .9 : 0;
   }
   get dist() { return Math.hypot(this.x - this.px, this.z - this.pz); }
   get dirLinha() { return Math.atan2(this.x - this.px, -(this.z - this.pz)); }
@@ -71,64 +100,96 @@ export class Briga {
   get tensao() { return this.T / this.sp.max; }
   get forca() { return this.F * (.42 + .58 * Math.pow(this.e, .8)); }
   avisa(n, d) { this.eventos.push([n, d]); }
-  entra(s, t) { if (s !== this.estado) this.mudancas++; this.antes = this.estado; this.estado = s; this.te = t; this.dur = t; this.idade = 0; this.avisa('estado', s); }
+  entra(s, t) { if (s !== this.estado) this.mudancas++; this.antes = this.estado; this.estado = s; this.te = t; this.dur = t; this.idade = 0; this.fa = this.R() * TAU; this.avisa('estado', s); }
   /* i: { recolhe:0..1, lado:-1..1, altura:-1..1, freio:0..1, px, pz } */
   passo(dt, i) { if (this.fim) return; this.resto = Math.min(this.resto + dt, .12); while (this.resto >= PASSO && !this.fim) { this.resto -= PASSO; this._p(PASSO, i); } }
   _p(dt, i) {
     const s = this.sp, R = this.R; if (i.px !== undefined) { this.px = i.px; this.pz = i.pz; } this.t += dt; this.idade += dt; this.te -= dt; if (this.te <= 0) this._proximo();
-    const S = this.estado, d = this.dist, a = this.dirLinha, F = this.forca, noAr = S === 'salto';
+    const S = this.estado, d = this.dist, a = this.dirLinha, F = this.forca, noAr = S === 'salto', T0 = this.T;
     // ---- peixe: para onde quer ir e com que força
     let u = 0, giro = 1.6;
-    if (S === 'corre') { u = this.primeira ? 1.12 : 1; } else if (S === 'vira') { u = .95; giro = 3.2; } else if (S === 'circula') { u = .5 + .08 * Math.sin(this.t * 1.1); this.quer = a + this.dir * (1.5 - .1 * Math.sin(this.t * .7)); }
-    else if (S === 'cabeceia') { u = this.T < .05 * s.max ? .65 : .36; } else if (S === 'cansa') { u = .1; this.quer = a + this.dir * 1.15; giro = .8; } else if (S === 'vem') { u = .2 + .1 * (this.kg < 5); this.quer = a + Math.PI - this.dir * .35; giro = 3; }
-    else if (S === 'sobe') { u = .9; } else if (S === 'respira') { u = .14; } else if (S === 'vencido') { u = .03; this.quer = a + Math.PI; giro = 1; }
+    const G = this.G;
+    if (S === 'corre') { const tt = this.idade; // video: arranca, perde força, dá outro tranco: a linha nunca sai na mesma velocidade
+      u = (this.primeira ? 1.12 : 1) * (1 + G.surto * (.62 * Math.sin(tt * 2.3 + this.fa) + .5 * Math.sin(tt * 5.1 + this.fb)) + .2 * Math.exp(-tt / .5)) * (this.te < .6 ? .7 + .5 * this.te : 1); if (this.zigT > 0) { this.zigT -= dt; giro = 5; }
+      else if (tt > .7 && this.te > .5 && R() < G.zig * dt) { this.zigT = .7; const la = Math.sign(ang(this.quer - a)) || this.dir; this.dir = -la; this.quer = a - la * (.6 + .8 * R()); this.avisa('zig'); } }
+    else if (S === 'planta') { u = .5 + .1 * Math.sin(this.t * 2.3); this.quer = a + this.dir * .35; if (T0 < .85 * F) { const q = Math.exp(-9 * dt); this.vx *= q; this.vz *= q; } if (T0 > .42 * F) this.te -= dt * 1.6; } // video: parado e pesado no fundo; só levanta com a vara trabalhando
+    else if (S === 'finge') { u = .05; this.quer = a + this.dir * 1.15; giro = .8; } // video: parece cansado else if (S === 'vira') { u = .95; giro = 3.2; } else if (S === 'circula') { u = .5 + .08 * Math.sin(this.t * 1.1); this.quer = a + this.dir * (1.5 - .1 * Math.sin(this.t * .7)); }
+    else if (S === 'cabeceia') { u = this.T < .05 * s.max ? .8 : .52; } else if (S === 'cansa') { u = .1; this.quer = a + this.dir * 1.15; giro = .8; } else if (S === 'vem') { u = .2 + .1 * (this.kg < 5); this.quer = a + Math.PI - this.dir * .35; giro = 3; }
+    else if (S === 'sobe') { u = .9; } else if (S === 'planta') { u = .5 + .1 * Math.sin(this.t * 2.3); this.quer = a + this.dir * .12; giro = 1.2; } /* couro: peso parado no fundo */ else if (S === 'respira') { u = .14; } else if (S === 'vencido') { u = .03; this.quer = a + Math.PI; giro = 1; }
     else if (S === 'fuca') { u = .34; this.quer = a + this.dir * .9; giro = 1; } // carpas: colada no fundo, pesa mais do que corre
     if (s.manso && !this.furia && !this.explodiu && !this.primeira && d > s.explode.perto && S !== 'vencido' && !noAr) u *= s.manso; // carpas: capim mansa de longe
     if (this.furia > 0) { this.furia -= dt; if (this.furia > 0 && CORRE[S]) u = s.explode.u; } // carpas: e a explosão perto do pescador
-    this.contra = Math.abs(i.lado) > .3 && (CORRE[S] || S === 'circula' || S === 'cabeceia') ? -Math.sign(i.lado) * Math.sign(ang(this.quer - a) || this.dir) : 0; const contra = this.contra > 0 && this.T > s.max * .12;
+    this.contra = Math.abs(this.ld) > .3 && (CORRE[S] || S === 'circula' || S === 'cabeceia' || S === 'planta') ? -Math.sign(this.ld) * Math.sign(ang(this.quer - a) || this.dir) : 0; const contra = this.contra > 0 && this.T > s.max * .12;
     if (contra) { this.virando = (this.virando || 0) + dt * (.6 + this.T / F); if (this.virando > 1.5 && S !== 'sobe') { this.virando = 0; this.dir *= -1; if (S === 'corre') this.quer = a + this.dir * .5; this.avisa('virou'); } } else this.virando = Math.max(0, (this.virando || 0) - dt);
     if (!noAr) { const g = ang(this.quer - this.rumo), m = giro * dt * (this.kg > 30 ? .7 : 1); this.rumo = ang(this.rumo + cl(g, -m, m)); }
     if (d < 2.6 && S !== 'vencido' && !noAr) { u = Math.max(u, .45); this.quer = a + this.dir * .9; }
     const f = noAr ? 0 : u * F, sx = Math.sin(this.rumo), sz = -Math.cos(this.rumo), lx = (this.px - this.x) / d, lz = (this.pz - this.z) / d;
-    let v = Math.hypot(this.vx, this.vz), res = noAr ? 0 : this.c * v * (S === 'vencido' ? 3 : S === 'cansa' || S === 'respira' ? 4.5 : this.vx * lx + this.vz * lz > 0 && S !== 'vem' ? 3.5 : 1); // de lado ou puxado de ré, o corpo largo segura muito mais água
-    const lat = noAr ? 0 : i.lado * .3 * this.T; // a vara de lado puxa a cabeça para o lado
+    let v = Math.hypot(this.vx, this.vz), res = noAr ? 0 : this.c * v * (S === 'vencido' ? 3 : S === 'cansa' || S === 'respira' || S === 'finge' ? 4.5 : this.vx * lx + this.vz * lz > 0 && S !== 'vem' ? 3.5 : 1); // de lado ou puxado de ré, o corpo largo segura muito mais água
+    const lat = noAr ? 0 : this.ld * .34 * this.T; // a vara de lado puxa a cabeça para o lado
     const k = 9.81 / this.massa * dt; this.vx += k * (sx * f + lx * this.T - lz * lat - res * this.vx); this.vz += k * (sz * f + lz * this.T + lx * lat - res * this.vz);
     if (S !== 'vencido' && !noAr && d < 3.2) { const vi = this.vx * lx + this.vz * lz; if (vi > 0) { const q = vi * Math.min(1, (3.2 - d) * 9 * dt); this.vx -= lx * q; this.vz -= lz * q; } if (d < 2.3) { this.vx -= lx * 6 * dt; this.vz -= lz * 6 * dt; } } // perto do pescador ele segura firme
+    if (S === 'planta') { if (this.T < .85 * F) { const q = Math.exp(-9 * dt); this.vx *= q; this.vz *= q; } if (this.T > .45 * F) this.te -= dt * 1.8; } // couro: grudado, só levanta com força parada e constante
     let nx = this.x + this.vx * dt, nz = this.z + this.vz * dt; const M = this.mundo;
     if (M && !M.agua(nx, nz)) { // beirada: raspa a margem e vira para o fundo
       if (M.agua(nx, this.z)) { nz = this.z; this.vz *= .4; } else if (M.agua(this.x, nz)) { nx = this.x; this.vx *= .4; } else { nx = this.x; nz = this.z; this.vx *= -.2; this.vz *= -.2; } if (!this.batia) { this.dir *= -1; this.batia = 1; this.quer = a + this.dir * 1.2; } } else this.batia = 0;
     this.x = nx; this.z = nz;
     // ---- vara: sobe e desce devagar; abaixar dá linha na hora
-    const hq = cl(.45 + i.altura * .55), dh = cl(hq - this.h, -2.6 * dt, 1.25 * dt); this.h += dh;
+    this._vara(dt, i); // video: erguer traz o peixe, baixar dá a folga que a carretilha recolhe
     // ---- linha elástica, freio e carretilha
-    const D0 = i.freio * s.max * (this.parado > .35 ? 1.2 : 1), Tl = this.dist + (this.h - .45) * 1.25 - this.L; let T = Math.max(0, Tl) * s.max / s.curso;
-    if (S === 'cabeceia') { const q = Math.sin(this.idade * TAU * (this.kg > 20 ? 3.4 : 4.6)); this.pulso = q; T *= 1 + .26 * q * (.6 + .4 * this.e); } else this.pulso *= 1 - 8 * dt;
-    const D = D0 * (1 + .85 * this.prende); let sol = 0; const r0 = T / s.max; if (T > D) { sol = (T - D) / (s.max / s.curso) * Math.min(1, 40 * dt); this.L += sol; } sol /= dt; this.solta += (sol - this.solta) * Math.min(1, 14 * dt); this.parado = this.solta > .08 ? 0 : this.parado + dt;
-    this.prende = cl(this.prende + (i.recolhe && this.solta > .12 ? dt / .75 : -5 * dt)); let rec = 0; if (i.recolhe) { rec = s.rec * (r0 < .04 ? 1.55 : 1) * i.recolhe * Math.pow(cl(1 - T / (.96 * D)), .6); const m = S === 'vencido' ? 1.2 : 2.1; if (this.L > m) this.L = Math.max(m, this.L - rec * dt); } this.puxa += (rec - this.puxa) * Math.min(1, 12 * dt);
+    this.fr = i.freio; const D0 = i.freio * s.max * (this.parado > .35 ? 1.2 : 1), Tl = this.dist + (Math.max(0, this.h) - .45 + .3 * Math.min(0, this.h)) * CURSO /* abaixo da água a ponta quase não muda a linha */ - this.L; let T = Math.max(0, Tl) * s.max / s.curso;
+    const cab = S === 'cabeceia' ? 1 : S === 'corre' && G.cabCorre ? G.cabCorre * cl(Math.sin(this.idade * 1.9 + this.fb) * 2 - .8) : S === 'planta' ? .3 : 0;
+    if (cab) { const w = this.idade * G.cab[0] * (this.kg > 1.8 * s.tipico ? .8 : 1), n = Math.floor(w), q = Math.sin(w * TAU) * (Math.sin(n * 2.4 + this.fa) > -.45 ? 1 : .25); this.pulso = q * cab; T *= 1 + G.cab[1] * q * cab * (.6 + .4 * this.e); } else this.pulso *= 1 - 8 * dt; // video: cada espécie bate no seu ritmo, com pausas, e a ponta da vara acusa
+    const bruto = cl((i.freio - .55) * 3.4), D = D0 * (1 + .35 * this.prende) * (this.solta > .1 ? 1 + bruto * .24 * Math.sin(this.t * 58) : 1); /* video: freio apertado sai aos trancos e a vara sente */ let sol = 0; const r0 = T / s.max; if (T > D) { sol = (T - D) / (s.max / s.curso) * Math.min(1, 40 * dt); this.L += sol; } sol /= dt; this.solta += (sol - this.solta) * Math.min(1, 14 * dt); this.parado = this.solta > .08 ? 0 : this.parado + dt;
+    this.prende = cl(this.prende + (i.recolhe && this.solta > .12 ? dt / .75 : -5 * dt)); let rec = 0; if (i.recolhe) { const W = Math.max(1.9, GUINCHO * s.max); rec = s.rec * (1 + .75 * cl(1 - r0 / .07)) * i.recolhe * Math.pow(cl(1 - T / Math.min(W, .96 * D)), 1.1); /* video: carretilha não é guincho: com peso na vara a manivela trava, sem peso ela voa */ const m = S === 'vencido' ? 1.2 : 2.1; if (this.L > m) this.L = Math.max(m, this.L - rec * dt); } this.puxa += (rec - this.puxa) * Math.min(1, 12 * dt);
     this.T += (T - this.T) * Math.min(1, 45 * dt); T = this.T; const r = T / s.max; this.pico = Math.max(r, this.pico - .35 * dt); this.maxD = Math.max(this.maxD, d);
     // ---- fôlego: gasta com o que nada e com o que a linha segura
     const g = (.2 + .5 * u + .85 * Math.min(1.2, T / this.F) * (contra ? 1.4 : 1)) / this.tau; this.e = cl(this.e - g * dt + (T < .07 * F && !CORRE[S] && S !== 'vencido' ? .011 * dt : 0) + (S === 'respira' && r < .3 ? .03 * dt : 0));
     // ---- riscos
-    if (i.recolhe && this.solta > .12) this.gasto = cl(this.gasto + dt * .13 * (1 - .4 * this.enorme) /* redondos */ * cl(this.F / s.max, .55, 1.5)); // recolher contra a corrida torce e gasta a linha
+    if (i.recolhe && this.solta > .12 && (CORRE[S] || S === 'cabeceia')) this.gasto = cl(this.gasto + dt * .055 * this.calma * (1 - .4 * this.enorme) /* redondos */ * cl(this.F / s.max, .55, 1.5)); // recolher contra a corrida torce e gasta a linha
     if (s.frag && T > .3 * s.max) this.gasto = cl(this.gasto + dt * s.frag * (CORRE[S] || S === 'cabeceia' ? 1.6 : .7)); // tralha fraca para o peixe: a linha vai se gastando só de segurar
-    const bk = s.boca * this.F * .95 + this.miudo * .3 * s.max /* redondos: o miúdo vem de arrasto, não rasga à toa */; let df = .07 / this.tau + .3 * Math.max(0, T / bk - .88); // freio demais para o tamanho do peixe rasga a boca
-    this.teima = i.recolhe && (CORRE[S] || S === 'cabeceia') && T > .3 * F + this.miudo * .14 * s.max && (rec < .6 * s.rec || T > .9 * F) ? (this.teima || 0) + dt : Math.max(0, (this.teima || 0) - 3 * dt); if (this.teima > .55) df += .24 * (1 - (s.dura || 0)) /* carpas: beiço de borracha aguenta mais */ * cl((this.teima - .55) * 2) * (1 - .30 * this.enorme) /* redondos: anzol grande em boca grande demora mais a rasgar */; // insistir na manivela contra a corrida ou a cabeçada
-    if (noAr) { const alta = this.h > .3 || i.recolhe; this.alta = alta; const w = porte(s, this.kg), so = s.saltos.solta; df = alta ? (so[0] + (so[1] - so[0]) * w) * (1 - .12 * this.enorme) /* redondos */ / Math.max(.6, this.durSalto) * (this.h > .6 ? 1.15 : 1) : .012; }
+    const bk = Math.max(s.boca * this.F, s.bocaMin || 0) /* couro: boca dura */ * .95 + this.miudo * .45 * s.max /* redondos: o miúdo vem de arrasto, não rasga à toa */; if (this.gig > 0) { this.gasto = cl(this.gasto + dt * .26 * Math.min(.3, this.gig) / (1 + 2 * this.gig) * Math.max(0, T / this.limite - .69)); if (T < .3 * F && S !== 'vencido') this.e = Math.min(1, this.e + .0012 * dt); } /* video: gigante com freio duro vai comendo a linha; com freio frouxo ele descansa correndo */ let df = .07 / this.tau + Math.min(.4, this.gig) * (.0021 + .013 * cl(T / F - .5)) * (1 - .62 * this.gig) /* video: briga comprida alarga o furo do anzol */ + .3 * Math.max(0, T / bk - .88); // freio demais para o tamanho do peixe rasga a boca
+    const freioDuro = df; this.cF = (this.cF || 0) + Math.max(0, df - .002) * dt; /* video: guarda a culpa de cada coisa para dizer por que perdeu */ this.teima = i.recolhe && (CORRE[S] || S === 'cabeceia') && T > .3 * F + this.miudo * .14 * s.max && T > .8 * (s.bocaMin || 0) /* couro */ && (rec < .6 * s.rec || T > .9 * F) ? (this.teima || 0) + dt : Math.max(0, (this.teima || 0) - 3 * dt); if (this.teima > 1) df += .13 * this.calma * (1 - (s.dura || 0)) /* carpas: beiço de borracha aguenta mais */ * cl((this.teima - 1) * 1.4) * (1 - .30 * this.enorme) /* redondos: anzol grande em boca grande demora mais a rasgar */; // insistir na manivela contra a corrida ou a cabeçada
+    this.cT = (this.cT || 0) + (df - freioDuro) * dt;
+    if (noAr) { const alta = this.h > .3 || i.recolhe && this.h > .08; /* video */ this.alta = alta; const w = porte(s, this.kg), so = s.saltos.solta; df = alta ? (so[0] + (so[1] - so[0]) * w) * (1 - .12 * this.enorme) /* redondos */ / Math.max(.6, this.durSalto) * (this.h > .6 ? .92 : .66) : .012; }
     this.depois = Math.max(0, (this.depois || 0) - dt); this.furo = cl(this.furo + df * dt * (1 - .65 * this.facil), 0, noAr || this.depois > .22 ? .99 : 1); if (this.furo >= (this.depois > 0 && this.depois < .22 ? .98 : 1)) return this.perde(noAr || this.depois > 0 ? 'cuspiu' : 'rasgou');
     const lim = this.limite; if (T > lim) { this.excesso += dt; if (this.excesso > .95 + .35 * this.facil) return this.perde(this.gasto > .45 ? 'gastou' : 'arrebentou'); } else this.excesso = Math.max(0, this.excesso - dt * 1.4);
     const mole = !noAr && r < .022; if (mole) { this.frouxa += dt; const leve = Math.max(0, 1 - porte(s, this.kg) / .55); /* peixe pequeno perdoa mais a linha frouxa; o grande continua igual */ if (this.frouxa > ((s.mole || 2) * (1 + .9 * leve) + .7 * this.facil) * (1 - .42 * this.furo)) return this.perde('escapou'); } else this.frouxa = Math.max(0, this.frouxa - dt * 3);
-    let toca = 0; if (M && M.postes && T > .02 * s.max && d > 2) for (const p of M.postes) { const ex = this.x - this.px, ez = this.z - this.pz, q = cl(((p[0] - this.px) * ex + (p[1] - this.pz) * ez) / (d * d)), D2 = Math.hypot(this.px + ex * q - p[0], this.pz + ez * q - p[1]), alt = 2.3 * (1 - (q * d - 1.5) / (d - 1.5)); if (q < .985 && D2 < p[2] + .05 && alt < (p[3] ?? .95)) { toca = 1; this.qual = p; break; } } // só onde a linha já desceu abaixo do topo do poste
+    let toca = 0; if (M && M.postes && T > .02 * s.max && d > 2) for (const p of M.postes) { const ex = this.x - this.px, ez = this.z - this.pz, q = cl(((p[0] - this.px) * ex + (p[1] - this.pz) * ez) / (d * d)), D2 = Math.hypot(this.px + ex * q - p[0], this.pz + ez * q - p[1]), alt = Math.max(.1, 2.3 + (this.h - .45) * 1.7) /* video: vara alta passa a linha por cima do poste */ * (1 - (q * d - 1.5) / (d - 1.5)); if (q < .985 && D2 < p[2] + .05 && alt < (p[3] ?? .95)) { toca = 1; this.qual = p; break; } } // só onde a linha já desceu abaixo do topo do poste
     this.poste = cl(this.poste + (toca ? dt / 1.7 * (.5 + r) * (contra ? .55 : 1) : -dt * .7)); this.toca = toca; if (this.poste >= 1) return this.perde('poste');
     // ---- fundura
-    const raso = .1 + .16 * this.comp, fu = s.fundo * cl((this.e - .12) / .55) * cl((d - 2) / 6), al = { corre: .3 + fu * .35, vira: .25 + fu * .2, circula: .28 + fu, cabeceia: .2 + fu * .5, cansa: .2 + fu * .8, vem: .3 + fu * .3, sobe: .1, respira: .02, vencido: .02, fuca: .4 + fu * 1.3 /* carpas */ }[S];
-    if (!noAr) this.y += (-(al + raso * (S === 'vencido' ? .2 : S === 'respira' ? .35 : 1)) - this.y) * Math.min(1, dt * (S === 'sobe' ? 4.5 : 1.5));
+    const raso = .1 + .16 * this.comp, fu = s.fundo * cl((this.e - .12) / .55) * cl((d - 2) / 6), al = { planta: .45 + fu, finge: .2 + fu * .6, corre: .3 + fu * .35, vira: .25 + fu * .2, circula: .28 + fu, cabeceia: .2 + fu * .5, cansa: .2 + fu * .8, vem: .3 + fu * .3, planta: .45 + fu, /* couro */ sobe: .1, respira: .02, vencido: .02, fuca: .4 + fu * 1.3 /* carpas */ }[S];
+    const erg = cl((this.h - .45) / .55, -1, 1) * cl(T / (.45 * F)) * cl(1.3 - d / 18); // video: vara alta levanta a cabeça do peixe; vara baixa segura ele embaixo
+    if (!noAr) this.y += (-((al + Math.max(0, -erg) * .5) * (1 - .6 * Math.max(0, erg)) + raso * (S === 'vencido' ? .2 : S === 'respira' ? .35 : 1)) - this.y) * Math.min(1, dt * (S === 'sobe' ? 4.5 : 1.5));
     if (s.explode && !this.explodiu && !this.arrancou2 && d < s.explode.perto && !noAr && S !== 'sobe') { // carpas: viu o pescador, dispara com tudo; às vezes sai da água
       const X = s.explode; this.explodiu = 1; this.pronto = 0; this.furia = X.tempo[0] + (X.tempo[1] - X.tempo[0]) * R(); this.e = Math.max(this.e, X.folego); this.avisa('viu'); this.dir = R() < .5 ? -1 : 1; if (R() < X.salta) this._sobe(); else { this.entra('corre', this.furia); this.quer = a + this.dir * .45; } return; }
     // ---- perto do pescador: arranca uma última vez; vencido e ao alcance, entrega
-    if (d < 4.6 && !this.arrancou && !noAr && S !== 'sobe' && S !== 'vencido') { this.arrancou = 1; this.avisa('viu'); const q = s.saltos; if (q && R() < q.perto && this.saltos < q.max + 1) this._sobe(); else { this.dir = R() < .5 ? -1 : 1; this.entra('corre', 1.7 + R() * 1.1); this.quer = a + this.dir * .7; this.e = Math.max(this.e, .2); } }
-    if (S === 'vencido' && d < 2.9) { if (!this.pronto) { this.pronto = 1; this.avisa('pronto'); } this.esp = (this.esp || 0) + dt; if (this.esp > 5 && !this.arrancou2) { this.arrancou2 = 1; if (R() < s.arranque) { this.pronto = 0; this.esp = 0; this.e = .13; this.entra('corre', 1.3 + R()); this.quer = a + this.dir * .8; } } } else if (d > 3.4) this.pronto = 0;
+    const vezes = s.margem ?? G.medo[1], ve = this.arrancou ? 4.4 : this.nViu ? 4.6 : G.medo[0]; // video: vê o pescador e dispara de novo; cada espécie de mais longe ou mais perto, uma vez ou várias
+    if (d < ve && !noAr && S !== 'sobe' && S !== 'vencido' && S !== 'corre' && this.nViu < vezes && this.e > (this.nViu ? .11 : 0) && this.t > (this.tViu || 0)) { this.nViu++; this.tViu = this.t + 3.2; if (d < 4.6 || vezes < 2) this.arrancou = 1; this.avisa('viu'); const q = s.saltos;
+      if (q && R() < q.perto * (this.nViu > 1 ? .35 : 1) && this.saltos < q.max + 1) this._sobe(); else { this.dir = R() < .5 ? -1 : 1; this.entra('corre', (1.3 + R() * 1.5) * (this.nViu > 1 ? .8 : 1) * (.7 + .3 * Math.min(1.6, this.kg / s.tipico))); this.quer = a + this.dir * (.15 + .7 * R()); this.e = Math.max(this.e, .19); } }
+    if (S === 'vencido' && d < 2.9) { if (!this.pronto) { this.pronto = 1; this.avisa('pronto'); } this.esp = (this.esp || 0) + dt; if (!this.arrancou3 && this.gig > .1 && this.esp > .3) { this.arrancou3 = 1; if (R() < .55 + .4 * this.gig) { this.pronto = 0; this.esp = 0; this.e = .17 + .05 * R(); this.avisa('viu'); this.entra('corre', 2.6 + 2.2 * R()); this.quer = a + this.dir * .3; return; } } // video: vê o passaguá e dá a última arrancada
+      if (this.esp > 5 && !this.arrancou2) { this.arrancou2 = 1; if (R() < s.arranque) { this.pronto = 0; this.esp = 0; this.e = .13; this.entra('corre', 1.3 + R()); this.quer = a + this.dir * .8; } } } else if (d > 3.4) this.pronto = 0;
   }
-  _sobe() { const s = this.sp.saltos, M = this.mundo; if (M && M.sob && M.sob(this.x, this.z)) { this.entra('corre', 1.2); this.quer = this.dirLinha + this.dir * .4; return; } // debaixo do píer não pula
+  // video: a vara na mão. Com o dedo na alavanca quem manda é o jogador: altura e lado seguem o dedo, sem pose pronta e sem volta sozinha; o peso do peixe freia o gesto.
+  // h: 1 = lá em cima, .45 = segurando, 0 = baixa, -.5 = ponta enfiada na água. ld: -1 esquerda, 1 direita. i.alvoH e i.alvoL vêm de pescaria.js; sem eles vale altura/lado de -1 a 1.
+  // Sem o dedo na alavanca e com o botão apertado ele bombeia sozinho, sem pressa. fase: mando | segura | desce | baixo | ergue | alto | leve. O corpo desenha exatamente esta altura e esta fase.
+  _vara(dt, i) {
+    const m = i.altura, corre = this.solta > .12, ar = this.estado === 'sobe' || this.estado === 'salto', p = this.peso += (cl((this.T - 1.5) / 9) - this.peso) * (1 - Math.exp(-1.6 * dt)), D = i.freio * this.sp.max; this.tm = (this.tm || 0) + (this.T - (this.tm || 0)) * (1 - Math.exp(-1.6 * dt));
+    const manda = i.alvoH !== undefined ? 1 : Math.abs(m) > .05 ? 1 : 0, al = i.alvoL !== undefined ? i.alvoL : i.lado;
+    this.leveza = this.tm < (this.leveza ? 1.35 : 1) * (this.kg < 2.6 ? 2.2 : 1.1) ? 1 : 0; this.ft += dt; this.rege = manda ? 1.6 : Math.max(0, this.rege - dt);
+    const vai = f => { if (f !== this.fase) { this.fase = f; this.ft = 0; } }, lim = Math.min(.97 * D, .9 * this.sp.boca * this.F), freia = cl((lim - this.T) / (.35 * lim), .06, 1), sobe = (ate, v) => { this.h = Math.min(Math.max(ate, this.h), this.h + v * freia * dt); return this.h >= ate - .004; }, desce = (ate, v) => { this.h = Math.max(Math.min(ate, this.h), this.h - v * dt); return this.h <= ate + .004; }; // com o peixe pesando, a vara sobe devagar
+    const vl = manda || Math.abs(al) > .05 ? 5.6 / (1 + .9 * p) : 1.1; this.ld += cl((al - this.ld) * 18, -vl, vl) * dt;
+    if (manda) { vai('mando'); const q = i.alvoH !== undefined ? cl(i.alvoH, -.5, 1) : m < 0 ? .5 + m : .5 + .5 * m; this.h += cl((q - this.h) * 18, -4, 3 / (1 + 1.2 * p) * Math.max(corre ? .3 : .1, freia)) * dt; return; }
+    const dele = this.rege > 0; // acabou de mexer na vara: a volta sozinha sai ligeira e inteira
+    if (!i.recolhe || corre || ar) { vai('segura'); const q = corre ? .68 : .55; if (q > this.h) this.h = Math.min(q, this.h + .75 * Math.max(corre ? .5 : 0, freia) * dt); else if (this.T > .08 * this.sp.max) desce(q, .5); return; } // correndo ele levanta a vara e deixa ir; parado não afrouxa a linha
+    if (this.leveza) { vai('leve'); const q = .64; q > this.h ? sobe(q, .8) : desce(q, .8); return; }
+    if (this.fase === 'segura' || this.fase === 'leve' || this.fase === 'mando') vai(this.h > .3 ? 'desce' : 'baixo'); // apertou: a manivela gira na hora
+    if (this.fase === 'desce') { if (this.T > .62 * lim && this.ft > .2) vai('ergue'); else if (desce(.15, .95 / (1 + .5 * p))) vai('baixo'); }
+    else if (this.fase === 'baixo') { if (this.ft > (dele ? .04 : .18 + .12 * p)) vai('ergue'); }
+    else if (this.fase === 'ergue') { if (sobe(dele ? 1 : .88, dele ? 1.1 / (1 + .8 * p) : .62 / (1 + .9 * p)) || this.ft > 4.5) { this.bn++; vai('alto'); } }
+    else if (this.ft > (dele ? .5 : .3 + .7 * p + (p > .5 && this.bn % 3 === 0 ? .9 : 0))) vai('desce');
+  }
+  _sobe() { if (this.h < .1 && this.T > .06 * this.sp.max && this.R() < .72) { this.saltos += .5; this.avisa('barrou'); this.entra('corre', 1 + this.R()); this.quer = this.dirLinha + this.dir * .7; return; } // video: com a vara baixa e a linha esticada ele não consegue subir
+    const s = this.sp.saltos, M = this.mundo; if (M && M.sob && M.sob(this.x, this.z)) { this.entra('corre', 1.2); this.quer = this.dirLinha + this.dir * .4; return; } // debaixo do píer não pula
     this.hSalto = (s.h[0] + (s.h[1] - s.h[0]) * this.R()) * (.72 + .28 * this.e) * (this.kg > 60 ? .85 : 1);
     // só pula para onde há água até o fim do voo: nem para a margem, nem para cima do píer
     const g = .85 + .55 * this.R(), a = this.dirLinha, livre = q => { for (let k = 0; k <= 7; k += 1) { const x = this.x + Math.sin(q) * k, z = this.z - Math.cos(q) * k; if (M && (M.agua && !M.agua(x, z) || M.sob && M.sob(x, z))) return false; } return true; };
@@ -137,18 +198,26 @@ export class Briga {
     const s = this.sp, R = this.R, S = this.estado, a = this.dirLinha, e = this.e, q = s.saltos; const er = (lo, hi) => lo + (hi - lo) * R();
     if (S === 'sobe') { this.durSalto = 2 * Math.sqrt(2 * this.hSalto / 9.81) + .12; this.saltos++; this.ultSalto = this.t; this.alta = 0; this.furoIni = this.furo; this.entra('salto', this.durSalto); this.avisa('salto', this.hSalto); return; }
     if (S === 'salto') { this.depois = .5; this.y = -.25; this.avisa('caiu', this.hSalto); this.L = Math.min(this.L, this.dist + .3); const de = q.max > 4 && this.saltos < 3 && R() < .5 && this.t < 12; if (de) return this._sobe(); this.entra('corre', er(.9, 1.7)); this.quer = this.rumo; return; }
+    if (e < .085 && S !== 'vencido' && this.voltas > 0) { this.voltas--; this.e = .24 + .12 * R(); this.avisa('renasce'); this.dir = R() < .5 ? -1 : 1; this.entra('corre', er(3.2, 6) * (1 + .4 * this.gig)); this.quer = a + this.dir * er(.05, .5); return; } // video: parecia vencido, disparou de novo
+    if (S === 'respira' && this.gig > 0 && R() < .75) { this.quer = a + this.dir * .4; return this.entra('cabeceia', er(1.6, 2.8)); } // video: subiu para respirar e sacode a cabeça na flor d'água
     if (e < .085 || S === 'vencido') { if (S !== 'vencido') this.avisa('vencido'); return this.entra('vencido', 9); }
+    if (S === 'finge') { this.avisa('finge'); this.e = Math.min(1, this.e + .05); this.dir = R() < .5 ? -1 : 1; this.entra('corre', er(...s.corrida) * (.7 + .5 * R())); this.quer = a + this.dir * er(.1, .9); return; } // video: era fingimento
     if (S === 'corre' && this.primeira) { this.primeira = 0; if (R() < s.vira) { this.dir *= -1; this.entra('vira', er(.8, 1.4)); this.quer = a + this.dir * er(1.1, 1.7); return; } }
     if (q && this.saltos < q.max && this.t - this.ultSalto > q.pausa && this.dist > 4 && e > .16 && R() < q.chance * (1 - .3 * this.enorme) /* redondos: gigante pula menos */) return this._sobe();
     this.dir = R() < .5 ? -1 : 1; const al = this.mundo && this.mundo.alvoPoste && e > .15 && S !== 'corre' && R() < s.poste ? this.mundo.alvoPoste(this) : null; if (al) { this.quer = Math.atan2(al[0] - this.x, -(al[1] - this.z)); this.dir = Math.sign(ang(this.quer - a)) || 1; this.avisa('poste'); return this.entra('corre', er(1.8, 3)); } // vai para debaixo do píer
     if (s.fuca && S !== 'fuca' && S !== 'cansa' && this.dist > 5 && e > .2 && R() < s.fuca) { this.avisa('fuca'); return this.entra('fuca', er(1.6, 3)); } // carpas
-    const w = R(), can = .3 + .32 * (1 - e), calmo = S === 'cansa' || S === 'respira', T = this.kg > 50 ? 2 : this.kg > 35 ? 1.45 : this.kg > 18 ? 1.2 : 1;
-    if (s.respira && e < .8 && R() < s.respira && this.t - (this.ultAr || 0) > 14) { this.ultAr = this.t; this.entra('respira', 1.5); this.avisa('respira'); return; }
-    if (!calmo && w < can + .3) return this.entra('cansa', er(2.4, 4.2) * T * (1 + .7 * (1 - e))); if (w > 1 - s.vem && this.dist > 8 && e > .3) { this.avisa('vem'); return this.entra('vem', er(1.4, 2.4)); }
+    const G = this.G, w = R(), can = .3 + .32 * (1 - e), calmo = S === 'cansa' || S === 'respira' || S === 'planta', T = this.kg > 50 ? 2 : this.kg > 35 ? 1.45 : this.kg > 18 ? 1.2 : 1;
+    if (s.respira && e < .8 && R() < s.respira * (1 + this.gig) && this.t - (this.ultAr || 0) > 14 - 4 * this.gig) { this.ultAr = this.t; this.entra('respira', 1.5); this.avisa('respira'); return; }
+    if (s.planta && S !== 'planta' && e > .2 && R() < s.planta) return this.entra('planta', er(3, 6) * Math.sqrt(T)); // couro
+    if (S !== 'planta' && this.dist > 5 && e > .16 && R() < (s.planta ?? G.planta)) { this.avisa('planta'); return this.entra('planta', er(2.4, 5) * Math.sqrt(T)); } // video: para pesado no fundo
+    if (this.dist < 7.5 && e > .1 && S !== 'circula' && this.mundo && this.mundo.sob && this.mundo.sob(this.px, this.pz) && R() < G.pier) { this.avisa('roda'); return this.entra('circula', er(2.4, 4.6) * T); } // video: rodando embaixo do píer
+    if (!calmo && e < .72 && e > .13 && R() < G.finge * .5) return this.entra('finge', er(1.8, 3.4)); // video
+    if (!calmo && w < can + .3) return this.entra('cansa', er(2.4, 4.2) * Math.min(T, 1.45 - .2 * this.gig) /* video: descanso curto no gigante, para a briga comprida não virar repetição */ * (1 + .7 * (1 - e))); if (w > 1 - s.vem && this.dist > 8 && e > .3) { this.avisa('vem'); return this.entra('vem', er(1.4, 2.4)); }
     const x = R() * (1.05 + s.circula + s.cabeca); if (x < s.circula + .25) return this.entra('circula', er(2.6, 5) * T); if (x < s.circula + .25 + s.cabeca) { this.quer = a + this.dir * .3; return this.entra('cabeceia', er(1.2, 2.2) * Math.sqrt(T)); }
-    this.entra('corre', er(...s.corrida) * (.45 + .45 * e) * Math.sqrt(T)); this.quer = a + this.dir * er(.1, .95);
+    const lon = e > .25 && R() < G.longa + .3 * this.gig ? 1.7 + 1.1 * R() : .5 + .8 * R(); /* video: corrida curta, média e de vez em quando uma que esvazia a carretilha */ this.entra('corre', er(...s.corrida) * (.45 + .45 * e) * Math.sqrt(T) * lon * (1 + .5 * this.gig)); this.quer = a + this.dir * er(.05, lon > 1.6 ? .5 : 1);
   }
-  perde(c) { this.fim = c; this.avisa('perdeu', c); }
+  perde(c) { this.porque = c === 'escapou' ? 'Deu folga na linha' : c === 'rasgou' ? (this.cT || 0) >= (this.cF || 0) * .8 ? 'Recolheu com ele correndo' : 'Freio alto demais' : c === 'gastou' || c === 'arrebentou' ? this.fr > .6 ? 'Freio alto demais' : 'Recolheu com ele correndo' : ''; // video
+    this.fim = c; this.avisa('perdeu', c); }
   // perigos que o jogador consegue ver e ouvir, de 0 a 1
   get perigo() { return { linha: cl(this.excesso / .95 + Math.max(0, this.T / this.limite - .86) * 3), frouxa: cl(this.frouxa / 1.4), anzol: this.estado === 'salto' && this.alta ? 1 : cl((this.furo - .62) / .3), poste: this.poste }; }
 }

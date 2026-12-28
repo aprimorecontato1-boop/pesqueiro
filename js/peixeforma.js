@@ -13,6 +13,7 @@ export async function carregarForma(id, base = '') {
     const nc = new DataView(b).getUint32(0, true), C = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, nc))), o = 4 + nc, n = C.n, q = new Uint16Array(b.slice(o + C.off.p, o + C.off.p + n * 8)), nr = new Int8Array(b.slice(o + C.off.nr, o + C.off.nr + n * 4)), uv = new Uint16Array(b.slice(o + C.off.uv, o + C.off.uv + n * 4)), ni = C.grupos.reduce((a, c) => a + c, 0), ix = new Uint16Array(b.slice(o + C.off.i, o + C.off.i + ni * 2));
     const pos = new Float32Array(n * 3), fl = new Float32Array(n); for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) pos[i * 3 + k] = C.min[k] + q[i * 4 + k] / 65535 * C.esc[k]; fl[i] = q[i * 4 + 3] / 65535; }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nr, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2, true)); g.setAttribute('aFlex', new THREE.BufferAttribute(fl, 1)); g.setAttribute('aRaiz', new THREE.BufferAttribute(new Float32Array(b.slice(o + C.off.rz, o + C.off.rz + n * 16)), 4)); g.setAttribute('aCara', new THREE.BufferAttribute(new Uint8Array(b.slice(o + C.off.ca, o + C.off.ca + n * 2)), 2, true)); g.setIndex(new THREE.BufferAttribute(ix, 1));
+    if (C.off.bb !== undefined) g.setAttribute('aBarb', new THREE.BufferAttribute(new Float32Array(b.slice(o + C.off.bb, o + C.off.bb + n * 16)), 4)); // couro: barbilhões (número, t, cos*raio, sen*raio)
     g.addGroup(0, C.grupos[0], 0); g.addGroup(C.grupos[0], C.grupos[1], 1); g.addGroup(C.grupos[0] + C.grupos[1], C.grupos[2], 0); if (C.grupos[3]) g.addGroup(C.grupos[0] + C.grupos[1] + C.grupos[2], C.grupos[3], 0); /* couro e carpas: barbilhões */ g.boundingSphere = new THREE.Sphere(new THREE.Vector3(.5, 0, 0), 1.2);
     cor.colorSpace = THREE.SRGBColorSpace; for (const t of [cor, nor, met]) { t.flipY = false; t.anisotropy = 8; } return { C, g, cor, nor, met };
   })(); guarda.set(id, p); p.catch(() => guarda.delete(id)); alivia(id); return p;
@@ -43,12 +44,21 @@ function noTamanho(F, id, kg) {
   }
   const g = new THREE.BufferGeometry(); for (const k in g0.attributes) g.setAttribute(k, g0.attributes[k]); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); g.setAttribute('aRaiz', new THREE.BufferAttribute(R, 4)); g.setIndex(g0.index); for (const q of G) g.addGroup(q.start, q.count, q.materialIndex); g.boundingSphere = g0.boundingSphere.clone(); return { g, comp, p };
 }
+// Pele molhada (couro e quem trouxer filme:1 no cabeçalho do dados/peixe_*.json). Verniz = filme de água; por baixo, a pele fosca.
+// Azul da imagem _n = aspereza do FILME (.06 a .30 espelha, acima de .30 é muco). A pele de baixo usa a mesma mais .30.
+const FILME_PARS = `
+float _hs(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float _ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(_hs(i),_hs(i+vec2(1,0)),f.x),mix(_hs(i+vec2(0,1)),_hs(i+1.),f.x),f.y);}
+// gotas e filetes: inclinação (xy) do relevo da água parada na pele
+vec3 _gotas(vec2 uv){vec2 g=uv*vec2(92.,74.),i=floor(g),f=fract(g)-.5;float h=_hs(i);vec2 c=(vec2(_hs(i+7.),_hs(i+13.))-.5)*.5,d=f-c;float r=.10+.20*_hs(i+3.),q=length(d*vec2(1.15,.9))/r,k=step(.62,h)*smoothstep(1.,.80,q);
+float px=fwidth(uv.x)*92.;k*=smoothstep(.45,.15,px);vec2 n=d/r*k*1.15;float w=uv.x*46.+_ns(uv*vec2(9.,22.))*1.7,l=abs(fract(w)-.5),fi=step(.70,_hs(vec2(floor(w),3.)))*smoothstep(.20,.60,_ns(vec2(floor(w)*3.1,uv.y*13.)))*smoothstep(.45,.15,px*.5);n.x+=(fract(w)-.5)*8.*smoothstep(.12,.04,l)*fi*.5;return vec3(n,max(k,fi*smoothstep(.12,.05,l)));}`;
 // dobra: { pars, normal, vertice, uniforms, chave } — troca <common>, <beginnormal_vertex> e <begin_vertex>. Sem dobra o peixe fica reto.
 export function criarForma(F, { dobra = null, escala = 1, luz = 1.3, claro = 1, kg = 0 } = {}) {
   const id = F.C.nome, tam = kg && FAIXA[id] ? noTamanho(F, id, kg) : null; // redondos: sem kg, igual ao que era
   const mk = nad => {
     const m = new THREE.MeshPhysicalMaterial({ map: F.cor, normalMap: F.nor, roughness: 1, metalness: 1, clearcoat: nad ? .35 : .85, clearcoatRoughness: .10, ior: 1.36, envMapIntensity: luz, side: nad ? THREE.DoubleSide : THREE.FrontSide }); if (nad) { m.alphaTest = .5; m.alphaToCoverage = true; }
     m.color.setScalar(nad ? 1.1 : claro); m.normalScale.set(1, 1); m.clearcoatNormalMap = F.nor; m.clearcoatNormalScale.setScalar(nad ? .3 : .45);
+    const filme = !!(F.C.couro || F.C.filme) && !nad; if (filme) { m.clearcoat = 1; m.clearcoatNormalScale.setScalar(1); m.specularIntensity = .35; m.userData.filme = 1; } // couro: filme de água por cima da pele fosca
     m.onBeforeCompile = s => {
       s.uniforms.tMet = { value: F.met }; if (dobra) Object.assign(s.uniforms, dobra.uniforms); if (tam) Object.assign(s.uniforms, tintaIdade(id, tam.p.cor, nad)); // redondos
       if (dobra) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + dobra.pars).replace('#include <beginnormal_vertex>', dobra.normal).replace('#include <begin_vertex>', dobra.vertice);
@@ -64,9 +74,15 @@ export function criarForma(F, { dobra = null, escala = 1, luz = 1.3, claro = 1, 
         .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + (nad ? '#if NUM_DIR_LIGHTS>0\nreflectedLight.directDiffuse+=diffuseColor.rgb*directionalLights[0].color*max(0.,dot(-normal,directionalLights[0].direction))*.08*(.4+.6*_fino*3.);\n#endif' : `{vec3 _n=clearcoatNormal,_v=geometryViewDir,_r=inverseTransformDirection(reflect(-_v,_n),viewMatrix);float _f=.055+.75*pow(1.-max(dot(_n,_v),0.),4.),_c=smoothstep(.12,.9,_r.y);reflectedLight.indirectSpecular+=(uCeu*.55+dot(uCeu,vec3(.15)))*.3183*_f*_c*1.5;}`));
       if (tam) s.fragmentShader = s.fragmentShader.replace('uniform sampler2D tMet;', 'uniform sampler2D tMet;uniform vec4 uTin;uniform vec3 uIda;').replace('#include <color_fragment>', `#include <color_fragment>
 {float _iv=vMapUv.y*2.;if(${nad ? 'true' : '_iv<1.'}){vec3 _ic=diffuseColor.rgb;float _il=dot(_ic,vec3(.3,.59,.11));_ic=(mix(_ic,uTin.rgb*_il,uTin.a)+uIda.z)*uIda.x;${nad ? '' : 'vec2 _iq=vMapUv*vec2(58.,40.),_ii=floor(_iq);float _ih=fract(sin(dot(_ii,vec2(12.98,78.23)))*43758.5);_ic*=1.-uIda.y*step(.5,_ih)*smoothstep(.36,.20,length(fract(_iq)-.5-vec2(_ih-.75,fract(_ih*7.)-.5)*.5))*smoothstep(.10,.22,_iv)*smoothstep(.78,.6,_iv)*smoothstep(.36,.46,vMapUv.x);'}diffuseColor.rgb=_ic;}}`); // redondos: tinta de jovem ou de velho
+      if (filme) s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>' + FILME_PARS)
+        .replace('vec3 cN;cN.xy=(texture2D(clearcoatNormalMap,vClearcoatNormalMapUv).xy*2.-1.)*clearcoatNormalScale;', 'vec3 cN;cN.xy=(texture2D(clearcoatNormalMap,vClearcoatNormalMapUv).xy*2.-1.)*clearcoatNormalScale;_ag=vClearcoatNormalMapUv.y<.5?_gotas(vClearcoatNormalMapUv):vec3(0.);cN.xy=mix(cN.xy,_ag.xy,_ag.z*.85);')
+        .replace('#include <clearcoat_normal_fragment_begin>', 'vec3 _ag=vec3(0.);\n#include <clearcoat_normal_fragment_begin>')
+        .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nfloat _az=texture2D(normalMap,vNormalMapUv).b;material.clearcoatRoughness=clamp(mix(_az*.62,.05,_ag.z),.05,.34);material.roughness=clamp(_az+.30,.35,.8);')
+        // o céu inteiro espelhado sai do verniz; aqui só o que o ambiente pronto não tem: a borda do céu em faixa fina por cima e a água verde por baixo
+        .replace('_c=smoothstep(.12,.9,_r.y);reflectedLight.indirectSpecular+=(uCeu*.55+dot(uCeu,vec3(.15)))*.3183*_f*_c*1.5;', '_c=smoothstep(.62,.80,_r.y+.10*(_ns(_r.xz*7.)-.5))*(1.-.75*smoothstep(.24,.40,_az));_f=.03+.97*pow(1.-max(dot(_n,_v),0.),5.);reflectedLight.indirectSpecular+=(uCeu*.55+dot(uCeu,vec3(.15)))*.3183*_f*_c*1.6+uAgua*_f*smoothstep(-.05,-.5,_r.y)*.5;');
       noMundo(s);
     };
-    m.customProgramCacheKey = () => 'forma' + (tam ? 'i' : '') + nad + (dobra ? dobra.chave || 'd' : ''); return m;
+    m.customProgramCacheKey = () => (filme ? 'filme' : '') + 'forma' + (tam ? 'i' : '') + nad + (dobra ? dobra.chave || 'd' : ''); return m;
   };
   const me = new THREE.Mesh(tam ? tam.g : F.g, [mk(false), mk(true)]); me.frustumCulled = false; const g = new THREE.Group(); g.add(me); me.scale.setScalar(escala); g.userData = { C: F.C, malha: me, mats: me.material, comp: tam ? tam.comp : F.C.comp, propria: !!tam }; /* propria: a malha é só deste peixe, quem tira o peixe solta ela */ return g;
 }

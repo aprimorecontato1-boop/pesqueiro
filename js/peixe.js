@@ -20,6 +20,7 @@ import { clamp, lerp, damp, sstep } from './glob.js';
 import { NE, DS, criarEspinha, dobrar } from './espinha.js';
 import { criarRespingos } from './respingo.js';
 import { criarCasca } from './casca.js';
+import { criarBarbas } from './barbilhao.js'; // couro
 import { altura as fundoEm } from './terreno.js';
 import { metros } from './tamanho.js'; // redondos
 const V3 = THREE.Vector3, PI = Math.PI, GRAV = 9.81, H = 1 / 120, ang = a => { a %= 2 * PI; return a > PI ? a - 2 * PI : a < -PI ? a + 2 * PI : a; }, R = Math.random;
@@ -37,8 +38,12 @@ export const VIVO = {
   capim: { k: 11.5, varre: 1, vmax: 4.6, acel: 22, giro: 6.5, onda: .98, amp: [.012, 0, .13, .2, 1.4], banca: .5, dobra: .18, passada: .72, salto: { alt: [.2, .6], ang: 48, vezes: [1, 2], sac: 4.5, sacA: .55, rola: 1.3, tomba: 1.2 }, sacode: 5 }, // carpas
   cabecuda: { k: 12.5, varre: .86, vmax: 2.5, acel: 7, giro: 3.4, onda: 1.1, amp: [.010, 0, .112, .3, 1.5], banca: .5, dobra: .12, passada: .64, salto: null, sacode: 2.6 }, // carpas
   pirarucu: { k: 8.6, varre: .86, vmax: 3.7, acel: 10, giro: 2.9, onda: .86, amp: [.012, 0, .115, .12, 1.3], banca: .35, dobra: .2, passada: .62, salto: { alt: [.55, 1.05], ang: 61, vezes: [1, 3], sac: 2.4, sacA: .62, rola: 1.45, tomba: -.32 }, sacode: 2.7 },
+  // couro: cranio = parte da frente que é osso e não dobra; barriga = quanto vira de barriga para cima cansado; rabo = gosto por dar rabada na flor da água
+  pirarara: { k: 18.5, varre: .9, vmax: 3.3, acel: 9.5, giro: 3.4, onda: 1.05, amp: [.007, 0, .135, .32, 1.4], banca: .28, dobra: .155, passada: .6, salto: null, sacode: 2.3, cranio: .28, barriga: 1, rabo: .6 },
+  pintado: { k: 8.8, varre: .95, vmax: 4.3, acel: 16, giro: 4.6, onda: .95, amp: [.009, 0, .13, .30, 1.35], banca: .36, dobra: .175, passada: .68, salto: null, sacode: 3.8, cranio: .36, barriga: .7, rabo: .45 },
 };
-const EST = { livre: [.22, .75], corre: [1, 1.15], vira: [.95, 1.1], briga: [.55, 1], circula: [.55, .9], cabeceia: [.4, .6, 1], sobe: [.9, 1.1], cansa: [.25, .55, 0, .55], vem: [.4, .7], respira: [.2, .5], vencido: [.12, .16, 0, 1], rede: [.1, .1, 0, 1], salto: [.9, 1] };
+const EST = { livre: [.22, .75], corre: [1, 1.15], vira: [.95, 1.1], briga: [.55, 1], circula: [.55, .9], cabeceia: [.4, .6, 1], planta: [.5, .35], /* couro, video */ sobe: [.9, 1.1], cansa: [.25, .55, 0, .55], vem: [.4, .7], respira: [.2, .5], vencido: [.12, .16, 0, 1], rede: [.1, .1, 0, 1], salto: [.9, 1] };
+EST.planta = [.5, .35]; // couro
 EST.fuca = [.28, .5]; // carpas: focinho no fundo, devagar
 // forma modelada (peixeforma.js); enquanto uma espécie não tiver dados, usa a forma antiga
 async function formaNova({ especie, comprimento, kg }) {
@@ -61,14 +66,16 @@ export async function criarPeixe({ renderer, scene, agua, especie = 'tambaqui', 
   let psi = 0, om = 0, th = 0, omT = 0, rol = 0, omR = 0, fase = R() * 6, freq = 1, amp = .4, cst = 0, cstV = 0, cstAlvo = 0, tCst = 0, sac = 0, sacF = 0, resto = 0, J = null, est = 'livre', idade = 0, temD = 0, lado = R() < .5 ? 1 : -1, tRab = 1, tReb = 2, dEst = 0, tBig = 0, boc = 0, bocA = 0, abre = .15, gui = 0, fGui = R() * 6, plana = 0, tPl = 1, fs = 1, seco = 0, mao = null, tFlap = 2, flap = 0, emAr = 0, vfAnt = 0, tCS = 0, tr = R() * 90;
   const O = { grupo, boca: new V3(), pos: P, vel: V, noAr: false, comprimento: TL, padrao: C, kg, especie, altura: alt, barriga: alb, uniforms: U, respingos: S, salto: D.salto, espinha: X, lados: La, frequencia: 0, molhado: 1, aoSair: null, aoCair: null, aoRabada: null, aoRebojo: null, aoRespirar: null };
   let tEsc = 0, tEsc0 = 0, tomba = 0;
+  const nCr = D.cranio ? Math.round(D.cranio / DS) + 1 : 0; // couro: vértebras dentro do crânio andam juntas (cabeça dura)
   const poe = () => { // monta a coluna a partir dos ângulos, com o centro de massa em P
-    com.set(0, 0, 0); q.set(0, 0, 0);
-    for (let i = 0; i < NE; i++) { const cp = Math.cos(PT[i]), sp = Math.sin(PT[i]), cy = Math.cos(TH[i]), sy = Math.sin(TH[i]), cr = Math.cos(RO[i]), sr = Math.sin(RO[i]), cb = Math.cos(B[i]), sb = Math.sin(B[i]); f.set(-cp * sy, -sp, cp * cy); l0.set(-cy, 0, -sy); u0.crossVectors(l0, f); l.copy(l0).multiplyScalar(cr).addScaledVector(u0, sr); T[i].copy(f).multiplyScalar(cb).addScaledVector(l, sb); La[i].copy(l).multiplyScalar(cb).addScaledVector(f, -sb);
+    com.set(0, 0, 0); q.set(0, 0, 0); let cT = 0, cP = 0, cR = 0, cB = 0; for (let i = 0; i < nCr; i++) { cT += ang(TH[i] - TH[0]) / nCr; cP += PT[i] / nCr; cR += ang(RO[i] - RO[0]) / nCr; cB += B[i] / nCr; } cT += TH[0]; cR += RO[0];
+    for (let i = 0; i < NE; i++) { const du = i < nCr, a0 = du ? cT : TH[i], a1 = du ? cP : PT[i], a2 = du ? cR : RO[i], a3 = du ? cB : B[i], cp = Math.cos(a1), sp = Math.sin(a1), cy = Math.cos(a0), sy = Math.sin(a0), cr = Math.cos(a2), sr = Math.sin(a2), cb = Math.cos(a3), sb = Math.sin(a3); f.set(-cp * sy, -sp, cp * cy); l0.set(-cy, 0, -sy); u0.crossVectors(l0, f); l.copy(l0).multiplyScalar(cr).addScaledVector(u0, sr); T[i].copy(f).multiplyScalar(cb).addScaledVector(l, sb); La[i].copy(l).multiplyScalar(cb).addScaledVector(f, -sb);
       if (i) q.addScaledVector(T[i], DS * C * .5).addScaledVector(T[i - 1], DS * C * .5); X[i].copy(q); com.addScaledVector(q, peso[i]); }
     for (let i = 0; i < NE; i++) X[i].sub(com).add(P);
   };
   const onda = i => { const s = i * DS, [a0, , a2, s0, ex] = D.amp, w = 2 * PI / D.onda, k = Math.max(0, s - s0), A = (a0 + a2 * Math.pow(k, ex)) * amp, Ad = k > 0 ? a2 * ex * Math.pow(k, ex - 1) * amp : 0, g = w * s - fase; return Ad * Math.sin(g) + A * w * Math.cos(g); };
   let gCorpo = null; if (forma.malha.userData.C) forma.malha.traverse(o => { if (o.isMesh && !gCorpo) gCorpo = o.geometry; }); const casca = O.casca = criarCasca({ g: gCorpo, C, X, T, La, perfil: per });
+  const FC = forma.malha.userData.C, barbas = O.barbas = FC && FC.barb ? criarBarbas({ barb: FC.barb, C, U, X, T, La, casca, chao: fundoEm, prop: forma.malha.userData.prop, op: FC.op }) : null; // couro: barbilhões vivos
   const evento = (n, x, z, v) => { O[n] && O[n](x, z, v); };
   const energia = v => clamp(Math.pow(.5 * massa * v * v / 420, .42), .12, 1);
   function passo(h, e) {
@@ -96,7 +103,7 @@ export async function criarPeixe({ renderer, scene, agua, especie = 'tambaqui', 
     let yq = temD ? dA.y : P.y; const chao = fundoEm(P.x, P.z) + alb + .06, meia = (alt + alb) * .5, deita = Math.min(1, Math.abs(rol) / 1.3), semi = lerp(alt, per(.4, 3) * C, deita), teto = est === 'vencido' || est === 'rede' ? -semi * .25 : est === 'cabeceia' ? -alt * .35 : est === 'respira' ? -alt * .55 : -alt * .62; yq = clamp(Math.min(yq, teto), Math.min(chao, teto), teto); const vy = clamp((yq - P.y) * 2.6, -1.6, 1.4) * (est === 'livre' ? .5 : 1); V.y += clamp(vy - V.y, -h * 7, h * 7); P.addScaledVector(V, h); if (P.y > teto + .05) P.y = damp(P.y, teto, 6, h);
     const thA = est === 'fuca' ? -.42 + .09 * Math.sin(tr * 2.3) /* carpas */ : est === 'respira' ? .32 * sstep(0, .5, idade) * (1 - sstep(1.1, 1.6, idade)) - .3 * sstep(1.3, 1.8, idade) : clamp(Math.atan2(V.y, Math.max(.7, Math.abs(nv))), -.6, .6); th += (thA - th) * (1 - Math.exp(-h * 5)); 
     // ---- rolagem: inclina na curva, deita quando cansa
-    const alvoR = clamp(om * nv / GRAV * 1.6 * D.banca, -.7, .7) + (E[3] || 0) * lado * (est === 'cansa' ? .55 + .5 * Math.sin(tr * .9) : 1.42 + .06 * Math.sin(tr * 1.7)) * (est === 'cansa' ? 1 - fol * .5 : 1), wr = 4.2 / Math.sqrt(TL + .3); omR += ((alvoR - rol) * wr * wr - omR * wr * 1.7) * h; rol += omR * h;
+    const alvoR = clamp(om * nv / GRAV * 1.6 * D.banca, -.7, .7) + (E[3] || 0) * lado * (est === 'cansa' ? .55 + .5 * Math.sin(tr * .9) + (D.barriga || 0) * 1.9 * Math.max(0, Math.sin(tr * .6)) ** 4 : 1.42 + .06 * Math.sin(tr * 1.7) + (D.barriga || 0) * (.75 + .45 * Math.sin(tr * .45)) /* couro: de barriga para cima */) * (est === 'cansa' ? 1 - fol * .5 : 1), wr = 4.2 / Math.sqrt(TL + .3); omR += ((alvoR - rol) * wr * wr - omR * wr * 1.7) * h; rol += omR * h;
     // ---- a coluna segue o caminho: o rumo da cabeça desce pelo corpo na velocidade do nado
     TH[0] = psi; PT[0] = th; RO[0] = rol; const kv = 1 - Math.exp(-Math.max(Math.abs(nv), .55 * C) / (DS * C) * h), mxd = D.dobra; for (let i = 1; i < NE; i++) { TH[i] += ang(TH[i - 1] - TH[i]) * kv; TH[i] = TH[i - 1] + clamp(ang(TH[i] - TH[i - 1]), -mxd, mxd); PT[i] += (PT[i - 1] - PT[i]) * kv; RO[i] += (RO[i - 1] - RO[i]) * (1 - Math.exp(-h * 38)); }
     // ---- ritmo da cauda: segue a velocidade de verdade; em paz, bate e plana
@@ -151,16 +158,17 @@ export async function criarPeixe({ renderer, scene, agua, especie = 'tambaqui', 
   function superficie(dt, e) { // tudo o que a água mostra do peixe que está raso
     if (J || mao) return; const yt = P.y + lerp(alt, per(.4, 3) * C, Math.min(1, Math.abs(rol) / 1.3)), raso = sstep(-.55, -.02, yt), v = Math.hypot(V.x, V.z), F = energia(v * .9); if (raso < .02) return; dEst += v * dt;
     const g = raso * clamp(v / 3) * (.35 + .4 * Math.min(1.4, TL)); if (v > .25) { if (S.agua && S.agua.rastro) S.agua.rastro(X[0].x, X[0].z, Math.sin(psi), -Math.cos(psi), g); else if (dEst > .16 + .1 * TL) { dEst = 0; S.anel(X[1].x, X[1].z, .06 + .1 * TL, g * .7, 1.8, .55 + v * .12); } }
-    tBig -= dt; if (yt > -.04 && v > 1.1 && tBig <= 0) { tBig = .16 + R() * .30; const l = R() < .5 ? -1 : 1; S.rabada(X[2].x, X[2].z, clamp(F * .10 + .02), Math.sin(psi) * .5 + La[2].x * l * .5, -Math.cos(psi) * .5 + La[2].z * l * .5, 0); if (R() < .4) S.espuma(X[4].x + La[4].x * l * .08, X[4].z + La[4].z * l * .08, .09 + .1 * TL, .22 + .2 * F, 1.6, .25); } // água que o focinho abre
+    tBig -= dt; if (yt > -.04 && !e.manso /* artificial */ && v > 1.1 && tBig <= 0) { tBig = .16 + R() * .30; const l = R() < .5 ? -1 : 1; S.rabada(X[2].x, X[2].z, clamp(F * .10 + .02), Math.sin(psi) * .5 + La[2].x * l * .5, -Math.cos(psi) * .5 + La[2].z * l * .5, 0); if (R() < .4) S.espuma(X[4].x + La[4].x * l * .08, X[4].z + La[4].z * l * .08, .09 + .1 * TL, .22 + .2 * F, 1.6, .25); } // água que o focinho abre
     tRab -= dt; tReb -= dt; const ativo = est === 'briga' || est === 'cabeceia' || est === 'corre' || est === 'vira' || est === 'circula', cd = X[14];
     if (est === 'cabeceia' && raso > .45 && tRab <= 0) { tRab = Math.max(.16, .5 / D.sacode); const s = Math.sign(Math.sin(sacF)), k = clamp(.25 + F * .6 + sac); S.rabada(X[0].x + La[0].x * s * .1, X[0].z + La[0].z * s * .1, k * .55, La[0].x * s, La[0].z * s); evento('aoRabada', X[0].x, X[0].z, k * .6); }
-    else if (ativo && raso > .62 && tRab <= 0 && Math.abs(Math.cos(fase)) > .9 && R() < .25) { tRab = .5 + R() * 1.3; const s = Math.sign(om || 1), k = clamp(.2 + F * .55); S.rabada(cd.x, cd.z, k, La[14].x * s, La[14].z * s); evento('aoRabada', cd.x, cd.z, k); }
-    if (ativo && tReb <= 0 && raso > .15) { tReb = 2.6 + R() * 3; const k = clamp(.3 + .5 * Math.min(1, massa / 40) + .2 * raso); S.rebojo(cd.x, cd.z, k); evento('aoRebojo', cd.x, cd.z, k); }
+    else if (ativo && !e.manso /* artificial */ && raso > .62 && tRab <= 0 && Math.abs(Math.cos(fase)) > .9 && R() < (D.rabo || .25)) { tRab = .5 + R() * 1.3; const s = Math.sign(om || 1), k = clamp(.2 + F * .55); S.rabada(cd.x, cd.z, k, La[14].x * s, La[14].z * s); evento('aoRabada', cd.x, cd.z, k); }
+    if (ativo && !e.manso /* artificial: seguindo a isca ele não faz espuma */ && tReb <= 0 && raso > .15) { tReb = 2.6 + R() * 3; const k = clamp(.3 + .5 * Math.min(1, massa / 40) + .2 * raso); S.rebojo(cd.x, cd.z, k); evento('aoRebojo', cd.x, cd.z, k); }
     if (est === 'respira' && idade > .55 && !O._r) { O._r = 1; S.anel(X[0].x, X[0].z, .18, .5, 2.4, .5); S.rabada(X[0].x, X[0].z, .16, Math.sin(psi), -Math.cos(psi)); evento('aoRespirar', X[0].x, X[0].z, .5); } if (est === 'respira' && idade > 1.75 && O._r === 1) { O._r = 2; S.rebojo(cd.x, cd.z, .7); evento('aoRebojo', cd.x, cd.z, .7); }
   }
   let camada = -1; const mostra = dt => {
     const U3 = U.uEs.value, U4 = U.uLa.value; grupo.position.copy(P); let ym = -9; for (let i = 0; i < NE; i++) { U3[i].subVectors(X[i], P); const vl = dt > 0 ? clamp(((X[i].x - XA[i].x) * La[i].x + (X[i].y - XA[i].y) * La[i].y + (X[i].z - XA[i].z) * La[i].z) / dt * .035 / C, -.09, .09) : 0; U4[i].set(La[i].x, La[i].y, La[i].z, damp(U4[i].w, -vl, 14, dt)); XA[i].copy(X[i]); ym = Math.max(ym, X[i].y + topo[i]); }
     boc = damp(boc, bocA, 14, dt); U.uBG.value.set(boc, clamp(gui) * .022, 0, 0); const ba = Math.sin(tr * 3.1) * .12; U.uPt.value.set(abre + om * .06, abre - om * .06, ba, .1 + abre * .3); O.boca.copy(X[0]).addScaledVector(T[0], .012 * C); O.frequencia = freq; O.rumo = psi; O.rolagem = rol; O.dentro = fs;
+    if (barbas) barbas.atualizar(dt, { vel: -V.dot(T[0]), boca: boc, calmo: mao ? .5 : est === 'livre' ? 1 : est === 'vencido' || est === 'rede' || est === 'cansa' ? .4 : .15, org: P }); // couro
     const c = ym > -.02 ? 0 : 1; if (c !== camada) { camada = c; for (const m of malhas) m.layers.set(c); }
   };
   O.posicionar = (x, y, z, rumo = 0) => { P.set(x, y, z); V.set(0, 0, 0); psi = rumo; TH.fill(rumo); PT.fill(0); RO.fill(0); om = th = rol = omR = 0; J = null; temD = 0; O.noAr = false; poe(); for (let i = 0; i < NE; i++) XA[i].copy(X[i]); mostra(0); };
