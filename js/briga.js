@@ -33,6 +33,15 @@ export const ESPECIES = {
   carpa: { nome: 'Carpa húngara', kg: [1.5, 18], tipico: 5, vara: '20 lb', max: 9.1, rec: 1.3, curso: 1.2, forca: [2.05, .62], vel: 2.9, folego: 24, k: 17, // carpas
     isca: 'Massa no fundo', rig: 'boia', beliscos: [3, 6], entre: [.4, 1.1], janela: 1.4, tomada: 'afunda', boca: 2.2, dura: .52, espera: [7, 15], fuca: .24,
     corrida: [2.6, 4.6], vira: .35, circula: .5, cabeca: .14, vem: .1, poste: .3, saltos: null, fundo: 1, arranque: .4 },
+  // capim: vem mansa (manso = quanto da força usa de longe) até ver o pescador; aí explode (perto = metros, u = força, folego = o que recupera, salta = chance de sair da água)
+  capim: { nome: 'Carpa capim', kg: [2, 22], tipico: 7, vara: '20 lb', max: 9.1, rec: 1.45, curso: 1.2, forca: [1.9, .62], vel: 4.4, folego: 17, k: 11.5, // carpas
+    isca: 'Milho verde na boia', rig: 'boia', beliscos: [1, 3], entre: [.6, 1.3], janela: 1.4, tomada: 'arrasta', boca: 2, dura: .36, espera: [6, 13], mole: 2.6, manso: .48, explode: { perto: 6.6, u: 2.1, tempo: [2.8, 4], folego: .6, salta: .4 },
+    corrida: [1.8, 3.4], vira: .55, circula: .3, cabeca: .12, vem: .3, poste: .2, fundo: .5, arranque: .6,
+    saltos: { ini: 0, chance: 0, perto: .3, max: 2, h: [.2, .55], pausa: 3, aviso: .5, solta: [.26, .42] } },
+  // cabeçuda: massa na meia-água, chupa a isca; pesada e lenta, não pula
+  cabecuda: { nome: 'Carpa cabeçuda', kg: [3, 30], tipico: 10, vara: '25 lb', max: 11.3, rec: 1.2, curso: 1.25, forca: [1.8, .62], vel: 2.4, folego: 25, k: 12.5, // carpas
+    isca: 'Massa na meia-água', rig: 'boia', beliscos: [2, 5], entre: [.5, 1.2], janela: 1.5, tomada: 'afunda', boca: 1.85, dura: .55, espera: [8, 17], mole: 2.6,
+    corrida: [2.2, 4], vira: .35, circula: .42, cabeca: .16, vem: .18, poste: .2, saltos: null, fundo: .55, arranque: .28 },
   pirarucu: { nome: 'Pirarucu', kg: [25, 90], tipico: 45, vara: '80 lb', max: 36.2, rec: 1.05, curso: 1.3, forca: [2.35, .64], vel: 3.7, folego: 28, k: 8.6,
     isca: 'Tilápia na boia', rig: 'boia', beliscos: [1, 1], entre: [.9, 1.5], janela: 1.35, tomada: 'arrasta', boca: 1.5, espera: [6, 12],
     corrida: [3, 5], vira: .45, circula: .38, cabeca: .34, vem: .07, poste: .25, fundo: .8, arranque: .4, respira: .16, mole: 2.5,
@@ -74,6 +83,8 @@ export class Briga {
     else if (S === 'cabeceia') { u = this.T < .05 * s.max ? .65 : .36; } else if (S === 'cansa') { u = .1; this.quer = a + this.dir * 1.15; giro = .8; } else if (S === 'vem') { u = .2 + .1 * (this.kg < 5); this.quer = a + Math.PI - this.dir * .35; giro = 3; }
     else if (S === 'sobe') { u = .9; } else if (S === 'respira') { u = .14; } else if (S === 'vencido') { u = .03; this.quer = a + Math.PI; giro = 1; }
     else if (S === 'fuca') { u = .34; this.quer = a + this.dir * .9; giro = 1; } // carpas: colada no fundo, pesa mais do que corre
+    if (s.manso && !this.furia && !this.explodiu && !this.primeira && d > s.explode.perto && S !== 'vencido' && !noAr) u *= s.manso; // carpas: capim mansa de longe
+    if (this.furia > 0) { this.furia -= dt; if (this.furia > 0 && CORRE[S]) u = s.explode.u; } // carpas: e a explosão perto do pescador
     this.contra = Math.abs(i.lado) > .3 && (CORRE[S] || S === 'circula' || S === 'cabeceia') ? -Math.sign(i.lado) * Math.sign(ang(this.quer - a) || this.dir) : 0; const contra = this.contra > 0 && this.T > s.max * .12;
     if (contra) { this.virando = (this.virando || 0) + dt * (.6 + this.T / F); if (this.virando > 1.5 && S !== 'sobe') { this.virando = 0; this.dir *= -1; if (S === 'corre') this.quer = a + this.dir * .5; this.avisa('virou'); } } else this.virando = Math.max(0, (this.virando || 0) - dt);
     if (!noAr) { const g = ang(this.quer - this.rumo), m = giro * dt * (this.kg > 30 ? .7 : 1); this.rumo = ang(this.rumo + cl(g, -m, m)); }
@@ -111,6 +122,8 @@ export class Briga {
     // ---- fundura
     const raso = .1 + .16 * this.comp, fu = s.fundo * cl((this.e - .12) / .55) * cl((d - 2) / 6), al = { corre: .3 + fu * .35, vira: .25 + fu * .2, circula: .28 + fu, cabeceia: .2 + fu * .5, cansa: .2 + fu * .8, vem: .3 + fu * .3, sobe: .1, respira: .02, vencido: .02, fuca: .4 + fu * 1.3 /* carpas */ }[S];
     if (!noAr) this.y += (-(al + raso * (S === 'vencido' ? .2 : S === 'respira' ? .35 : 1)) - this.y) * Math.min(1, dt * (S === 'sobe' ? 4.5 : 1.5));
+    if (s.explode && !this.explodiu && !this.arrancou2 && d < s.explode.perto && !noAr && S !== 'sobe') { // carpas: viu o pescador, dispara com tudo; às vezes sai da água
+      const X = s.explode; this.explodiu = 1; this.pronto = 0; this.furia = X.tempo[0] + (X.tempo[1] - X.tempo[0]) * R(); this.e = Math.max(this.e, X.folego); this.avisa('viu'); this.dir = R() < .5 ? -1 : 1; if (R() < X.salta) this._sobe(); else { this.entra('corre', this.furia); this.quer = a + this.dir * .45; } return; }
     // ---- perto do pescador: arranca uma última vez; vencido e ao alcance, entrega
     if (d < 4.6 && !this.arrancou && !noAr && S !== 'sobe' && S !== 'vencido') { this.arrancou = 1; this.avisa('viu'); const q = s.saltos; if (q && R() < q.perto && this.saltos < q.max + 1) this._sobe(); else { this.dir = R() < .5 ? -1 : 1; this.entra('corre', 1.7 + R() * 1.1); this.quer = a + this.dir * .7; this.e = Math.max(this.e, .2); } }
     if (S === 'vencido' && d < 2.9) { if (!this.pronto) { this.pronto = 1; this.avisa('pronto'); } this.esp = (this.esp || 0) + dt; if (this.esp > 5 && !this.arrancou2) { this.arrancou2 = 1; if (R() < s.arranque) { this.pronto = 0; this.esp = 0; this.e = .13; this.entra('corre', 1.3 + R()); this.quer = a + this.dir * .8; } } } else if (d > 3.4) this.pronto = 0;

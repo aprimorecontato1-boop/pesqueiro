@@ -18,7 +18,7 @@ float f=b.x*.31+b.z*.23+ex.z*6.,rj=.35+1.15*rajada(b.xz),v=lz.w*rj*uVento;p.xz+=
 // de que lado o sol bate nesta planta, vista daqui
 vec2 so=normalize(uSol.xz);float k=dot(so,fr),l=dot(so,ri);if(ex.x>.5)l=-l;float ft=max(k,0.)*max(k,0.);vP=vec4(l<0.?l*l:0.,l>0.?l*l:0.,k<0.?k*k:0.,0.)+ft*vec4(.55,.55,0.,.42);
 float tom=ex.y*2.;vP*=pow(mix(lz.x,lz.y,smoothstep(-.6,-.8,uSol.z)),.62)*uMataS*tom*nuvem(b.xz);vA=uMata*(.10+.90*lz.z)*tom;
-vec3 dv=p-cameraPosition;float d=length(dv);dv/=d;float su=max(dot(dv,uSol),0.);su*=su;vec3 ca=uFogC*vec3(.92,1.,1.06)+uSolC*(.006*su+.020*su*su*su*su);float q=1.-exp(-max(d-20.,0.)*uArD*(1.+uFech));if(uNevoa>.004){float n=nevoa(p);ca=mix(ca*q,nevoaC(dv),n)/max(q*(1.-n)+n,.0001);q=q*(1.-n)+n;}vAr=ca*q;vF=1.-q;
+vec3 dv=p-cameraPosition;float d=length(dv);dv/=d;float su=max(dot(dv,uSol),0.);su*=su;vec3 ca=uFogC*vec3(.92,1.,1.06)+uSolC*(.006*su+.020*su*su*su*su);float q=1.-exp(-max(d-20.,0.)*uArD*(1.+uFech)*(1.-.45*max(uChuva,min(uNevoa*2.,1.))));if(uNevoa>.004){float n=nevoa(p);ca=mix(ca*q,nevoaC(dv),n)/max(q*(1.-n)+n,.0001);q=q*(1.-n)+n;}vAr=ca*q;vF=1.-q;
 gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
     fragmentShader: `varying vec2 vU;varying vec4 vP;varying vec3 vA,vAr;varying float vF;uniform sampler2D tM,tL;uniform float uDes;uniform vec3 uSolC;void main(){float v=uDes*3.-.5;vec4 t=texture2D(tM,vU,v);if(t.a<.01)discard;vec4 l=texture2D(tL,vU,v);l*=l;vec3 c=t.rgb*t.rgb*${M.esc.toFixed(2)};c*=uSolC*.3183*dot(l,vP)+vA*l.a;gl_FragColor=vec4((c*vF+vAr)*t.a,t.a);}` }));
   m.name = 'mata nova'; m.frustumCulled = false; m.renderOrder = -19; return m;

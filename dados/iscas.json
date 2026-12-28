@@ -75,6 +75,27 @@
      "peixe": "Carpa húngara",
      "especie": "carpa",
      "escolhe": 1
+    },
+    {
+     "id": "milhoverde",
+     "nome": "Milho verde na boia",
+     "peixe": "Carpa capim",
+     "especie": "capim",
+     "escolhe": 1
+    },
+    {
+     "id": "folha",
+     "nome": "Capim fresco na boia",
+     "peixe": "Carpa capim",
+     "especie": "capim",
+     "escolhe": 1
+    },
+    {
+     "id": "massaagua",
+     "nome": "Massa na meia-água",
+     "peixe": "Carpa cabeçuda",
+     "especie": "cabecuda",
+     "escolhe": 1
     }
    ]
   },

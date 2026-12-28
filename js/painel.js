@@ -13,7 +13,7 @@ const HTML = `<div class="p-toque"></div>
 export function criarPainel(el) {
   el.innerHTML = HTML; const $ = s => el.querySelector(s), toque = $('.p-toque'), anda = $('.p-anda'), bola = anda.firstChild, acao = $('.p-acao'), an = $('.an'), fre = $('.p-freio'), tr = [...fre.querySelectorAll('b')], arco = $('.p-arco'), dica = $('.p-dica'), fim = $('.p-fim'), res = $('.p-res'), topo = $('.p-topo');
   // o que o jogador está fazendo agora
-  const ent = { ax: 0, ay: 0, segura: false, toques: 0, solturas: 0, gx: 0, gy: 0, freio: 2, mexeu: 0 }, P = { ent, el, aoTocar: null, aoIsca: null, aoSom: null, aoDevolver: null, aoFreio: null };
+  const ent = { ax: 0, ay: 0, segura: false, toques: 0, solturas: 0, rapido: false /* dois toques e segura: recolhe rápido */, gx: 0, gy: 0, freio: 2, mexeu: 0 }, P = { ent, el, aoTocar: null, aoIsca: null, aoSom: null, aoDevolver: null, aoFreio: null };
   let idA = null, idG = null, idB = null, idF = null, oa = [0, 0], og = [0, 0], ob = 0, freiar = false; const RAIO = 52;
   const casa = () => { const h = el.clientHeight; anda.style.transform = `translate(92px,${h - 122}px)`; bola.style.transform = ''; }; casa(); addEventListener('resize', casa);
   const primeiro = () => { ent.mexeu++; P.aoTocar && P.aoTocar(); };
@@ -24,9 +24,9 @@ export function criarPainel(el) {
   toque.addEventListener('pointermove', move);
   const sai = e => { if (e.pointerId === idA) { idA = null; ent.ax = ent.ay = 0; anda.classList.remove('v'); anda.classList.add('desc'); casa(); } if (e.pointerId === idG) idG = null; }; toque.addEventListener('pointerup', sai); toque.addEventListener('pointercancel', sai); toque.addEventListener('lostpointercapture', sai);
   // botão: age no instante em que encosta; na briga, escorregar o polegar para cima ou para baixo muda o freio
-  acao.addEventListener('pointerdown', e => { e.preventDefault(); primeiro(); if (idB !== null) return; idB = e.pointerId; ob = e.clientY; ent.segura = true; ent.toques++; acao.classList.add('ap'); try { acao.setPointerCapture(e.pointerId); } catch (x) { /* toque de teste */ } });
+  acao.addEventListener('pointerdown', e => { e.preventDefault(); primeiro(); if (idB !== null) return; idB = e.pointerId; ob = e.clientY; ent.segura = true; ent.rapido = e.timeStamp - soltei < 280; ent.toques++; acao.classList.add('ap'); try { acao.setPointerCapture(e.pointerId); } catch (x) { /* toque de teste */ } });
   acao.addEventListener('pointermove', e => { if (e.pointerId !== idB || !freiar) return; const d = ob - e.clientY; if (Math.abs(d) > 40) { ob = e.clientY + Math.sign(d) * 6; P.poeFreio(ent.freio + Math.sign(d), 1); } });
-  const solta = e => { if (e.pointerId !== idB) return; idB = null; ent.segura = false; ent.solturas++; acao.classList.remove('ap'); }; acao.addEventListener('pointerup', solta); acao.addEventListener('pointercancel', solta); acao.addEventListener('lostpointercapture', solta);
+  let soltei = -1e9; const solta = e => { if (e.pointerId !== idB) return; idB = null; soltei = e.timeStamp; ent.rapido = false; ent.segura = false; ent.solturas++; acao.classList.remove('ap'); }; acao.addEventListener('pointerup', solta); acao.addEventListener('pointercancel', solta); acao.addEventListener('lostpointercapture', solta);
   const lin = e => { const r = tr[0].getBoundingClientRect(), k = 4 - Math.floor((e.clientY - r.top) / r.height); P.poeFreio(cl(k, 0, 4), 1); };
   fre.addEventListener('pointerdown', e => { e.preventDefault(); primeiro(); idF = e.pointerId; lin(e); try { fre.setPointerCapture(e.pointerId); } catch (x) { /* toque de teste */ } }); fre.addEventListener('pointermove', e => { if (e.pointerId === idF) lin(e); }); const sf = e => { if (e.pointerId === idF) idF = null; }; fre.addEventListener('pointerup', sf); fre.addEventListener('pointercancel', sf);
   for (const n of ['touchstart', 'touchmove', 'gesturestart', 'dblclick', 'contextmenu']) el.addEventListener(n, e => e.preventDefault(), { passive: false }); // sem lupa, zoom nem menu do Safari
@@ -35,7 +35,7 @@ export function criarPainel(el) {
   tecla(res.querySelector('button'), () => P.aoDevolver && P.aoDevolver());
   // teclado, para testar no computador
   const K = {}; const tk = () => { if (idA === null) { ent.ax = (K.KeyD || K.ArrowRight ? 1 : 0) - (K.KeyA || K.ArrowLeft ? 1 : 0); ent.ay = (K.KeyS || K.ArrowDown ? 1 : 0) - (K.KeyW || K.ArrowUp ? 1 : 0); } };
-  addEventListener('keydown', e => { if (e.repeat || !el.classList.contains('v') || e.target.tagName === 'BUTTON' && e.target !== acao) return; K[e.code] = 1; tk(); if (e.code === 'Space') { e.preventDefault(); primeiro(); ent.segura = true; ent.toques++; } if (e.code === 'KeyE') P.poeFreio(ent.freio + 1, 1); if (e.code === 'KeyQ') P.poeFreio(ent.freio - 1, 1); }); addEventListener('keyup', e => { K[e.code] = 0; tk(); if (e.code === 'Space' && idB === null) { ent.segura = false; ent.solturas++; } });
+  addEventListener('keydown', e => { if (e.repeat || !el.classList.contains('v') || e.target.tagName === 'BUTTON' && e.target !== acao) return; K[e.code] = 1; tk(); if (e.code === 'Space') { e.preventDefault(); primeiro(); ent.segura = true; ent.rapido = e.timeStamp - soltei < 280; ent.toques++; } if (e.code === 'KeyE') P.poeFreio(ent.freio + 1, 1); if (e.code === 'KeyQ') P.poeFreio(ent.freio - 1, 1); }); addEventListener('keyup', e => { K[e.code] = 0; tk(); if (e.code === 'Space' && idB === null) { ent.segura = false; ent.solturas++; } });
 
   const G = {}, so = (k, v, f) => { if (G[k] !== v) { G[k] = v; f(v); } }, cls = (e, n, v) => e.classList.toggle(n, !!v), VOLTA = 2 * Math.PI * 49;
   P.mostra = v => cls(el, 'v', v);

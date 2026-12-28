@@ -40,5 +40,11 @@ void main(){vec2 p=w*2.2+d.y;p+=vec2(n(p+uT*.12),n(p.yx-uT*.1))*1.4;float r=leng
   { const gancho = x => [TR(.0070, .0009, 4.2), ...MET, x, -.052, 0, 0, 0, 2.6], fio = (x, r) => [new THREE.CylinderGeometry(.0006, .0006, .034, 4), '#b9b4a2', .5, 0, x, -.030, 0, 0, 0, r];
     T.massaFundo = mk([[bola, '#a9793f', .9, 0, 0, -.014, 0, 0, 0, 0, [.0190, .0215, .0190]], ...[-.028, -.014, 0].map(y => [TR(.0196, .0009), ...MET, 0, y, 0, H, 0, 0]), fio(-.008, .25), fio(.009, -.3), gancho(-.012), gancho(.014)]);
     const f = T.nenhum; T.nenhum = () => { f(); T.massaFundo.visible = false; }; }
+  // carpas: milho verde (três grãos no anzol), folhas de capim e bola de massa da meia-água
+  { const MI = '#efb51d', MA = '#c9a56b', VE = '#5f8f2a', gancho = x => [TR(.0070, .0009, 4.2), ...MET, x, -.052, 0, 0, 0, 2.6], fio = (x, r) => [new THREE.CylinderGeometry(.0006, .0006, .034, 4), '#b9b4a2', .5, 0, x, -.030, 0, 0, 0, r], grao = (x, y, z, r) => [bola, MI, .28, 0, x, y, z, r, 0, r * .7, [.0050, .0066, .0040]];
+    const folha = (a, y) => [bola, VE, .6, 0, Math.sin(a) * .006, y, Math.cos(a) * .004, .35 * Math.cos(a), a, .4 * Math.sin(a), [.0024, .030, .0007]];
+    T.milho = mk([grao(0, -.004, 0, .2), grao(-.004, -.014, .002, -.5), grao(.005, -.021, -.001, .7), ...anzol]); T.folha = mk([folha(0, -.022), folha(1.4, -.026), folha(2.9, -.020), folha(4.4, -.028), ...anzol]);
+    T.massa = mk([[bola, MA, .85, 0, 0, -.012, 0, 0, 0, 0, [.0165, .0155, .0165]], [bola, '#b48e55', .9, 0, .006, -.020, .003, 0, 0, 0, [.0115, .0095, .0115]], fio(-.006, .25), fio(.007, -.3), gancho(-.010), gancho(.012)]);
+    const f = T.nenhum; T.nenhum = () => { f(); T.milho.visible = T.folha.visible = T.massa.visible = false; }; }
   return T;
 }

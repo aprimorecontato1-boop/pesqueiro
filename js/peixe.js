@@ -34,6 +34,8 @@ export const VIVO = {
   dourado: { k: 15.5, varre: 1, vmax: 4.7, acel: 21, giro: 7.4, onda: 1.0, amp: [.013, 0, .13, .22, 1.4], banca: .5, dobra: .17, passada: .72, salto: { alt: [.7, 1.35], ang: 68, vezes: [3, 5], sac: 4.9, sacA: .72, rola: 1.45, tomba: 1.25 }, sacode: 4.8 },
   // carpas: k do modelo; velocidade, giro e batida estimados pelo jeito descrito na pesquisa (OBSERVADO.md da frente carpas), sem medida publicada
   carpa: { k: 17, varre: .93, vmax: 2.9, acel: 10, giro: 5, onda: 1.1, amp: [.011, 0, .122, .28, 1.45], banca: .55, dobra: .14, passada: .68, salto: null, sacode: 4.2 }, // carpas
+  capim: { k: 11.5, varre: 1, vmax: 4.6, acel: 22, giro: 6.5, onda: .98, amp: [.012, 0, .13, .2, 1.4], banca: .5, dobra: .18, passada: .72, salto: { alt: [.2, .6], ang: 48, vezes: [1, 2], sac: 4.5, sacA: .55, rola: 1.3, tomba: 1.2 }, sacode: 5 }, // carpas
+  cabecuda: { k: 12.5, varre: .86, vmax: 2.5, acel: 7, giro: 3.4, onda: 1.1, amp: [.010, 0, .112, .3, 1.5], banca: .5, dobra: .12, passada: .64, salto: null, sacode: 2.6 }, // carpas
   pirarucu: { k: 8.6, varre: .86, vmax: 3.7, acel: 10, giro: 2.9, onda: .86, amp: [.012, 0, .115, .12, 1.3], banca: .35, dobra: .2, passada: .62, salto: { alt: [.55, 1.05], ang: 61, vezes: [1, 3], sac: 2.4, sacA: .62, rola: 1.45, tomba: -.32 }, sacode: 2.7 },
 };
 const EST = { livre: [.22, .75], corre: [1, 1.15], vira: [.95, 1.1], briga: [.55, 1], circula: [.55, .9], cabeceia: [.4, .6, 1], sobe: [.9, 1.1], cansa: [.25, .55, 0, .55], vem: [.4, .7], respira: [.2, .5], vencido: [.12, .16, 0, 1], rede: [.1, .1, 0, 1], salto: [.9, 1] };

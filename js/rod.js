@@ -89,7 +89,7 @@ vec3 c=vec3(.52,.74,.07)*(uCeu*.32+uSolC*(.035+.09*(1.-cs*cs)))+uSolC*.30*k;floa
     g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true;
     if (pass) { PT.forEach((t, k) => { const f = t * N, i = Math.min(N - 1, Math.floor(f)); b.crossVectors(a, D[Math.min(N, i + 1)]).normalize(); r.lerpVectors(P[i], P[i + 1], f - i).addScaledVector(b, alt(k)); mt.makeBasis(v0.copy(a).negate(), b, D[Math.min(N, i + 1)]); q.setFromRotationMatrix(mt); pass.setMatrixAt(k, mt.compose(r, q, esc.setScalar(ra(k)))); gui[k + 1].copy(r).addScaledVector(b, ra(k) * -.5); }); pass.instanceMatrix.needsUpdate = true; }
     if (gz.visible) { b.crossVectors(a, D[N]).normalize(); gz.position.copy(P[N - 1]).addScaledVector(b, .004); q.setFromUnitVectors(qz, D[N]); gz.quaternion.copy(q); gz.rotateX((R.sino || 0) * Math.sin(tq * 58) * .5); gz.rotateZ((R.sino || 0) * Math.cos(tq * 47) * .7); }
-    b.crossVectors(a, R.dir).normalize(); mt.makeBasis(v0.copy(a).negate(), b, R.dir); cabo.quaternion.setFromRotationMatrix(mt); cabo.position.copy(R.base); if (NG) gui[0].copy(R.base).addScaledVector(R.dir, .072 + .036 * E).addScaledVector(b, .0125 + .0195 * E).addScaledVector(a, -.004); eixo.rotation.x = (eixo.rotation.x - giro * 2 * PI * dt) % (2 * PI);
+    b.crossVectors(a, R.dir).normalize(); mt.makeBasis(v0.copy(a).negate(), b, R.dir); cabo.quaternion.setFromRotationMatrix(mt); cabo.position.copy(R.base); if (NG) gui[0].copy(R.base).addScaledVector(R.dir, .072 + .036 * E).addScaledVector(b, .0125 + .0195 * E).addScaledVector(a, -.004); eixo.rotation.x = (eixo.rotation.x + giro * 2 * PI * dt) % (2 * PI) /* em cima a manivela vai para a frente, como em carretilha de verdade */;
   };
   return R;
 }

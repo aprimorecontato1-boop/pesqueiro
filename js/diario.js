@@ -2,7 +2,7 @@
 import { CLASSES, pontos } from './equipe.js';
 const CH = 'pesqueiro.caderno.1', ORD = ['jovem', 'comum', 'trofeu', 'unico'];
 export const NOMES = { tilapia: 'Tilápia', piau: 'Piau', matrinxa: 'Matrinxã', dourado: 'Dourado', tambacu: 'Tambacu', tambaqui: 'Tambaqui', pirarucu: 'Pirarucu', pacu: 'Pacu', tucunare: 'Tucunaré', carpa: 'Carpa', capim: 'Carpa-capim', cabecuda: 'Carpa cabeçuda', pintado: 'Pintado', pirarara: 'Pirarara' };
-const kg = v => v.toFixed(1).replace('.', ',');
+const kg = v => v.toFixed(v < .995 ? 2 : 1) /* redondos: miúdo com duas casas */.replace('.', ',');
 const TITULO = ['Aprendiz de barranco', 'Pescador de fim de semana', 'Amigo da tilápia', 'Mão boa', 'Leitor de água', 'Caçador de tamba', 'Dono do píer', 'Mestre da artificial', 'Lenda do pesqueiro'];
 export const faixa = n => 60 * n * (n + 1); // pontos para passar do nível n
 // desafios: curtos, um de cada tipo por dia, sorteados pela data
