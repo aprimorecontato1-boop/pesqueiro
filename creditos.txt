@@ -69,3 +69,7 @@ Feitos para o jogo, sem material de fora: cabana, telheiro, trapiche, caminhonet
 Pirarara e pintado: forma e pele pintadas por programa nosso. Fotos do iNaturalist (inaturalist.org) serviram só para medir e comparar; nenhuma está dentro do jogo.
 
 Caiaque, remo, colete e cadeira: modelo e pintura feitos para o jogo por programa nosso, sem material de fora.
+
+Bordas lisas: passe final escrito para o jogo a partir do método do FidelityFX Super Resolution 1.0, Copyright (c) 2021 Advanced Micro Devices, Inc., licença MIT (https://github.com/GPUOpen-Effects/FidelityFX-FSR). A permissão da licença MIT vale para essa parte: uso, cópia, mudança e venda livres, sem garantia, mantendo este aviso.
+
+Rosto das carpas, pedaços de fotos do iNaturalist (inaturalist.org) retificados e repintados: comum e espelho, foto 8736349 de Sam Kieschnick, licença CC BY 4.0; capim, foto 119322863 de Raven (Vesper) Dandridge, CC0.

@@ -6,7 +6,7 @@
               Peixe acima de GRANDE kg ou 1,15 m não entra no barco: fica na água, encostado, seguro pela garganta.
    Tudo no referencial do barco (x esquerda, y cima, z proa). */
 import * as THREE from './three.module.js';
-import { clamp, lerp, damp, sstep } from './glob.js';
+import { G as G0, clamp, lerp, damp, sstep } from './glob.js';
 import { MED } from './remada.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, PI = Math.PI, S5 = u => { u = clamp(u); return u * u * u * (u * (6 * u - 15) + 10); }, fx = (t, a, b) => S5((t - a) / (b - a)), ang = a => { a %= 2 * PI; return a > PI ? a - 2 * PI : a < -PI ? a + 2 * PI : a; };
 export const GRANDE = 26; // kg
@@ -107,7 +107,9 @@ export function criarPescaBarco({ O, J, corpo, ps, F, R, gb, P, K, S, som, agua,
   D.olho = D.olhoP = 0; const lente = gy => { const c = ps.p[ps.i.cabeca], a = O.local(J.cam.position, a1), x = a.x - c.x, y = a.y - c.y - .08, z = a.z - c.z, az = ang(Math.atan2(x, z)), ve = Math.abs(az) < 1.7 && !(tg > 4 && tg % 12 < 1.0); D.olho = ve ? clamp(az - gy * .3, -1.05, 1.05) : 0; D.olhoP = ve ? clamp(-Math.atan2(y, Math.hypot(x, z)) - .05, -.35, .35) : .42; };
   const segura = s => { const h = M[s]; if (h.onde === 'peixe' && h.u >= 1 && !G[s].ja) { G[s].ja = 1; pega.fecha(s, G[s].A.p, G[s].A.q, peixe.casca, G[s].A.A); } if (G[s].ja) { G[s].ok = Math.min(1, G[s].ok + D.dt / .28); G[s].vez = ((G[s].vez || 0) + 1) % 5; pega.fecha(s, G[s].A.p, G[s].A.q, peixe.casca, G[s].A.A, [1 + G[s].vez]); } };
   D.corpo = dt => { // move ele inteiro durante a captura
-    D.dt = dt; tq += dt; const t = tq; if (!peixe) return; let g = {}; const kv = 1 - fx(t, .70, 1.75); if (fase !== 'fim') levaRemo(t, .12, .92); if (kv > 0) caminhoVara(kv, bA, dA, lA); else O.noSuporte(); D.som(t, 1.70, 'mad1', .12, 1.4);
+    D.dt = dt; tq += dt; const t = tq; if (!peixe) return; let g = {};
+    // enquanto recolhe o peixe o caiaque gira devagar e a proa vai para perto do sol: rosto e lado do peixe saem claros na foto
+    if (fase === 'chega' || fase === 'pega' || fase === 'ergue') { const s = G0.uSol.value, e = ang(Math.atan2(s.x, -s.z) - F.rumo), q = e - Math.sign(e) * Math.min(Math.abs(e), .42); F.w += (clamp(q * 1.1, -.62, .62) - F.w) * Math.min(1, dt * 1.8); } else F.w *= Math.exp(-dt * 2.5); const kv = 1 - fx(t, .70, 1.75); if (fase !== 'fim') levaRemo(t, .12, .92); if (kv > 0) caminhoVara(kv, bA, dA, lA); else O.noSuporte(); D.som(t, 1.70, 'mad1', .12, 1.4);
     O.local(peixe.pos, a4); const olho = clamp(Math.atan2(a4.x, Math.max(a4.z, -.2) + .45), -1.2, 1.0);
     if (fase === 'chega') { const vai = fx(t, .70, 1.35) * (1 - fx(t, 1.80, 2.35)), esq = remo0 === remo1 ? 0 : fx(t, .05, .50) * (1 - fx(t, .85, 1.3)); g = { gy: -1.12 * vai + .12 * esq, inc: -.06 * vai + .16 * esq + .05, lat: .25 * vai - .42 * esq, oy: lerp(lerp(olho, .35, esq), -.6, vai), op: .28 + .2 * esq }; muda('R', t < 1.78 ? 'vara' : 'coxa', t < .5 ? .05 : .6, .07); if (t < .93 && remo0 !== remo1) muda('L', 'remo', .15, .03); else muda('L', 'coxa', .5, .05);
       const perto = W.k === W.rota.length - 1 && Math.hypot(a4.x - NA.p.x, a4.z - NA.p.z) < .34; if (t > 2.25 && perto || t > 7.5) { fase = 'pega'; tg = 0; W.o.copy(a4); dL(a1.set(Math.sin(peixe.rumo || 0), 0, -Math.cos(peixe.rumo || 0)), W.d0); W.r0 = peixe.rolagem || 0; muda('L', 'coxa', .5, .05); G.L.ja = G.R.ja = 0; S.rabada(peixe.pos.x, peixe.pos.z, .18, 0, 0); som.rabada(peixe.pos.x, peixe.pos.z, .35); } }

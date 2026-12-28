@@ -28,7 +28,7 @@ export function criarCamera({ cam, perto }) {
     if (M === 'livre') { // andando para a frente, a câmera volta devagar para as costas
       if (e.anda > .15 && C.livre > .9) { const d = ang(e.rumo - C.yaw); if (Math.abs(d) < 2.3) C.yaw += clamp(d, -1, 1) * dt * 1.15 * e.anda * sstep(.9, 2, C.livre); C.pitch += (-.1 - C.pitch) * dt * .6 * sstep(1.5, 3, C.livre); } }
     else if (M === 'mira') { dist = 2.8; lado = .56; fov = 53; }
-    if (e.barco) { if (M === 'livre') { dist = por ? 5.1 : 4.3; lado = .16; alto = 1.42; fov = 57; wy = 4.2; wp = 5; } else if (M === 'mira') { dist = 3.3; alto = 1.42; } else if (M === 'briga' || M === 'espera') alto = 1.36; } // caiaque: atrás e um pouco acima, com atraso
+    if (e.barco) { const pe2 = e.barco === 2; if (M === 'livre') { dist = pe2 ? por ? 3.7 : 3.3 : por ? 5.1 : 4.3; lado = pe2 ? .34 : .16; alto = pe2 ? 1.16 : 1.42; fov = pe2 ? 54 : 57; wy = 4.2; wp = 5; } else if (M === 'mira') { dist = 2.75; lado = .42; alto = 1.18; } else if (M === 'briga' || M === 'espera') alto = 1.16; } // caiaque: atrás e um pouco acima, com atraso
     else if (e.alvo) { // olha para a isca ou para o peixe, com folga para não ficar nervosa
       const dx = e.alvo.x - pe.x, dz = e.alvo.z - pe.z, d = Math.hypot(dx, dz), rf = Math.atan2(dx, -dz), oy = pe.y + alto + .35; { const v = rfA === null ? 0 : clamp(ang(rf - rfA) / dt, -1, 1); rfV += (v - rfV) * Math.min(1, dt * 3.5); rfA = rf; } const desce = Math.atan2(oy - e.alvo.y, d + 3), meia = f => Math.atan(Math.tan(f * PI / 360) * cam.aspect);
       // três quartos de costas: a câmera fica 25 a 35 graus para o lado da vara; braço, mãos, carretilha e curva da vara aparecem. Pescador num canto, peixe no outro.
