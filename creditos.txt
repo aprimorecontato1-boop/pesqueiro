@@ -56,3 +56,12 @@ Pele da carpa comum e da espelho: pedaços de fotos do iNaturalist (inaturalist.
 Mata, moitas e capim ao longe: desenho próprio do jogo, sem material de fora.
 
 Pele da carpa capim e da cabeçuda: pedaços de fotos do iNaturalist (inaturalist.org), licença CC BY 4.0, retificados e repintados: capim, foto 113801705 de Dan Johnson; cabeçuda, foto 201725093 de Jeff Hansen.
+Cabana de pesca vista de fora: materiais livres usados (juntar ao creditos.txt do jogo)
+
+Poly Haven (polyhaven.com), licença CC0 (domínio público, crédito não obrigatório, venda permitida).
+Objetos: Old Tyre, Rusted Wheel Rim 01, Metal Jerrycan, Wooden Axe, Tree Stump 02, Fern 02, Nettle Plant, Shrub 01, Rock 07, Rock 09, Namaqualand Stones 01, Fishermans Hat, Wooden Stool 01, Modified Thermos, Wooden Bucket 01, Rubber Boots, Lantern 01, Life Jacket, Metal Toolbox, Plastic Crate 02, Wooden Crate 01.
+Texturas: Brown Mud 02, Brown Mud Dry, Forest Leaves 03, Red Dirt Mud 01, Red Mud Stones, Sparse Grass, Withered Grass, Bark Bluegum, e as madeiras já creditadas na cabana.
+Céus: Table Mountain 1 (Pure Sky), Hilly Terrain 01 (Pure Sky), Mud Road (Pure Sky).
+Mais as plantas dos dois lagos do jogo, já creditadas lá.
+
+Feitos para o jogo, sem material de fora: cabana, telheiro, trapiche, caminhonete (sem marca e sem placa legível), varas, caixa térmica, árvores de folha miúda, capim alto, água, névoa e toda a luz.

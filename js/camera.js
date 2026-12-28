@@ -1,6 +1,7 @@
 // Câmera de ombro. Um plano só do começo ao fim: anda, mira, briga, salto e captura se misturam sem corte.
 import * as THREE from './three.module.js';
 import { clamp, lerp, sstep } from './glob.js';
+import { ocupado } from './passo.js'; // passo
 const V3 = THREE.Vector3, PI = Math.PI, ang = a => { a %= 2 * PI; return a > PI ? a - 2 * PI : a < -PI ? a + 2 * PI : a; };
 // mola que nunca passa do ponto
 const mola = x => ({ x, v: 0 }), puxa = (s, alvo, w, dt) => { const e = Math.exp(-w * dt), d = s.x - alvo, k = (s.v + w * d) * dt; s.v = (s.v - w * k) * e; s.x = alvo + (d + k) * e; return s.x; };
@@ -14,7 +15,7 @@ export function criarCamera({ cam, perto }) {
   // até onde o braço da câmera pode ir sem entrar em tronco, poste, chão ou água (0..1)
   const alcance = (a, b) => { const dx = b.x - a.x, dz = b.z - a.z, dy = b.y - a.y, L2 = dx * dx + dz * dz; let k = 1;
     if (L2 > 1e-5) for (const o of perto.obstaculos || []) { const r = o[2] + .24, ox = a.x - o[0], oz = a.z - o[1], bb = ox * dx + oz * dz, cc = ox * ox + oz * oz - r * r; if (cc < 0) continue; const de = bb * bb - L2 * cc; if (de < 0) continue; const s = (-bb - Math.sqrt(de)) / L2; if (s > 0 && s < k && a.y + dy * s < (o[3] ?? 6) + .15) k = s; }
-    for (let i = 1; i <= 8; i++) { const s = i / 8; if (s > k) break; if (a.y + dy * s < chao(a.x + dx * s, a.z + dz * s) + .24) { k = Math.max(.12, s - .125); break; } } return Math.max(.12, k); };
+    for (let i = 1; i <= 8; i++) { const s = i / 8; if (s > k) break; if (a.y + dy * s < chao(a.x + dx * s, a.z + dz * s) + .24) { k = Math.max(.12, s - .125); break; } } if (ocupado) k = Math.min(k, ocupado.livre(a, b, .38, .11)); /* passo: galho, viga e telhado de verdade */ return Math.max(.12, k); };
   C.vira = (dx, dy, h) => { const s = 2.8 / h * (sf.x / 56); C.yaw += dx * s; C.pitch = clamp(C.pitch - dy * s * .75, -.62, .5); C.livre = 0; };
   C.lado = () => banda; C.bate = v => { C.trauma = Math.min(1, Math.max(C.trauma, v)); };
   C.comeca = (p, yaw) => { C.yaw = sy.x = yaw; sy.v = 0; px.x = p.x; pz.x = p.z; py.x = p.y; px.v = py.v = pz.v = 0; primeira = 0; };
@@ -54,7 +55,7 @@ export function criarCamera({ cam, perto }) {
     if (perto.teto) { let f = 7; for (const s of [0, .3, .6, .85, 1]) f = Math.min(f, perto.teto(O.x + (D.x - O.x) * s, O.z + (D.z - O.z) * s) - .30); forro += (f - forro) * (1 - Math.exp(-(f < forro ? 14 : 5) * dt)); D.y = Math.min(D.y, Math.max(forro, O.y - .1)); } // estrutura: passa por baixo do telhado
     const k = alcance(O, D);
     if (M === 'livre' && k < .42 && C.livre > .25) { // costas numa moita ou poste: em vez de entrar na folha, a câmera vai para o lado livre
-      if (!gira1) { let me = k + .12; for (const a of [.35, -.35, .7, -.7, 1.05, -1.05, 1.5, -1.5]) { const c2 = Math.cos(y + a), s2 = Math.sin(y + a); posC.set(px.x + c2 * sl.x - s2 * sd.x * hz, D.y, pz.x + s2 * sl.x + c2 * sd.x * hz); const q = alcance(O, posC) - Math.abs(a) * .1; if (q > me) { me = q; gira1 = Math.sign(a); } } } C.yaw += gira1 * dt * 1.9; } else if (k > .6 || M !== 'livre') gira1 = 0; if (k < braco.x) puxa(braco, k, 26, dt); else puxa(braco, k, 2.6, dt); if (braco.x > k + .05) braco.x = k + .05; C.encosta = 1 - braco.x; pos.lerpVectors(O, D, braco.x); if (braco.x < .6) pos.y += (.6 - braco.x) * .5; q0.setFromEuler(eu.set(p, -y, 0));
+      if (!gira1) { let me = k + .12; for (const a of [.35, -.35, .7, -.7, 1.05, -1.05, 1.5, -1.5]) { const c2 = Math.cos(y + a), s2 = Math.sin(y + a); posC.set(px.x + c2 * sl.x - s2 * sd.x * hz, D.y, pz.x + s2 * sl.x + c2 * sd.x * hz); const q = alcance(O, posC) - Math.abs(a) * .1; if (q > me) { me = q; gira1 = Math.sign(a); } } } C.yaw += gira1 * dt * 1.9; } else if (k > .6 || M !== 'livre') gira1 = 0; if (k < braco.x) puxa(braco, k, 26, dt); else puxa(braco, k, 2.6, dt); if (braco.x > k + .05) braco.x = k + .05; if (braco.x < .12) { braco.x = .12; braco.v = Math.max(0, braco.v); } /* passo: a mola passava de zero e a câmera atravessava o corpo */ C.encosta = 1 - braco.x; pos.lerpVectors(O, D, braco.x); let pB = p; if (braco.x < .6) { let s9 = .6 - braco.x; const y9 = pos.y; pos.y += s9 * 1.25; if (perto.teto) pos.y = Math.max(y9, Math.min(pos.y, perto.teto(pos.x, pos.z) - .25)); if (ocupado) { posC.set(pos.x, y9, pos.z); pos.y = y9 + (pos.y - y9) * ocupado.livre(posC, pos, 0, .1); } pB = p - (pos.y - y9) * .62; } /* passo: espremida, ela sobe e olha para baixo, em vez de entrar na nuca */ q0.setFromEuler(eu.set(pB, -y, 0));
     // cena da captura: gira em volta do pescador, sem corte
     if (e.cine) cine = e.cine; w = clamp(w + (e.cine ? dt / 1.7 : -dt / 1.5)); let fv = sf.x;
     if (cine && w > 0) { const s = w * w * w * (w * (w * 6 - 15) + 10); if (!c) c = { a: mola(cine.ang), r: mola(cine.raio), h: mola(cine.alt), f: mola(cine.fov), x: mola(cine.foco.x), y: mola(cine.foco.y), z: mola(cine.foco.z), cx: mola(cine.centro.x), cz: mola(cine.centro.z) }; while (cine.ang - c.a.x > PI) c.a.x += 2 * PI; while (cine.ang - c.a.x < -PI) c.a.x -= 2 * PI;
