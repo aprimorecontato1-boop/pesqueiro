@@ -90,7 +90,7 @@ export async function criarCaiaque({ scene, P, corpo, agua, lago, som, painel, p
 
   /* ---------- corpo.js pergunta aqui antes de mexer no corpo ---------- */
   corpo.proprio = (dt, t) => { if (!O.em) return false; const g = corpo.grupo, cap = O.fase === 'pesca' && J && J.modo === 'captura'; corpo.sentado = 1; corpo.bal = O.fase === 'pesca' ? bal : null; if (O.fase === 'pesca' && !cap) { bal.copy(inclina()); poeRemo(D.remoK, true); return false; }
-    if (O.fase === 'sobe' || O.fase === 'desce') { poeRemo(E.remoK); E.passo(u, { lado: O.lugar.lado, longe: O.lugar.longe, alto: O.lugar.alto, remo: remoP }); poeRemo(E.remoK); poeGrupo(g, E.dentro); O.noSuporte(); }
+    if (O.fase === 'sobe' || O.fase === 'desce') { poeRemo(E.remoK); E.passo(u, { lado: O.lugar.lado, longe: O.lugar.longe, alto: O.lugar.alto, remo: remoP, dt }); poeRemo(E.remoK); poeGrupo(g, E.dentro); O.noSuporte(); }
     else if (O.fase === 'rema') { const [vx, vy] = O.auto || [ent.ax, -ent.ay], f = Math.hypot(vx, vy); parado = f > .12 ? 0 : parado + dt; const quer = parado < .05; R.passo(dt, { frente: quer ? vy : 0, vira: quer ? vx : 0, vel: F.u, colo: parado > 7 ? 1 : 0, rola: F.rola, olhaY: clamp(-ang(K.yaw - F.rumo) * .55 - ent.ax * .25, -.9, .9), olhaP: .08 }); poeRemo(1); poeGrupo(g); O.noSuporte(); }
     else if (O.fase === 'arma' || O.fase === 'guarda') { poeGrupo(g); O.noSuporte(); if (O.fase === 'arma') { if (D.arma(dt)) { O.fase = 'pesca'; D.entrega(); tira(.45); } } else if (D.guarda(dt)) { O.fase = 'rema'; tira(.35); R.zera(1); parado = 7.1; O.peso = null; } }
     else if (cap) { poeGrupo(g); O.noSuporte(); D.corpo(dt); if (D.fase() === 'fim') { J.acabou(); D.fim(); O.fase = 'arma'; D.comeca('arma', 0); } }

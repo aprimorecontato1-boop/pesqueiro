@@ -97,8 +97,11 @@ export async function criarPescadorNovo({ parado = 'parada' } = {}) {
     const p9 = s => oA[s] ||= { a: new V3(), b: new V3(), x: new V3(), y: new V3(), z: new V3(), c: new V3() };
     const naVara = (o, de, ate, vd, r) => { w2m(a5.copy(vara.base).addScaledVector(vd, de), o.a); w2m(a5.copy(vara.base).addScaledVector(vd, ate), o.b); return V.cilindro(o.a, o.b, r); };
     /* a forma do que cada mão segura, nas medidas do corpo. null = a mão fica como corpo.js deixou */
+    const coxa = N.coxa = (s, o) => { o.a.copy(ps.p[ps.i['coxa' + s]]); o.b.copy(ps.p[ps.i['perna' + s]]); return V.cilindro(o.a, o.b, RC); }, RC = .080;
     const objeto = (sl, s, e, q) => { const o = p9(s), { va, vu, vd } = q; M[s].palma = M[s].centro = undefined;
       if (sl === 'mcabo' || sl === 'mfrente') return naVara(o, -.12, .60, vd, .0125); // vara de mão
+      if (sl === 's:coxa' || sl === 's:joelho' || sl === 'c:coxa') { M[s].palma = .03; return coxa(s, o); }
+      if (sl === 'joelho' && ps.p[ps.i['mao' + s]].distanceTo(a5.lerpVectors(ps.p[ps.i['perna' + s]], ps.p[ps.i['pe' + s]], .24)) < .22) { o.a.copy(ps.p[ps.i['perna' + s]]); o.b.copy(ps.p[ps.i['pe' + s]]); return V.cilindro(o.a, o.b, .064); }
       if (sl[1] === ':') { const f = O.sent && O.sent.objeto || O.leva && O.leva.objeto, x = f && f(sl, s); if (!x) return null; w2m(x.a, o.a); w2m(x.b, o.b); return V.cilindro(o.a, o.b, x.r); }
       if (sl === 'carretel' || sl === 'assento' || sl === 'atras' || sl === 'pomo') { const cil = naVara(o, -.32, .24, vd, vara.raioCabo || .0142); if ((sl === 'carretel' || sl === 'assento') && vara.eixo && !vara.molinete && !vara.pose) { d2m(va, o.x); d2m(vu, o.y); d2m(vd, o.z); w2m(a5.copy(vara.base).addScaledVector(vd, .072).addScaledVector(vu, .034), o.c); return V.junta(cil, V.caixa(o.c, o.x, o.y, o.z, .037, .0225, .040, .012)); } return cil; }
       if (sl === 'manivela' && vara.pega) { const w = vara.eixo.rotation.x, cr = vara.cr || { a: .070, u: .020, d: -.004 }, E = 1.06; d2m(va, o.x); w2m(a5.copy(vara.base).addScaledVector(va, cr.a * E).addScaledVector(vu, .0125 + cr.u * E + Math.cos(w) * vara.pega).addScaledVector(vd, .072 + cr.d * E + Math.sin(w) * vara.pega), o.c); o.a.copy(o.c).addScaledVector(o.x, -.007); o.b.copy(o.c).addScaledVector(o.x, .007); M[s].palma = 0; M[s].centro = o.c; /* pinça: a palma não encosta */ return V.cilindro(o.a, o.b, .0095); }
@@ -112,7 +115,7 @@ export async function criarPescadorNovo({ parado = 'parada' } = {}) {
       if (cab.esforco) cab.esforco(ef = damp(ef, q.luta ? .15 + .6 * q.linha : 0, 3, dt));
       cab.sorri(ri = damp(ri, (q.mostra || O.naFoto > .3 ? .9 : q.luta ? 0 : .12) * (1 - .4 * tr), 2.5, dt)); };
     const mB = { L: {}, R: {} }; // caiaque remando, embarcando ou tirando o peixe: quem monta a pose é o barco
-    ps.novo.noBarco = (dt, m) => { if (!ligado) return; for (const s of 'LR') { const x = mB[s], o = m[s]; x.presa = true; x.k = o ? o.k ?? 1 : 0; x.chave = o ? o.chave : null; x.obj = o ? V.cilindro(o.a, o.b, o.r) : null; } V.passo(dt, { maos: mB, ar: 0, assento: ps.p[0].y - .122, chao: null }); };
+    ps.novo.noBarco = (dt, m) => { if (!ligado) return; for (const s of 'LR') { const x = mB[s], o = m[s]; x.presa = true; x.k = o ? o.k ?? 1 : 0; x.chave = o ? o.chave : null; x.palma = o ? o.palma : undefined; x.obj = o ? V.cilindro(o.a, o.b, o.r) : null; } V.passo(dt, { maos: mB, ar: 0, assento: ps.p[0].y - .122, chao: null }); };
     N.V = O.vivo = V; return { passo, objeto }; };
   return N;
 }
