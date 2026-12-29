@@ -21,3 +21,5 @@ html,body{margin:0;height:100%;overflow:hidden;background:#10160f;color:#f3f1e8;
 .ln{display:flex;gap:10px;flex-wrap:wrap}#t-fecha{background:#3a4233!important;color:#f3f1e8!important}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .cr{font-size:13px;color:#b9bcab;margin:16px 0 0}.cr a{color:#e9c65a}
+
+html.cheia,html.cheia body{height:var(--alto)}html.cheia :is(#c,#painel,#abre,#teste,#tv,#tv-guia,#abre2,#fundo,#cabana){bottom:auto;height:var(--alto)}

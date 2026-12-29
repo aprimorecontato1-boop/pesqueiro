@@ -33,13 +33,13 @@ export function criarAgua({ renderer: r, scene, Q = {} }) {
       if(uSbL>.5)luz*=mix(vec3(.17,.20,.28),vec3(1.),sombraP(vW));
       vec4 mk=texture2D(tM,gl_FragCoord.xy*uTela);
       // vento em manchas: onde passa, encrespa; onde não passa, espelho
-      float raj=rajada(p),am=mix(uSolV>.5?.0105+.013*smoothstep(15.,5.,D):.0056,.031,raj)*uVento*(.35+.65*smoothstep(.1,-2.6,of));
+      float raj=rajada(p),am=mix(uSolV>.5?.0095+.008*smoothstep(15.,5.,D):.0056,.024,raj)*uVento*(.35+.65*smoothstep(.1,-2.6,of));
       const mat2 A=mat2(.906,.423,-.423,.906),B=mat2(.788,-.616,.616,.788);
       vec3 a=texture2D(tO,p*.2+vec2(.012,.055)*uT).rgb,b=texture2D(tO,A*p*.083+vec2(-.018,.036)*uT).rgb,c=texture2D(tO,B*p*.47+vec2(.05,.09)*uT).rgb;
       vec2 sa=(a.xy-.5)*6.4,sb=(b.xy-.5)*6.4,sc=(c.xy-.5)*6.4;sb=sb*A;sc=sc*B;
       float va=max(a.z*20.48-dot(sa,sa),0.),vb=max(b.z*20.48-dot(sb,sb),0.),vc=max(c.z*20.48-dot(sc,sc),0.);
       vec2 s=(sa*.60+sb*.62+sc*.50)*am;float vr=(va*.36+vb*.38+vc*.25)*am*am+.000004;
-      if(D<20.){vec3 d=texture2D(tO,A*p*1.07+vec2(.09,.16)*uT).rgb;vec2 sd=((d.xy-.5)*6.4)*A;float k=smoothstep(22.,6.,D)*.95*am*(.35+.65*raj);s+=sd*k;} // o que a distância apagou vira aspereza
+      if(D<20.){vec3 d=texture2D(tO,A*p*1.07+vec2(.09,.16)*uT).rgb;vec2 sd=((d.xy-.5)*6.4)*A;float k=smoothstep(20.,6.,D)*.75*am*(.35+.65*raj);s+=sd*k;} // o que a distância apagou vira aspereza
       float calma=clamp(1.-mk.a,0.,1.);s=s*calma+mk.xy/(1.+length(mk.xy)*1.3);
       float gt=chuvaAgua(p,D,V,raj,s,vr); // chuva.js: anéis de pingo, chuvisco ao longe, aspereza
       vec3 N=normalize(vec3(-s.x,1.,-s.y));float nv=clamp(dot(N,V),.0,1.);
@@ -54,10 +54,14 @@ export function criarAgua({ renderer: r, scene, Q = {} }) {
       vec3 rf=rfl(u1,lo)*.30+(rfl(u1+bl*.62,lo)+rfl(u1-bl*.62,lo))*.23+(rfl(u1+bl*1.35,lo)+rfl(u1-bl*1.35,lo))*.12;
       float Fv=min(1.,F*mix(2.6,1.5,smoothstep(4.,22.,D)));vec3 co=rf*Fv; /* natureza: espelho mais forte */
       // faísca do sol, só no rumo dele
-      vec3 Hs=normalize(V+uSol),Nb=N;float s2=vr*.5+.00016;
-      // contra o sol cada marolinha vira um espelhinho que acende e apaga: relevo do tamanho de um ponto da tela, em duas escalas
-      if(uSolV>.5&&dot(V.xz,uSol.xz)<0.){float l=log2(max(D*.36,.15)),k=floor(l),e=exp2(-k);s2+=(.0022+.0085*raj)*uVento*smoothstep(1.5,9.,D);vec2 vv=vec2(.21,.34)*uT*(1.+.6*raj);vec2 gA=textureLod(tO,(p+vv)*e,0.).xy,gB=textureLod(tO,(p.yx-vv*.8)*e*.5,0.).yx,g2=(mix(gA,gB,l-k)-.5)*6.4*sqrt(s2)*1.15;Nb=normalize(vec3(-s.x-g2.x,1.,-s.y-g2.y));s2=s2*.055+.00006;}
-      float ch=max(dot(Nb,Hs),.001),c2=ch*ch,Dg=exp(-(1.-c2)/(c2*2.*s2))/(6.2832*s2*c2*c2);co+=min(uSolC*(.02+.98*pow(1.-max(dot(V,Hs),0.),5.))*Dg/(4.*max(nv,.05)),vec3(uSolV>.5?9.:30.))*clamp(1.-1.7*uFech,0.,1.)*smoothstep(.3,.9,luz.r);
+      // cada camada de onda fina entra só até onde cabe no ponto da tela; o que não cabe vira largura do brilho. Assim ele fecha em faixa macia ao longe, sem risco nem arco
+      vec3 Hs=normalize(V+uSol);vec2 sf=s;float s2=vr*.2+.00006;
+      if(dot(V.xz,uSol.xz)<0.){float ST=(.0021+.0050*raj)*uVento*smoothstep(.8,7.,D)*calma,k2=ST*.5;const mat2 C=mat2(.292,.956,-.956,.292),E=mat2(-.485,.875,-.875,-.485);
+      vec3 g1=texture2D(tO,C*p*1.73+vec2(.19,.27)*uT).rgb,g2=texture2D(tO,E*p*4.37+vec2(-.41,.33)*uT).rgb;vec2 q1=(g1.xy-.5)*6.4,q2=(g2.xy-.5)*6.4;
+      sf+=(q1*C+q2*E)*sqrt(k2);s2+=ST*.03+(max(g1.z*20.48-dot(q1,q1),0.)+max(g2.z*20.48-dot(q2,q2),0.))*.5*k2;vec2 dx=dFdx(sf),dy=dFdy(sf);s2+=min(.18*(dot(dx,dx)+dot(dy,dy)),.02);}
+      vec2 dh=Hs.xz/max(Hs.y,.05)+sf;float ch=max(Hs.y,.05),c2=ch*ch,Dg=exp(-dot(dh,dh)/(2.*s2))/(6.2832*s2*c2*c2);
+      vec3 br=uSolC*(.02+.98*pow(1.-max(dot(V,Hs),0.),5.))*Dg*.008/(4.*max(nv,.08));float bm=max(br.r,max(br.g,br.b)),tb=3.;br*=tb/(tb+bm); // clareia aos poucos, nunca chapa em branco
+      co+=br*clamp(1.-1.7*uFech,0.,1.)*mix(smoothstep(.12,.92,luz.r),1.,.5*smoothstep(12.,34.,D)); // ao longe a sombra da mata não corta a faixa em pedaços
       // corpo da água: o que está embaixo já vem com a cor da água turva; aqui entra a sombra das árvores
       float Lm=clamp(dot(luz,vec3(.3,.5,.2)),0.,1.),ru=clamp(-dot(s,uSol.xz)*6.5,-.38,.6)*luz.r;co+=(1.-F)*uAgua*(max(luz-Lm,vec3(0.))*.8+max(ru,0.));Lm*=1.+min(ru,0.);float al=1.-(1.-F)*Lm;
       // espuma: respingo e linha fina na beira

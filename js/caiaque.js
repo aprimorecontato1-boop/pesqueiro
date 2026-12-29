@@ -76,6 +76,12 @@ export async function criarCaiaque({ scene, P, corpo, agua, lago, som, painel, p
     tCasco -= dt; if (O.em && tCasco < 0 && v < .5) { tCasco = 1.6 + 3 * R0(); som.toca(R0() < .5 ? 'plop' : 'bolha', .03 + .04 * R0(), .5 + .2 * R0(), { grave: 900 }); }
     if (F.bateu > 6) { const f = clamp(F.bateu / 160); if (tBat <= 0) { som.toca('mad' + (R0() * 3 | 0), .25 + .7 * f, .55 + .1 * R0(), { x: F.batX, z: F.batZ, grave: 900 }); K.bate(.10 + .22 * f); agua.gota(F.batX, F.batZ, .25, .06 + .2 * f); tBat = .35; } } tBat -= dt; }
   let tBat = 0;
+  /* ---------- folhas que boiam (js/enseadas.js): a pá empurra para baixo; quando sai, a folha sobe e balança até parar ---------- */
+  let ens = null, tEns = 0; const furos = [0, 1, 2, 3].map(() => ({ x: 0, z: 0, a: 0, v: 0, alvo: 0 })), doLado = { L: 0, R: 2 }, pisando = { L: 0, R: 0 }; let caK = 0;
+  function folhas(dt, t) { if (!ens) { if ((tEns -= dt) > 0) return; tEns = 2; const g = scene.getObjectByName('enseadas'); if (!(ens = g && g.userData.pisa)) return; }
+    for (const s of 'LR') { const p = R.pas[s]; O.mundo(p.p, a1); const fundo = O.em && O.fase === 'rema' ? .12 - a1.y : 0, on = fundo > 0; if (on && !pisando[s]) { doLado[s] ^= 1; const f = furos[doLado[s]]; f.x = a1.x; f.z = a1.z; f.a = f.v = 0; } pisando[s] = on; const f = furos[doLado[s]]; f.alvo = on ? Math.min(.30, fundo + .05) : 0; if (on) { f.x = a1.x; f.z = a1.z; } }
+    const n = Math.max(1, Math.ceil(dt * 60)), h = dt / n; for (let i = 0; i < 4; i++) { const f = furos[i]; for (let k = 0; k < n; k++) { f.v += ((f.alvo - f.a) * (f.alvo ? 420 : 34) - f.v * (f.alvo ? 34 : 2.2)) * h; f.a += f.v * h; } ens.uPa.value[i].set(f.x, f.z, f.a); }
+    caK = damp(caK, O.em ? .055 : .02, 3, dt); ens.uCas.value.set(F.x, F.z, Math.sin(F.rumo), Math.cos(F.rumo)); ens.uCaK.value = caK + (O.em ? .014 * Math.sin(t * 2.1) + .05 * Math.abs(F.rola) : 0); }
 
   /* ---------- física: remo, peso, onda, vento e, na briga, a linha ---------- */
   const vento = [0, 0], onda = [0, 0, 0]; O.puxa = null;
@@ -96,7 +102,7 @@ export async function criarCaiaque({ scene, P, corpo, agua, lago, som, painel, p
   O.quadro = (dt, t, e) => {
     const ped = pediu; pediu = 0; tf += dt; const pos = corpo.pos, livre = e.modo === 'livre', dB = Math.hypot(pos.x - F.x, pos.z - F.z), perto2 = dB < 30;
     if (O.em && O.fase !== 'sobe' && O.fase !== 'desce') { anda(dt, t); } else if (perto2) { const x = F.x, z = F.z, r = F.rumo; anda(dt, t); F.x = x; F.z = z; F.rumo = r; F.u = F.v = F.w = 0; } // amarrado: só balança
-    poeGrupo(gb); casco.geometry = !O.em && dB > 11 ? M.barco_l : M.barco; remo.geometry = !O.em && dB > 11 ? M.remo_l : M.remo; for (const m of [casco, remo]) if (dB < 4) m.layers.enable(4); else m.layers.disable(4); // camada 4: entra na sombra do pescador
+    if (dB < 30) folhas(dt, t); poeGrupo(gb); casco.geometry = !O.em && dB > 11 ? M.barco_l : M.barco; remo.geometry = !O.em && dB > 11 ? M.remo_l : M.remo; for (const m of [casco, remo]) if (dB < 4) m.layers.enable(4); else m.layers.disable(4); // camada 4: entra na sombra do pescador
     if (!O.em && J && J.b && dB < 9) { const b = J.b, [l, f] = F.local(b.x, b.z), L = .62, m = 1.95; if (Math.abs(l) < L && Math.abs(f) < m) { const w = Math.min(1, dt * 6), k = L - Math.abs(l) < m - Math.abs(f) ? [Math.sign(l || 1) * L, f] : [l, Math.sign(f) * m], [x, z] = F.mundo(lerp(l, k[0], w), lerp(f, k[1], w)); b.x = x; b.z = z; } } // pescando do píer: o peixe da linha dá a volta no casco amarrado
     if (O.fase === 'pe') { poeRemo(0); tLugar -= dt; if (tLugar < 0) { tLugar = .25; O.lugar = livre && dB < 3.2 && e.aPe ? lugar() : null; } botao(O.lugar && livre ? 'Embarcar' : ''); if (O.lugar && !viuDica && livre) { viuDica = 1; P.dica('Toque em Embarcar para sair de caiaque', 5); } if (ped && O.lugar && livre) { O.fase = 'vai'; tf = 0; O.vira = 0; botao(''); P.dica(''); } }
     else if (O.fase === 'vai') { const L = O.lugar, s = Math.sin(F.rumo), c = -Math.cos(F.rumo), al = tf < 9 && !O.reto && Math.hypot(pos.x - L.x + s * .42, pos.z - L.z + c * .42) > .16 && !((pos.x - L.x) * s + (pos.z - L.z) * c > -.36 && Math.hypot(pos.x - L.x, pos.z - L.z) < .5), tx = L.x - (al ? s * .42 : 0), tz = L.z - (al ? c * .42 : 0), dx = tx - pos.x, dz = tz - pos.z, d = Math.hypot(dx, dz); if (!al) O.reto = 1; const er = ang(corpo.rumo - F.rumo);

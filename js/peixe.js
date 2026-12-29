@@ -42,8 +42,8 @@ export const VIVO = {
   tucunare: { k: 14.6, varre: .96, vmax: 4.3, acel: 27, giro: 10, onda: 1.1, amp: [.012, 0, .125, .3, 1.5], banca: .52, dobra: .145, passada: .7, salto: { alt: [.3, .8], ang: 64, vezes: [3, 5], sac: 6.6, sacA: .66, rola: 1.4, tomba: 1.35 }, sacode: 6.6 }, // artificial: jeito de nadar estimado por mim; k é o do modelo
   pirarucu: { k: 8.6, varre: .86, vmax: 3.7, acel: 10, giro: 2.9, onda: .86, amp: [.012, 0, .115, .12, 1.3], banca: .35, dobra: .2, passada: .62, salto: { alt: [.55, 1.05], ang: 61, vezes: [1, 3], sac: 2.4, sacA: .62, rola: 1.45, tomba: -.32 }, sacode: 2.7 },
   // couro: cranio = parte da frente que é osso e não dobra; barriga = quanto vira de barriga para cima cansado; rabo = gosto por dar rabada na flor da água
-  pirarara: { k: 18.5, varre: .9, vmax: 3.3, acel: 9.5, giro: 3.4, onda: 1.05, amp: [.007, 0, .135, .32, 1.4], banca: .28, dobra: .155, passada: .6, salto: null, sacode: 2.3, cranio: .28, barriga: 1, rabo: .6 },
-  pintado: { k: 8.8, varre: .95, vmax: 4.3, acel: 16, giro: 4.6, onda: .95, amp: [.009, 0, .13, .30, 1.35], banca: .36, dobra: .175, passada: .68, salto: null, sacode: 3.8, cranio: .36, barriga: .7, rabo: .45 },
+  pirarara: { k: 18.5, varre: .9, vmax: 3.3, acel: 9.5, giro: 3.4, onda: 1.05, amp: [.007, 0, .135, .32, 1.4], banca: .28, dobra: .155, passada: .6, salto: null, sacode: 2.3, cranio: .28, barriga: 1, rabo: .6, firme: .45 },
+  pintado: { k: 8.8, varre: .95, vmax: 4.3, acel: 16, giro: 4.6, onda: .95, amp: [.009, 0, .13, .30, 1.35], banca: .36, dobra: .175, passada: .68, salto: null, sacode: 3.8, cranio: .36, barriga: .7, rabo: .45, firme: .3 },
 };
 const EST = { livre: [.22, .75], corre: [1, 1.15], vira: [.95, 1.1], briga: [.55, 1], circula: [.55, .9], cabeceia: [.4, .6, 1], planta: [.5, .35], /* couro, video */ sobe: [.9, 1.1], cansa: [.25, .55, 0, .55], vem: [.4, .7], respira: [.2, .5], vencido: [.12, .16, 0, 1], rede: [.1, .1, 0, 1], salto: [.9, 1] };
 EST.planta = [.5, .35]; // couro
@@ -159,7 +159,7 @@ export async function criarPeixe({ renderer, scene, agua, especie = 'tambaqui', 
   // peixefis: peso, debate e respiração fora da água, iguais na rede, na mão e no chão. Deixa em QD a inclinação de cada vértebra pelo peso e em QL a dobra do debate
   function solto(m, h) {
     const [a, b] = m.apoio, bate = m.bate ?? 1, det = Math.abs(Math.sin(m.rola)); tSolto += h; if (py0 === null) py0 = m.p.y; const v = (m.p.y - py0) / Math.max(h, 1e-4); py0 = m.p.y; pyA = damp(pyA, clamp((v - pyV) / Math.max(h, 1e-4), -9, 9), 14, h); pyV = v;
-    const f = deb.anda(h, bate), duro = 1 + 2.5 * f; flap = f * .9; viga(a, b, (m.cede ?? 1) * (1 - clamp(m.agua || 0)) * clamp(1 + pyA / GRAV * .8, .2, 2.2), det, duro, QA);
+    const f = deb.anda(h, bate), duro = 1 + 2.5 * f; flap = f * .9; viga(a, b, (D.firme ?? 1) * (m.cede ?? 1) * (1 - clamp(m.agua || 0)) * clamp(1 + pyA / GRAV * .8, .2, 2.2), det, duro, QA);
     const n = Math.max(1, Math.ceil(h * 90)), dt = h / n, w = 2 * PI * clamp(2.7 * Math.pow(TL, -.6), 1.2, 5); for (let i = 0; i < NE; i++) { const alvo = QA[i] + (m.curva || 0) * (.5 - i * DS); for (let k = 0; k < n; k++) { QV[i] += ((alvo - QD[i]) * w * w - QV[i] * w * .62) * dt; QD[i] += QV[i] * dt; } }
     amp = damp(amp, .05, 4, h); fase += 2 * PI * .45 * h; const g = f * JN.deb * 1.05 * (.25 + .75 * JN.reto); for (let i = 0; i < NE; i++) QL[i] = onda(i) + g * chicote(i * DS, deb.fase, a, b);
     // as mãos seguram os apoios: quem vai para o lado é o meio do corpo, e a mão sente o tranco
