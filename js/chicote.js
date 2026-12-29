@@ -6,7 +6,7 @@ import { clamp, lerp, sstep } from './glob.js';
 import { altura } from './terreno.js';
 import { criarFio, NMAX } from './fio.js';
 import { criarRegua } from './regua.js';
-import * as D from './chicotedados.js';
+import * as D from './chicotedados.js'; import { G } from './glob.js'; // enrosco
 const V3 = THREE.Vector3, FUNDO_BOIA = { boia: -.050, cevadeira: -.126 }, DESCE = { tilapia: .2, fruta: .32, folha: .2, racao: .3 };
 const POR_PEIXE = { tambaqui: 'racao', tambacu: 'chicotinho', pacu: 'bolinha', matrinxa: 'fruta', pirarucu: 'viva', carpa: 'massafundo', cabecuda: 'massaagua', capim: 'milhoverde' }, MALHA = { racao: 'racao', bolinha: 'massa', fruta: 'fruta', viva: 'tilapia', massafundo: 'massaFundo', massaagua: 'massa', milhoverde: 'milho', folha: 'folha' };
 /** J: { scene, corpo, T, P, painel, agua, isca, ESC, MAO, CV, piso, molha, naEspera(), arte(), rig(), barco() } e leitura de modo, tm, ts, esp, bel, aprox, ep, peixe */
@@ -23,7 +23,7 @@ export function ligaChicote(J) {
   let qd = 0; const CP = [0, 0, .24, 0, 0], alto = (x, z, y) => { const ca = J.barco(); if (ca) { const [l, f] = ca.F.local(x, z), h = (ca.F.sobe || 0) + .16; return Math.abs(l) < .42 && Math.abs(f) < 1.9 && y > h - .3 ? h : Math.min(-.02, altura(x, z)) + .02; } /* no caiaque o casco segura a linha; fora dele é o fundo do lago */ const h = J.piso(x, z); return h > -.05 && y > h - .3 ? h + .012 : Math.min(-.02, altura(x, z)) + .02; };
   const chao = tudo => { const n = F.n; if (F.novo) { const h = alto(topo.x, topo.z, topo.y); for (let i = 0; i < n; i++) F.CH[i] = h; } else for (let i = tudo ? 0 : qd % 3; i < n; i += tudo ? 1 : 3) F.CH[i] = alto(F.X[i], F.Z[i], F.Y[i]); qd++; };
   /** anda a corda com o topo em p; o como em fio.js */
-  const anda = (dt, p, L, o) => { topo.copy(p); O.L = L; if (F.novo) F.L = 0; F.mede(L); chao(F.novo); const q = corpo.pos; CP[0] = q.x; CP[1] = q.z; CP[3] = q.y; CP[4] = q.y + 1.75; o.corpo = CP; o.ar = J.modo === 'livre' ? 1.5 : .42; if (!F.novo && J.modo === 'livre' && (F.X[0] - p.x) ** 2 + (F.Y[0] - p.y) ** 2 + (F.Z[0] - p.z) ** 2 > 2.2 * 2.2) F.poe(p.x, p.y, p.z); o.vx ??= .03; o.vz ??= .012; if (F.novo) F.poe(p.x, p.y, p.z); F.passo(dt, p.x, p.y, p.z, o); const e = F.n - 1; fim.set(F.X[e], F.Y[e], F.Z[e]); O.deitada = F.Y[e] < F.CH[e] + .03 ? 1 : 0; desenha(); mostra(1); return O; };
+  const anda = (dt, p, L, o) => { topo.copy(p); O.L = L; if (F.novo) F.L = 0; F.mede(L); chao(F.novo); const q = corpo.pos; CP[0] = q.x; CP[1] = q.z; CP[3] = q.y; CP[4] = q.y + 1.75; o.corpo = CP; o.ar = J.modo === 'livre' ? 1.5 : .42; if (!F.novo && J.modo === 'livre' && (F.X[0] - p.x) ** 2 + (F.Y[0] - p.y) ** 2 + (F.Z[0] - p.z) ** 2 > 2.2 * 2.2) F.poe(p.x, p.y, p.z); o.vx ??= .03; o.vz ??= .012; if (F.novo) F.poe(p.x, p.y, p.z); F.passo(dt, p.x, p.y, p.z, o); const e = F.n - 1; fim.set(F.X[e], F.Y[e], F.Z[e]); O.deitada = F.Y[e] < F.CH[e] + .03 ? 1 : 0; desenha(); let x = 0; if (G.cruza && J.modo === 'livre') for (let i = 1; i < F.n && !x; i++) x = G.cruza([F.X[i - 1], F.Y[i - 1], F.Z[i - 1]], [F.X[i], F.Y[i], F.Z[i]], .004) > 0; mostra(!x); /* enrosco: voltando da água, o chicote não passa por dentro da madeira: some e pende de novo da ponta */ return O; };
   O.no = (i, o) => { const k = i < 0 ? F.n + i : i; return o.set(F.X[k], F.Y[k], F.Z[k]); };
 
   /* ---------- parado com chicote comprido: o anzol fica preso num passador da vara, como todo mundo faz, para não arrastar no chão ---------- */

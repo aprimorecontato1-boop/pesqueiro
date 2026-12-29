@@ -73,7 +73,7 @@ vec3 c=vec3(.52,.74,.07)*(uCeu*.32+uSolC*(.035+.09*(1.-cs*cs)))+uSolC*.30*k;floa
     linha.visible = !!alvo; if (!alvo) return; const a = R.ponta, nS = sub ? 8 : 0, n = NL - NG - nS, dx = alvo.x - a.x, dz = alvo.z - a.z, D = Math.max(.001, Math.hypot(dx, dz)), h = a.y - Math.max(0, alvo.y), Tk = Math.max(.0006, T), c = PESO / (2 * Tk), naAgua = alvo.y < .25; onda += .016; let x0 = D, mm = 0;
     if (naAgua) { x0 = Math.sqrt(Math.max(.01, h) / c); if (x0 < D) { mm = 1; } } R.contato = mm ? x0 / D : 1; const lx = -dz / D, lz = dx / D, bal = Math.min(.55, .02 / Math.sqrt(Tk + .001)) * Math.min(1, D / 12); for (let i = 0; i < NG; i++) pt[i].copy(gui[i]);
     for (let i = 0; i < n; i++) { const u = i / (n - 1), x = u * D, p = pt[NG + i]; let y; if (mm) y = x < x0 ? alvo.y * 0 + c * (x0 - x) * (x0 - x) + .006 : .006; else { const s = Math.min(c * x * (D - x), Math.min(x, D - x) * 1.4 + .02); y = a.y + (alvo.y - a.y) * u - s; if (naAgua && y < .006 && u < .985) y = .006; }
-      if (a.y < .02) y = lerp(a.y, -.05, u); // video: ponta da vara dentro da água: a linha sai por baixo
+      if (a.y < .02) y = lerp(a.y, sub ? Math.min(alvo.y, 0) : -.05, u); /* enrosco */ // video: ponta da vara dentro da água: a linha sai por baixo
       const w = Math.sin(PI * u), v = bal * w * (Math.sin(u * 5.2 + t * .35 + D) * .55 + Math.sin(u * 11.7 - t * .6) * .28 * (y < .02 ? 1.4 : .6)) + vento * w * Math.min(.6, .0012 * D * D / (Tk * 40 + 1)), vib = T > .8 ? Math.sin(u * PI * 3) * Math.sin(t * 71) * .0035 * Math.min(1, T / 6) * D * .12 : 0; p.set(a.x + dx * u + lx * v, y + vib, a.z + dz * u + lz * v); }
     if (sub) for (let i = 0; i < nS; i++) pt[NG + n + i].lerpVectors(alvo, sub, (i + 1) / nS);
     if (G.contorno) G.contorno(R, pt, NG, n, nS, t); // enrosco
@@ -122,5 +122,5 @@ export function criarTralha(scene) {
   T.comeGrao = (x, z, r) => { for (const k of G0) if (k.v > 0 && k.agua && Math.hypot(k.p.x - x, k.p.z - z) < r) { k.v = 0; return k.p; } return null; }; T.graosVivos = G0;
   return T;
 }
-export function criarVara(scene, leve = false) { const prima = vara1(scene, leve); if (leve) return prima; let atual = prima; const troca = v => { atual = v || prima; }; return new Proxy(prima, { get: (_, k) => k === 'troca' ? troca : atual[k], set: (_, k, v) => { atual[k] = v; return true; } }); } // vara de mao: a vara do pescador pode ser trocada por outra com a mesma interface
+export function criarVara(scene, leve = false) { const prima = vara1(scene, leve); if (leve) return prima; let atual = prima; const troca = v => { atual = v || prima; }; return new Proxy(prima, { get: (_, k) => k === 'troca' ? troca : k === 'crua' /* apoio: a vara de verdade, para continuar viva no suporte */ ? atual : atual[k], set: (_, k, v) => { atual[k] = v; return true; } }); } // vara de mao: a vara do pescador pode ser trocada por outra com a mesma interface
 export { junta, bloco }; // espera: as peças da vara armada (js/suporte.js) são montadas com as mesmas ferramentas

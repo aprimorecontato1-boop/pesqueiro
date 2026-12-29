@@ -15,7 +15,7 @@ export function sombraCarne(m) { const a = m.onBeforeCompile, k = m.customProgra
 export function carne(ps) {
   const E = ps.medida ? ps.medida.s : 1, n = ps.q.length, J = k => ps.J[ps.i[k]], f = v => (+v).toFixed(5), vec = v => `vec3(${f(v.x)},${f(v.y)},${f(v.z)})`, ND = 8, FE = .28 /* metros que cabem numa correção */, v4 = (x = 0, y = 0, z = 0, w = 0) => new THREE.Vector4(x, y, z, w);
   /* uDc: centro da dobra (xyz) e folga (w); uDn: lado do pai (xyz) e quanto vale (w); uDe: eixo da dobradiça (xyz), uDm: para onde a dobra abre */
-  const U = { uQ: { value: Array.from({ length: n }, () => v4(0, 0, 0, 1)) }, uTor: { value: v4() }, uMuL: { value: v4() }, uMuR: { value: v4() }, uPeL: { value: v4() }, uPeR: { value: v4() }, uTr: { value: [v4(), v4()] }, uEs: { value: [new V3(), new V3()] }, uSobe: { value: new THREE.Vector2() }, uAp: { value: v4(-9, 0, -9, 0) },
+  const U = { uQ: { value: Array.from({ length: n }, () => v4(0, 0, 0, 1)) }, uTor: { value: v4() }, uMuL: { value: v4() }, uMuR: { value: v4() }, uPeL: { value: v4() }, uPeR: { value: v4() }, uTr: { value: [v4(), v4()] }, uEs: { value: [new V3(), new V3()] }, uSobe: { value: new THREE.Vector2() }, uCed: { value: new THREE.Vector2() }, uAp: { value: v4(-9, 0, -9, 0) },
     uFo: { value: Array.from({ length: ND }, () => v4()) }, uDc: { value: Array.from({ length: ND }, () => v4()) }, uDn: { value: Array.from({ length: ND }, () => v4()) }, uDe: { value: Array.from({ length: ND }, () => v4()) }, uDm: { value: Array.from({ length: ND }, () => v4()) } };
   const prof = ps.pai.map((_, i) => { let k = 0; while (i >= 0) { i = ps.pai[i]; k++; } return k; });
   const pivo = (a, b, o) => ps.pai[b] === a ? o.copy(ps.J[b]) : ps.pai[a] === b ? o.copy(ps.J[a]) : prof[a] === prof[b] ? o.copy(ps.J[a]).add(ps.J[b]).multiplyScalar(.5) : o.copy(ps.J[prof[a] > prof[b] ? a : b]);
@@ -24,7 +24,7 @@ export function carne(ps) {
   const TR = ['quadril', 'lombar', 'torax', 'peito', 'clavL', 'clavR'], DOB = []; for (const s of 'LR') DOB.push({ n: 'ante' + s, s, pai: ['braco' + s], fil: ['ante' + s, 'mao' + s], r: .30, t: 'cot' }); for (const s of 'LR') DOB.push({ n: 'perna' + s, s, pai: ['coxa' + s], fil: ['perna' + s, 'pe' + s], r: .34, t: 'joe' }); for (const s of 'LR') DOB.push({ n: 'coxa' + s, s, pai: ['quadril', 'lombar', 'torax'], fil: ['coxa' + s], r: .32, t: 'qua' }); for (const s of 'LR') DOB.push({ n: 'braco' + s, s, pai: ['torax', 'peito', 'lombar', 'clav' + s], fil: ['braco' + s], r: .46, t: 'axi' });
   const LADO = DOB.map(d => { const m = new Float32Array(n); for (const k of d.pai) m[ps.i[k]] = 1; for (const k of d.fil) m[ps.i[k]] = -1; return m; });
   /* porte: volume do corpo por cima da mesma malha, em metros. Cada número é uma medida que dá para mudar por pessoa em ps.porte (0 = como era; 1 = como está; antes de vestir). Os ossos não mudam, então as pegadas continuam valendo */
-  const PO = { ombro: 1, trapezio: 1, peito: 1, costas: 1, cintura: 1, braco: 1, antebraco: 1, pescoco: 1, ...(ps.porte || {}) }, rr = new V3(), porte = (o, s) => { const k = s === 'L' ? 1 : -1, x = Math.abs(o.x) / E, y = o.y / E, z = o.z / E, tr = ss(.34, .23, x); let dx = 0, dy = 0, dz = 0;
+  const PO = { ombro: 1, trapezio: 1, peito: 1, costas: 1, cintura: 1, braco: 1, antebraco: 1, pescoco: 1, cede: 1, ...(ps.porte || {}) }, rr = new V3(), porte = (o, s) => { const k = s === 'L' ? 1 : -1, x = Math.abs(o.x) / E, y = o.y / E, z = o.z / E, tr = ss(.34, .23, x); let dx = 0, dy = 0, dz = 0;
       if (tr > 0) { dx += PO.costas * .014 * sino(y, 1.31, .085) * ss(.05, .17, x) * tr; dz -= PO.costas * .007 * sino(y, 1.33, .085) * sino(x, .10, .06) * ss(.0, -.07, z); // costas em V
         dz += PO.peito * .013 * sino(y, 1.352, .058) * sino(x, .090, .062) * ss(.0, .09, z); // peito cheio
         const ci = sino(y, 1.115, .080); dz -= PO.cintura * .022 * ci * ss(.0, .10, z) * tr; dz += PO.cintura * .009 * ci * ss(.0, -.07, z) * sino(x, 0, .10); dx -= PO.cintura * .014 * ci * ss(.05, .16, x) * tr; // cintura
@@ -62,14 +62,17 @@ export function carne(ps) {
   const I = k => ps.i[k], ramo = (nm, com, uni, fim) => `if(i==${I(nm)}){e=${vec(ps.dir[nm])};a=uTor.${uni}*(clamp(dot(p-${vec(J(nm))},e)/${f(com)},0.,1.)-${fim});}`, par = `
 attribute vec4 aCor,aMus,aMu2,aDob;
 #ifdef COM_FORMA
-attribute vec3 aF0,aF1,aF2,aF3;uniform vec4 uFo[${ND}];
+attribute vec4 aF0,aF1,aF2,aF3;uniform vec4 uFo[${ND}]; // xyz = quanto o ponto anda; w = quanto a normal inclina (dois números de 8 bits)
+vec4 pesoF(){int i=int(aDob.x*255.+.5);if(i<2){vec4 w=uFo[i];if(w.y<=0.)w.x=max(w.x,.301);return w;}return i<6?uFo[i]:mix(uFo[7],uFo[6],smoothstep(-.10,.10,position.x));} // no meio do peito os dois ombros mandam juntos
+vec2 inclina(float w){float c=floor(w*32767.+.5),b=mod(c,256.);return vec2((c-b)/256.,b-128.)/63.5;}
 #endif
-uniform vec4 uQ[${n}],uTor,uMuL,uMuR,uPeL,uPeR,uTr[2],uAp,uDc[${ND}],uDn[${ND}],uDe[${ND}],uDm[${ND}];uniform vec3 uEs[2];uniform vec2 uSobe;vec4 gQ;
+uniform vec4 uQ[${n}],uTor,uMuL,uMuR,uPeL,uPeR,uTr[2],uAp,uDc[${ND}],uDn[${ND}],uDe[${ND}],uDm[${ND}];uniform vec3 uEs[2];uniform vec2 uSobe,uCed;vec4 gQ;
 vec4 qmu(vec4 a,vec4 b){return vec4(a.w*b.xyz+b.w*a.xyz+cross(a.xyz,b.xyz),a.w*b.w-dot(a.xyz,b.xyz));}
 vec3 qro(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
 vec4 osso(float fi,vec3 p){int i=int(fi+.5);vec4 q=uQ[i];float a=0.;vec3 e=vec3(0.);
 ${ramo('anteL', ps.laL, 'x', '0.')}else ${ramo('anteR', ps.laR, 'y', '0.')}else ${ramo('bracoL', ps.lbL, 'z', '1.')}else ${ramo('bracoR', ps.lbR, 'w', '1.')}
 return a==0.?q:qmu(q,vec4(e*sin(a*.5),cos(a*.5)));}
+vec3 cede(vec3 p){float k=p.x>0.?uCed.x:uCed.y,x=abs(p.x);if(k<.0001)return vec3(0.);float w=smoothstep(${f(.095 * E)},${f(.185 * E)},x)*smoothstep(${f(1.24 * E)},${f(1.43 * E)},p.y)*(1.-smoothstep(${f(.22 * E)},${f(.36 * E)},x));return vec3(-.35*sign(p.x),-1.,0.)*(k*w);}
 vec3 musculo(vec3 p,vec3 n){bool l=p.x>0.;bool b=p.y<${f(.97 * E)}&&abs(p.x)<${f(.34 * E)};vec4 m=b?(l?uPeL:uPeR):(l?uMuL:uMuR);return n*(dot(aMus,m)+dot(aMu2,l?uTr[0]:uTr[1]))+(l?uEs[0]:uEs[1])*aMu2.y-(l?${vec(ps.dir.anteL)}*uSobe.x:${vec(ps.dir.anteR)}*uSobe.y)*aCor.w;}
 float macio(float d,float r){float a=clamp(d+r,0.,2.*r);return d>r?d:a*a/(4.*r);}
 vec3 encosta(vec3 x){int i=int(aDob.x*255.+.5);vec4 N=uDn[i];float l=aDob.y*2.-1.;if(N.w>.001&&abs(l)>.02){vec3 v=x-uDc[i].xyz;float g=sign(l),d=dot(v,N.xyz)*g,q=(macio(d,uDc[i].w)-d)*smoothstep(.05,.6,abs(l))*N.w*smoothstep(-.02,.03,dot(v,uDm[i].xyz));x+=N.xyz*g*q+uDe[i].xyz*(q*uDe[i].w*clamp(dot(v,uDe[i].xyz)*25.,-1.,1.))+uDm[i].xyz*(q*uDm[i].w);}
@@ -79,18 +82,23 @@ float h=x.y-uAp.x,q=(macio(h,.018)-h)*uAp.y*aDob.z;x.y+=q;x.x+=q*.22*sign(x.x);h
 #ifdef USE_SKINNING
 {vec4 a=osso(skinIndex.x,position),b=osso(skinIndex.y,position);gQ=a*skinWeight.x+b*skinWeight.y;if(skinWeight.z>0.){b=osso(skinIndex.z,position);gQ+=b*skinWeight.z;b=osso(skinIndex.w,position);gQ+=b*skinWeight.w;}gQ=normalize(gQ);}
 #endif`)
-    .replace('#include <skinnormal_vertex>', '#ifdef USE_SKINNING\nobjectNormal=qro(gQ,objectNormal);\n#endif')
-    .replace('#include <skinning_vertex>', `#ifdef USE_SKINNING
-{transformed+=musculo(position,normalize(vec3(normal)));
+    .replace('#include <skinnormal_vertex>', `#ifdef USE_SKINNING
 #ifdef COM_FORMA
-{vec4 w=uFo[int(aDob.x*255.+.5)]*${f(FE)};transformed+=aF0*w.x+aF1*w.y+aF2*w.z+aF3*w.w;}
+{vec4 w=pesoF();vec2 d=inclina(aF0.w)*w.x+inclina(aF1.w)*w.y+inclina(aF2.w)*w.z+inclina(aF3.w)*w.w;vec3 n=normalize(objectNormal);float a=-1./(1.+max(n.y,-.98)),b=n.x*n.z*a;objectNormal=normalize(n+d.x*vec3(b,-n.z,1.+n.z*n.z*a)+d.y*vec3(1.+n.x*n.x*a,-n.x,b));}
+#endif
+objectNormal=qro(gQ,objectNormal);
+#endif`)
+    .replace('#include <skinning_vertex>', `#ifdef USE_SKINNING
+{transformed+=musculo(position,normalize(vec3(normal)))+cede(position);
+#ifdef COM_FORMA
+{vec4 w=pesoF()*${f(FE)};transformed+=aF0.xyz*w.x+aF1.xyz*w.y+aF2.xyz*w.z+aF3.xyz*w.w;}
 #endif
 vec4 c=bindMatrix*vec4(aCor.xyz,1.);vec4 k=boneMatX*c*skinWeight.x+boneMatY*c*skinWeight.y+boneMatZ*c*skinWeight.z+boneMatW*c*skinWeight.w;k/=dot(skinWeight,vec4(1.));transformed=encosta((bindMatrixInverse*vec4(k.xyz,1.)).xyz+qro(gQ,transformed-aCor.xyz));}
 #endif`); };
   /* ---------- por quadro ---------- */
   const q = new Q4(), a = new V3(), b = new V3(), c = new V3(), d = new V3(), ant = [0, 0, 0, 0], carga = { L: 0, R: 0 }, tor = (k, pai, fil, e, mx) => { q.copy(ps.q[pai]).invert().multiply(ps.q[fil]); let w = 2 * Math.atan2(q.x * e.x + q.y * e.y + q.z * e.z, q.w); w -= 2 * PI * Math.round((w - ant[k]) / (2 * PI)); if (Math.abs(w) > PI * 1.08) w -= 2 * PI * Math.sign(w); return ant[k] += clamp(clamp(w, -mx, mx) - ant[k], -.45, .45); }; // torção em volta do osso, seguindo o quadro anterior
   const junta = (p, fi) => { a.copy(ps.dir[p]).applyQuaternion(ps.o(p)); b.copy(ps.dir[fi]).applyQuaternion(ps.o(fi)); return Math.acos(clamp(a.dot(b), -1, 1)); };
-  const liga = m => { const fu = m.onBeforeCompile, k = m.customProgramCacheKey(); m.onBeforeCompile = (s, r) => { fu.call(m, s, r); sombreador(s); }; m.customProgramCacheKey = () => k + 'Carne2' + (m.defines && 'COM_FORMA' in m.defines ? 'F' : ''); m.needsUpdate = true; };
+  const liga = m => { const fu = m.onBeforeCompile, k = m.customProgramCacheKey(); m.onBeforeCompile = (s, r) => { fu.call(m, s, r); sombreador(s); if (/pelePeito/.test(k)) s.vertexShader = s.vertexShader.replace('+cede(position);', '+cede(position)-normalize(vec3(normal))*(.6*(position.x>0.?uCed.x:uCed.y)*smoothstep(.055,.085,abs(position.x))*smoothstep(1.30,1.40,position.y));'); /* a pele embaixo da camisa recolhe junto, sem furar o pano */ }; m.customProgramCacheKey = () => k + 'Carne2' + (m.defines && 'COM_FORMA' in m.defines ? 'F' : ''); m.needsUpdate = true; };
   const todas = () => { for (const o of ps.corpo.children) if (o.isSkinnedMesh && o.geometry !== o.userData.gC) { prepara(o.geometry); o.userData.gC = o.geometry; } }; // toda malha presa neste esqueleto ganha os dados, também a que chegar depois
   /* eixo da dobradiça de cada junta em repouso */
   const EIXO = DOB.map(D => { if (D.t === 'cot') return new V3().crossVectors(ps.dir['braco' + D.s], lado[D.s]).normalize(); return new V3(1, 0, 0); });
@@ -99,13 +107,15 @@ vec4 c=bindMatrix*vec4(aCor.xyz,1.);vec4 k=boneMatX*c*skinWeight.x+boneMatY*c*sk
   // sinal de cada giro combinado uma vez por osso, medido onde ele emenda no de cima (já com a torção espalhada). Decidido ponto a ponto, vizinhos discordavam perto de meia volta e a camisa rasgava nas costas
   let pai = null; const sA = new Q4(), sB = new Q4(), sT = new Q4(), sinais = () => { pai ||= ps.b.map(b => ps.b.indexOf(b.parent)); const Q = U.uQ.value, T = U.uTor.value; for (let i = 0; i < n; i++) { const v = Q[i], k = pai[i], nm = ps.b[i].name; v.copy(ps.q[i]); if (k < 0) continue; const pn = ps.b[k].name, s = nm.slice(-1); sA.copy(v); sB.copy(Q[k]);
     if (nm === 'braco' + s) sA.multiply(sT.setFromAxisAngle(ps.dir[nm], -T[s === 'L' ? 'z' : 'w'])); if (pn === 'ante' + s) sB.multiply(sT.setFromAxisAngle(ps.dir[pn], T[s === 'L' ? 'x' : 'y'])); if (sA.x * sB.x + sA.y * sB.y + sA.z * sB.z + sA.w * sB.w < 0) v.set(-v.x, -v.y, -v.z, -v.w); } };
-  const C = { U, prepara, sombreador, liga, ar: 0, assento: null, chao: null, curva: 0, abdu: { L: 0, R: 0 }, forca: (l, r) => { carga.L = clamp(l); carga.R = clamp(r); }, atualiza() { todas(); formas(); U.uTor.value.set(tor(0, I('anteL'), I('maoL'), ps.dir.anteL, 2.0), tor(1, I('anteR'), I('maoR'), ps.dir.anteR, 2.0), tor(2, I('clavL'), I('bracoL'), ps.dir.bracoL, 1.8), tor(3, I('clavR'), I('bracoR'), ps.dir.bracoR, 1.8)); sinais();
+  const C = { U, prepara, sombreador, liga, ar: 0, assento: null, chao: null, curva: 0, abdu: { L: 0, R: 0 }, cede: { L: 0, R: 0 }, forca: (l, r) => { carga.L = clamp(l); carga.R = clamp(r); }, atualiza() { todas(); formas(); U.uTor.value.set(tor(0, I('anteL'), I('maoL'), ps.dir.anteL, 2.0), tor(1, I('anteR'), I('maoR'), ps.dir.anteR, 2.0), tor(2, I('clavL'), I('bracoL'), ps.dir.bracoL, 1.8), tor(3, I('clavR'), I('bracoR'), ps.dir.bracoR, 1.8)); sinais();
     // tronco dobrado para a frente: soma das curvas da coluna, mais a coxa que sobe contra ele
     q.copy(ps.o('quadril')).invert().multiply(ps.o('peito')); const cur = C.curva = 2 * Math.atan2(q.x, q.w); q.copy(ps.o('torax')).invert(); let sen = 0;
     for (const s of 'LR') { const k = s === 'L' ? 1 : -1, iL = s === 'L' ? 0 : 1, F = carga[s];
       const j1 = junta('braco' + s, 'ante' + s), d1 = clamp(j1 / 2.3), alto = clamp((a.y + .75) / 1.4); a.negate(); plano(iL, .014, ss(.5, 1.3, j1), .30, .12);
       const e = c.copy(ps.dir['braco' + s]).applyQuaternion(ps.o('braco' + s)).applyQuaternion(q), sobe = clamp((e.y + .72) / 1.5), fren = clamp(e.z), cruza = clamp(-e.x * k + .25), eg = C.abdu[s] = sobe; // braço visto do tórax
       (s === 'L' ? U.uMuL : U.uMuR).value.set(.0085 * d1 * d1 + .0075 * F * (.4 + .6 * d1), .0066 * F + .0018 * d1, .0115 * ss(.5, 1.9, j1), .0085 * alto + .004 * F); U.uSobe.value[s === 'L' ? 'x' : 'y'] = .020 * ss(.3, 1.9, j1);
+      /* tronco deitado de lado: o ombro de cima cede e o trapézio achata, senão vira corcova. Em pé vale zero; com o braço erguido também */
+      d.set(k, 0, 0).applyQuaternion(ps.o('peito')); C.cede[s] = PO.cede * E * .045 * ss(.22, .62, d.y) * ss(.62, .30, sobe); U.uCed.value[s === 'L' ? 'x' : 'y'] = C.cede[s];
       U.uEs.value[iL].set(k * (.020 * sobe + .012 * fren), .026 * sobe, 0);
       a.copy(b.set(k * -.42, -.90, 0)).applyQuaternion(ps.o('torax')).normalize(); b.copy(ps.dir['braco' + s]).applyQuaternion(ps.o('braco' + s)); plano(6 + iL, .012, 0, 0, 0);
       const j2 = junta('coxa' + s, 'perna' + s); a.negate(); plano(2 + iL, .006, ss(.7, 1.6, j2), .55, .12);
@@ -120,14 +130,16 @@ vec4 c=bindMatrix*vec4(aCor.xyz,1.);vec4 k=boneMatX*c*skinWeight.x+boneMatY*c*sk
       a.copy(ps.dir['braco' + s]).applyQuaternion(ps.o('braco' + s)).applyQuaternion(q); const r = EX[s].map(e => FI[s].fi(e, a)), w = [1, 2, 3, 4].map(i => { let v = 0; for (let j = 0; j < 5; j++) v += FI[s].inv[i][j] * r[j]; return clamp(v, -.1, 1.08); }); F[6 + iL].set(w[0], w[1], w[2], w[3]);
       duas(F[iL], junta('braco' + s, 'ante' + s) / 1.2); duas(F[2 + iL], junta('coxa' + s, 'perna' + s) / 1.2); b.copy(ps.dir['coxa' + s]).applyQuaternion(ps.o('coxa' + s)); a.set(0, -1, 0).applyQuaternion(ps.o('quadril')); d.set(0, 0, 1).applyQuaternion(ps.o('quadril')); duas(F[4 + iL], Math.atan2(Math.max(0, b.dot(d)), a.dot(b)) / .9); } };
   /* ---------- a mesma conta sem placa de vídeo ---------- */
-  const macio = (x, r) => x > r ? x : clamp(x + r, 0, 2 * r) ** 2 / (4 * r), pw = new V3(), nw = new V3(), cw = new V3(), Qa = new Q4(), Qb = new Q4(), gQ = new Q4(), e4 = new V3(), OS = { [I('anteL')]: ['anteL', 'x', 0, 'laL'], [I('anteR')]: ['anteR', 'y', 0, 'laR'], [I('bracoL')]: ['bracoL', 'z', 1, 'lbL'], [I('bracoR')]: ['bracoR', 'w', 1, 'lbR'] };
+  const macio = (x, r) => x > r ? x : clamp(x + r, 0, 2 * r) ** 2 / (4 * r), pw = new V3(), nw = new V3(), cw = new V3(), Qa = new Q4(), Qb = new Q4(), gQ = new Q4(), e4 = new V3(), w5 = v4(), OS = { [I('anteL')]: ['anteL', 'x', 0, 'laL'], [I('anteR')]: ['anteR', 'y', 0, 'laR'], [I('bracoL')]: ['bracoL', 'z', 1, 'lbL'], [I('bracoR')]: ['bracoR', 'w', 1, 'lbR'] };
   const osso = (i, p, o) => { o.copy(U.uQ.value[i]); const r = OS[i]; if (!r) return o; const e = ps.dir[r[0]], al = U.uTor.value[r[1]] * (clamp(e4.copy(p).sub(J(r[0])).dot(e) / ps[r[3]]) - r[2]); return o.multiply(q.setFromAxisAngle(e, al)); }, sm = (l, h, x) => ss(l, h, x);
   C.op = { musculo: 1, contato: 1, forma: 1 };
   C.pele = (g, X, Nn, GQ) => { prepara(g); const A = g.attributes, P = A.position, NO = A.normal, SI = A.skinIndex, SW = A.skinWeight, aC = A.aCor, aM = A.aMus, a2 = A.aMu2, aD = A.aDob, N = P.count; X ||= new Float32Array(N * 3); Nn ||= new Float32Array(N * 3); const dot4 = (T, i, u) => T.getX(i) * u.x + T.getY(i) * u.y + T.getZ(i) * u.z + T.getW(i) * u.w;
     for (let i = 0; i < N; i++) { pw.fromBufferAttribute(P, i); nw.fromBufferAttribute(NO, i).normalize(); const l = pw.x > 0, k = l ? 0 : 1, pe = pw.y < .97 * E && Math.abs(pw.x) < .34 * E; gQ.set(0, 0, 0, 0); cw.set(0, 0, 0); let Qr = null, S = 0; const cx = aC.getX(i), cy = aC.getY(i), cz = aC.getZ(i);
       for (let j = 0; j < 4; j++) { const w = SW.getComponent(i, j); if (!w) continue; const o = SI.getComponent(i, j); osso(o, pw, Qb); if (!Qr) Qr = Qa.copy(Qb); const sg = w; gQ.x += Qb.x * sg; gQ.y += Qb.y * sg; gQ.z += Qb.z * sg; gQ.w += Qb.w * sg; e4.set(cx, cy, cz).sub(ps.J[o]).applyQuaternion(ps.q[o]).add(ps.p[o]); cw.addScaledVector(e4, w); S += w; } gQ.normalize(); if (GQ) gQ.toArray(GQ, i * 4); cw.divideScalar(S);
+      { const kc = l ? U.uCed.value.x : U.uCed.value.y; if (kc > 1e-4) { const ax = Math.abs(pw.x) / E, wc = kc * ss(.095, .185, ax) * ss(1.24, 1.43, pw.y / E) * (1 - ss(.22, .36, ax)); pw.x -= .35 * (l ? 1 : -1) * wc; pw.y -= wc; } }
       if (C.op.musculo) { const h = dot4(aM, i, pe ? (l ? U.uPeL : U.uPeR).value : (l ? U.uMuL : U.uMuR).value) + dot4(a2, i, U.uTr.value[k]); pw.addScaledVector(nw, h).addScaledVector(U.uEs.value[k], a2.getY(i)).addScaledVector(ps.dir[l ? 'anteL' : 'anteR'], -U.uSobe.value[l ? 'x' : 'y'] * aC.getW(i)); }
-      if (C.op.forma && A.aF0) { const w = U.uFo.value[Math.round(aD.getX(i) * 255)], w4_ = [w.x, w.y, w.z, w.w]; for (let j = 0; j < 4; j++) if (w4_[j]) { const F = A['aF' + j], h = w4_[j] * FE; pw.x += F.getX(i) * h; pw.y += F.getY(i) * h; pw.z += F.getZ(i) * h; } }
+      if (C.op.forma && A.aF0) { const o = Math.round(aD.getX(i) * 255), w = o < 6 ? w5.copy(U.uFo.value[o]) : w5.copy(U.uFo.value[7]).lerp(U.uFo.value[6], ss(-.10, .10, P.getX(i))), w4_ = [o < 2 && w.y <= 0 ? Math.max(w.x, .301) : w.x, w.y, w.z, w.w]; let dx = 0, dy = 0; for (let j = 0; j < 4; j++) if (w4_[j]) { const F = A['aF' + j], h = w4_[j] * FE; pw.x += F.getX(i) * h; pw.y += F.getY(i) * h; pw.z += F.getZ(i) * h; if (F.itemSize > 3) { const c = Math.round(F.getW(i) * 32767), b = c & 255; dx += w4_[j] * (c - b) / 256 / 63.5; dy += w4_[j] * (b - 128) / 63.5; } }
+        const { x, y, z } = nw, a = -1 / (1 + Math.max(y, -.98)), b = x * z * a; nw.set(x + dx * b + dy * (1 + x * x * a), y - dx * z - dy * x, z + dx * (1 + z * z * a) + dy * b).normalize(); }
       pw.x -= cx; pw.y -= cy; pw.z -= cz; pw.applyQuaternion(gQ).add(cw); nw.applyQuaternion(gQ);
       if (C.op.contato) { const di = Math.round(aD.getX(i) * 255), D = U.uDn.value[di], la = aD.getY(i) * 2 - 1; if (D.w > .001 && Math.abs(la) > .02) { const c0 = U.uDc.value[di], M = U.uDm.value[di], X0 = U.uDe.value[di], vx = pw.x - c0.x, vy = pw.y - c0.y, vz = pw.z - c0.z, sg = Math.sign(la), dd = (vx * D.x + vy * D.y + vz * D.z) * sg, mm = vx * M.x + vy * M.y + vz * M.z, h = (macio(dd, c0.w) - dd) * sm(.05, .6, Math.abs(la)) * D.w * sm(-.02, .03, mm), ee = h * X0.w * clamp((vx * X0.x + vy * X0.y + vz * X0.z) * 25, -1, 1); pw.x += D.x * sg * h + X0.x * ee + M.x * h * M.w; pw.y += D.y * sg * h + X0.y * ee + M.y * h * M.w; pw.z += D.z * sg * h + X0.z * ee + M.z * h * M.w; }
         const Ap = U.uAp.value; let h = pw.y - Ap.x, r = (macio(h, .018) - h) * Ap.y * aD.getZ(i); pw.y += r; pw.x += r * .22 * Math.sign(pw.x); h = pw.y - Ap.z; r = (macio(h, .008) - h) * Ap.w * aD.getW(i); pw.y += r; }

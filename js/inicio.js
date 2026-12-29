@@ -1,6 +1,7 @@
 import './qual.js';
 import { desiste, abriu } from './rede.js'; // antes de tudo: internet que falha
 import * as THREE from './three.module.js';
+import { economia } from './nitidez.js';
 import { criarNucleo, criarGravador } from './nucleo.js';
 import { G, tempo, mudaClima, passaClima, nuvemEm, ABRE } from './glob.js';
 const $ = s => document.querySelector(s), celular = matchMedia('(pointer:coarse)').matches, op = new URLSearchParams(location.search + '&' + location.hash.slice(1));
@@ -32,9 +33,9 @@ async function inicio() {
 }
 let ant = 0, t = 0; const passoFixo = +op.get('passo') || 0;
 function quadro(agora) {
-  requestAnimationFrame(quadro); if (parado || !roda && !(FLUXO && FLUXO.naCabana())) { ant = agora; return; } const real = ant ? (agora - ant) / 1000 : 1 / 60; ant = agora; const dt = passoFixo || Math.min(.05, real); if (FLUXO && FLUXO.naCabana()) { FLUXO.quadro(dt); return; } avanca(dt); if (!passoFixo) { N.ritmo(real); grava.anota(real); }
+  requestAnimationFrame(quadro); if (parado || N && N.revela /* foto em alta: tudo parado */ || !roda && !(FLUXO && FLUXO.naCabana())) { ant = agora; return; } if (N && !passoFixo && !N.horaDoQuadro(agora - ant)) return; const real = ant ? (agora - ant) / 1000 : 1 / 60; ant = agora; const dt = passoFixo || Math.min(.05, real); if (FLUXO && FLUXO.naCabana()) { FLUXO.quadro(dt); return; } avanca(dt); if (!passoFixo) { N.ritmo(real); grava.anota(real); }
 }
-function avanca(dt) { t += dt; G.uT.value = t; P.pesca.atualizar(dt, t); P.tv && P.tv.atualizar(); P.perto.atualizar(dt, t); P.longe.atualizar(dt, t); P.agua.atualizar(dt, t); P.solBaixo.atualizar(dt); pisa(); N.escuro = tempo.esc; olha(dt); N.quadro(cena, cam, P.agua.refletir); P.leveza && P.leveza.atualizar(dt); }
+function avanca(dt) { if (N.revela) return; t += dt; G.uT.value = t; P.pesca.atualizar(dt, t); P.tv && P.tv.atualizar(); P.perto.atualizar(dt, t); P.longe.atualizar(dt, t); P.agua.atualizar(dt, t); P.solBaixo.atualizar(dt); pisa(); N.escuro = tempo.esc; olha(dt); N.quadro(cena, cam, P.agua.refletir); P.leveza && P.leveza.atualizar(dt); }
 // onde estão as solas dos pés, para o contato no chão
 function pisa() { const c = window.T && window.T.corpo, s = c && c.pessoa; if (!s || !s.i) return; const h = c.rumo || 0, S = Math.sin(h), Q = Math.cos(h); ['peL', 'peR'].forEach((n, k) => { const p = s.p[s.i[n]]; if (p) G.uPe.value[k].set(c.pos.x - p.x * Q + (p.z + .07) * S, c.pos.y + p.y - .08, c.pos.z - p.x * S - (p.z + .07) * Q); }); }
 // o olho se acostuma: abre na sombra da mata, fecha no claro
@@ -44,6 +45,6 @@ addEventListener('visibilitychange', () => { parado = document.hidden; ant = 0; 
 $('#entrar').onclick = () => { $('#abre').classList.add('sai'); $('#bt-teste').hidden = !op.has('passo'); /* o botão de teste só aparece nos testes */ P.pesca.comecar && P.pesca.comecar(); setTimeout(() => { $('#abre').hidden = true; }, 800); };
 $('#bt-teste').onclick = () => { $('#t-txt').textContent = grava.texto(); $('#teste').hidden = false; }; $('#t-fecha').onclick = () => { $('#teste').hidden = true; };
 $('#t-copia').onclick = async e => { try { await navigator.clipboard.writeText($('#t-txt').textContent); e.target.textContent = 'Copiado'; } catch (x) { e.target.textContent = 'Segure o texto e copie'; } setTimeout(() => { e.target.textContent = 'Copiar resultado'; }, 2500); };
-window.PV = { FLUXO, get N() { return N; }, P, cena, cam, G, THREE, avanca, para: v => { roda = !v; }, desenha: () => N.quadro(cena, cam, P.agua?.refletir) };
+window.PV = { FLUXO, economia, get N() { return N; }, P, cena, cam, G, THREE, avanca, para: v => { roda = !v; }, desenha: () => N.quadro(cena, cam, P.agua?.refletir) };
 if (FLUXO) { $('#abre').hidden = true; requestAnimationFrame(quadro); }
-inicio().then(() => { abriu(); $('#abre').classList.add('pronto'); const b = $('#entrar'); b.disabled = false; b.textContent = 'Entrar no lago'; window.PV.pronto = true; FLUXO && FLUXO.lagoPronto({ P, mudaClima, cam }); }).catch(e => { if (!$('#erro').textContent) falha(e, 'início'); if (FLUXO) FLUXO.falhou($('#erro').textContent); });
+inicio().then(() => { abriu(); $('#abre').classList.add('pronto'); const b = $('#entrar'); b.disabled = false; b.textContent = 'Entrar no lago'; window.PV.pronto = true; FLUXO && FLUXO.lagoPronto({ P, mudaClima, cam }); import('./pausa.js').then(m => { window.PV.pausa = m.criarPausa({ FLUXO }); }).catch(e => console.warn('sem pausa', e)); }).catch(e => { if (!$('#erro').textContent) falha(e, 'início'); if (FLUXO) FLUXO.falhou($('#erro').textContent); });

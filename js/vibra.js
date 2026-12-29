@@ -1,6 +1,7 @@
 // Tremida do aparelho. Android: navigator.vibrate. iPhone: o navegador não deixa vibrar; em alguns iOS um interruptor escondido ainda dá um estalo, nos outros não acontece nada (e nada quebra).
 const P = { pega: [70, 40, 110], ferrou: [40], corre: [30, 60, 30], estourou: [180] }; let chave = null, ult = 0, qual = '';
 export function vibra(q) {
+  try { if (localStorage.getItem('pesqueiro.vibra') === '0') return; } catch (e) { /* sem ajuste guardado */ }
   const p = P[q] || [30], ag = Date.now(); if (q === qual && ag - ult < 120) return; ult = ag; qual = q;
   try {
     if (navigator.vibrate) { navigator.vibrate(p); return; }

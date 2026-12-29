@@ -148,6 +148,7 @@ transformed+=se*mat3(modelMatrix)*uSa.w;}`); }; mat.customProgramCacheKey = () =
   const pertoMovel = () => { let m = null, d = 1.3; for (const q of moveis) if (q.movel) { const e = Math.hypot(pos.x - q.x, pos.z - q.z); if (e < d) { d = e; m = q; } } return m; };
 
   /* ---------- a cada quadro, antes de mover o corpo. e = { modo, ent, bel, robo }; devolve true quando o direcional não anda ---------- */
+  O.limpa = () => { botao(''); botao2(''); O.pediu = 0; }; // no caiaque os botões da cadeira somem
   O.quadro = (dt, e) => { ag = e; if (window.T && !window.T.sen) window.T.sen = O; const { modo, ent } = e, mg = Math.hypot(ent.ax, ent.ay), pediu = O.pediu; O.pediu = 0; ts += dt; emLuta = modo === 'fisgar' || modo === 'brigar'; if (volta.length) folga(O.fase === 'pe');
     const quer2 = pediu2; pediu2 = 0; tAviso -= dt;
     if (O.leva() || O.fase === 'busca') { const r = muda(dt, e, mg, pediu); botao(O.fase === 'leva' ? (alvo ? 'Pôr aqui' : 'Não cabe') : ''); bt.style.opacity = O.fase === 'leva' && !alvo ? .55 : 1; botao2(''); return r; } bt.style.opacity = 1; // cadeira na mão

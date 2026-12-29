@@ -72,8 +72,8 @@ vec3 c=mix(g1,g2,m.g);
 c*=mix(1.,mac,.35);c=mix(c,te*mix(1.,mac,.18),m.r);c=mix(c,la,m.b);
 // o verde-esmeralda da foto puxa para oliva; manchas largas de seco e verde, menos na terra
 {float ex=max(c.g-c.r*1.12,0.);c.g-=ex*.50;c.r+=ex*.10;c*=mix(vLg.rgb,vec3(1.),max(m.r,m.b)*.8);}
-{vec2 q=p*8.5,id=floor(q);vec3 h=fract(sin(vec3(dot(id,vec2(12.71,31.17)),dot(id,vec2(26.95,18.33)),dot(id,vec2(41.92,37.19))))*4375.85);vec2 l=fract(q)-.5-(h.xy-.5)*.42;float an=h.z*6.283,ca=cos(an),sa=sin(an);l=vec2(ca*l.x+sa*l.y,ca*l.y-sa*l.x);float d=.15*(1.-l.x*l.x/.12)-abs(l.y),w=max(fwidth(q.x)+fwidth(q.y),.01);
-float fo=smoothstep(0.,w,d)*step(.60-.45*texture2D(tNev,p*.17+.6).g,fract(h.x*7.3+h.y*3.1))*smoothstep(.55,.12,w)*(1.-m.b);c=mix(c,mix(vec3(.105,.052,.020),vec3(.26,.165,.062),h.y)*(.75+.5*smoothstep(0.,.05,abs(l.y))),fo*.92);} // natureza: folha seca caída
+{vec2 q=p*8.5;float w=max(fwidth(q.x)+fwidth(q.y),.01);if(w<.55&&m.b<1.){vec2 id=floor(q);vec3 h=fract(sin(vec3(dot(id,vec2(12.71,31.17)),dot(id,vec2(26.95,18.33)),dot(id,vec2(41.92,37.19))))*4375.85);vec2 l=fract(q)-.5-(h.xy-.5)*.42;float an=h.z*6.283,ca=cos(an),sa=sin(an);l=vec2(ca*l.x+sa*l.y,ca*l.y-sa*l.x);float d=.15*(1.-l.x*l.x/.12)-abs(l.y);
+float fo=smoothstep(0.,w,d)*step(.60-.45*textureLod(tNev,p*.17+.6,0.).g,fract(h.x*7.3+h.y*3.1))*smoothstep(.55,.12,w)*(1.-m.b);c=mix(c,mix(vec3(.105,.052,.020),vec3(.26,.165,.062),h.y)*(.75+.5*smoothstep(0.,.05,abs(l.y))),fo*.92);}} // natureza: folha seca caída (só perto: longe ela some e a conta era jogada fora)
 vec2 nd=mix(texture2D(nGra,p/2.3).xy,nt,m.r)*2.-1.;vec3 n0=nz(vN),n=nz(n0+vec3(nd.x,0.,-nd.y)*.95),nb=nz(mix(n0,n,.35));
 vec2 vv=texture2D(tSol,lu).rg;float v=uSolV>.5?vv.g:vv.r;v*=v;if(uSolV>.5)v*=mix(.74,1.,max(m.r,m.b)); /* g = com a sombra de cada tufo de capim (sol.js) */vec3 am=texture2D(tAmb,lu).rgb;am=ambi(am*am*4.);v*=sombraP(vGW);
 // sombra do puçá (aro com rede e cabo)

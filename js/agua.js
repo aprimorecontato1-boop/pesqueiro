@@ -117,7 +117,7 @@ export function criarAgua({ renderer: r, scene, Q = {} }) {
   const v = new THREE.PerspectiveCamera(); v.matrixAutoUpdate = false; v.matrixWorldAutoUpdate = false; v.layers.set(0); const pl = new THREE.Vector4(), q4 = new THREE.Vector4(), tam = new THREE.Vector2(), fr = new THREE.Frustum(), mx = new THREE.Matrix4(), cx = new THREE.Box3(new THREE.Vector3(-43, -.1, -60), new THREE.Vector3(47, .1, 1)), an3 = new THREE.Vector3(); L.escala = .55; L.pulou = false;
   L.refletir = cam => {
     cam.updateMatrixWorld(); fr.setFromProjectionMatrix(mx.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); L.pulou = !fr.intersectsBox(cx); m.visible = f.visible = !L.pulou; if (L.pulou) return;
-    r.getDrawingBufferSize(tam); const w = Math.max(8, Math.round(tam.x * L.escala)), h = Math.max(8, Math.round(tam.y * L.escala)); if (refl.width !== w || refl.height !== h) { refl.setSize(w, h); marca.setSize(tam.x >> 1, tam.y >> 1); } W.uTela.value.set(1 / tam.x, 1 / tam.y); W.uPR.value.set(w, h);
+    r.getDrawingBufferSize(tam); const es = L.escala * (Q.N && Q.N.revela ? 1 : Math.min(1, Math.sqrt(1.7e6 / (tam.x * tam.y)))) /* o espelho é sempre borrado: acima de 1,7 milhão de pontos na tela ele não precisa crescer junto; na foto em alta, cresce */, w = Math.max(8, Math.round(tam.x * es)), h = Math.max(8, Math.round(tam.y * es)); if (refl.width !== w || refl.height !== h) { refl.setSize(w, h); marca.setSize(tam.x >> 1, tam.y >> 1); } W.uTela.value.set(1 / tam.x, 1 / tam.y); W.uPR.value.set(w, h);
     const e = cam.matrixWorld.elements, d = v.matrixWorld.elements; for (let i = 0; i < 3; i++) { const s = i === 1 ? -1 : 1; d[i] = -s * e[i]; d[4 + i] = s * e[4 + i]; d[8 + i] = s * e[8 + i]; d[12 + i] = s * e[12 + i]; } d[3] = d[7] = d[11] = 0; d[15] = 1; v.matrixWorldInverse.copy(v.matrixWorld).invert(); v.near = cam.near; v.far = cam.far;
     v.projectionMatrix.copy(cam.projectionMatrix); const P = v.projectionMatrix.elements, FO = 1.1; P[0] /= FO; P[5] /= FO;
     // linha do horizonte: abaixo dela é que existe água na tela
@@ -125,7 +125,7 @@ export function criarAgua({ renderer: r, scene, Q = {} }) {
     // corta o que está abaixo da água, sem custar outra versão de cada material
     const mi = v.matrixWorldInverse.elements; pl.set(mi[4], mi[5], mi[6], d[13] + .015); q4.set((Math.sign(pl.x) + P[8]) / P[0], (Math.sign(pl.y) + P[9]) / P[5], -1, (1 + P[10]) / P[14]); pl.multiplyScalar(2 / pl.dot(q4)); P[2] = pl.x; P[6] = pl.y; P[10] = pl.z + 1; P[14] = pl.w; v.projectionMatrixInverse.copy(v.projectionMatrix).invert();
     W.mR.value.multiplyMatrices(v.projectionMatrix, v.matrixWorldInverse); W.mRi.value.copy(W.mR.value).invert();
-    const at = r.shadowMap.autoUpdate, ac = r.autoClear; r.shadowMap.autoUpdate = false; m.visible = false; r.autoClear = true; r.setRenderTarget(refl); r.clear(); r.render(scene, v); m.visible = true;
+    const at = r.shadowMap.autoUpdate, ac = r.autoClear; r.shadowMap.autoUpdate = false; m.visible = false; r.autoClear = true; r.setRenderTarget(refl); r.clear(); r.render(scene, v); m.visible = true; scene.userData.noLugar = true; /* nucleo.js não repete a conta das posições */
     r.setRenderTarget(marca); const cc = r.getClearColor(new THREE.Color()), ca = r.getClearAlpha(); r.setClearColor(0, 0); r.clear(); r.render(cenaM, cam); r.setClearColor(cc, ca); r.setRenderTarget(null); r.shadowMap.autoUpdate = at; r.autoClear = ac;
   };
   return L;
