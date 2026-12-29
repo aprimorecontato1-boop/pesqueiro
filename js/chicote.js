@@ -41,8 +41,9 @@ export function ligaChicote(J) {
   O.demora = f => (dt, ...r) => { const A = J.aprox, t0 = A && A.t, ok = A && !A.chegou && !J.bel && J.modo === 'esperar', s = f(dt, ...r); if (ok && J.aprox === A && !A.chegou) { const d = t0 - A.t; if (d > 0 && d < 1) A.t = t0 - d * fz.ritmo; } return s; };
   /** o peixe vem na fundura da isca */
   O.vem = () => { const q = J.ep && J.ep.destino, A = J.aprox; if (!q || J.modo !== 'esperar' || !A || !A.chegou || !isc() || isc() === 'carretilha_chicotinho') return; const f = O.f || conta(), chao = Math.min(-.2, altura(q.x, q.z) + .14); if (MAO && MAO.on) { q.y = Math.max(chao, q.y); return; } const u = clamp((q.y + .75) / .41); q.y = Math.max(chao, lerp(-Math.max(.75, f.desce + .3), -Math.max(.30, f.desce), u)); };
+  O.longe = () => !isc() || MAO && MAO.on ? 1 : D.arremesso(O.metros()).longe; // lance: quanto o chicote comprido encurta o voo; quem conta é js/lance.js
   /** arremesso: chicote comprido voa um pouco menos e cai um pouco para o lado */
-  O.lanca = v => { if (!v || !isc() || MAO && MAO.on) return v; const q = D.arremesso(O.metros()); if (q.longe > .999 && !q.erro) return v; const p = corpo.pos, dx = v.x - p.x, dz = v.z - p.z, d = Math.hypot(dx, dz) || 1, e = (Math.random() + Math.random() - 1) * 1.8 * q.erro, x = p.x + dx * q.longe - dz / d * e, z = p.z + dz * q.longe + dx / d * e; return J.molha(x, z) ? { ...v, x, z } : v; };
+  O.lanca = v => { if (!v || !isc() || MAO && MAO.on) return v; const q = D.arremesso(O.metros()); if (q.longe > .999 && !q.erro) return v; const p = corpo.pos, dx = v.x - p.x, dz = v.z - p.z, d = Math.hypot(dx, dz) || 1, e = (Math.random() + Math.random() - 1) * 1.8 * q.erro, x = p.x + dx - dz / d * e, z = p.z + dz + dx / d * e; return J.molha(x, z) ? { ...v, x, z } : v; };
 
   /* ---------- cada quadro, depois que o jogo pôs a boia no lugar ---------- */
   const poe = { massa: .01, desce: .3 }, camada = (m, y) => { const s = y < -.03; if (m.userData.sub === s) return; m.userData.sub = s; m.traverse(o => { if (s) { o.layers.enable(1); o.layers.disable(0); } else { o.layers.enable(0); o.layers.disable(1); } }); };

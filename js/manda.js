@@ -1,4 +1,5 @@
 // Foto do troféu: desenha um quadro mais nítido, põe peixe, peso e nome do jogo, mostra a imagem e entrega ao Compartilhar do celular. Nada sai do aparelho sem o toque da pessoa.
+import { guarda, noApp } from './album.js'; // minhas fotos
 const LINK = 'https://aprimorecontato1-boop.github.io/pesqueiro/';
 export async function manda({ N, painel, legenda = '', som, aoFechar, alta }) {
   if (painel.querySelector('.m-foto') || N.revela) return;
@@ -13,8 +14,10 @@ export async function manda({ N, painel, legenda = '', som, aoFechar, alta }) {
   const f = document.createElement('div'); f.className = 'm-foto'; f.setAttribute('role', 'dialog'); f.setAttribute('aria-label', 'Sua foto'); f.innerHTML = '<img alt=""><p role="status"></p><div><button class="m-vai">Compartilhar</button><button class="m-volta">Voltar</button></div>'; const im = f.querySelector('img'), av = f.querySelector('p'), [bv, bo] = f.querySelectorAll('button'); im.alt = legenda || 'Foto da pescaria'; im.src = url;
   const pode = () => { try { return !!(navigator.canShare && navigator.canShare({ files: [arq] })); } catch (e) { return false; } }, baixa = () => { const a = document.createElement('a'); a.href = url; a.download = arq.name; document.body.append(a); a.click(); a.remove(); }; if (!pode()) bv.textContent = 'Salvar foto';
   for (const n of ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove']) f.addEventListener(n, e => e.stopPropagation()); // o toque aqui não gira a câmera
-  bv.addEventListener('click', async () => { som && som.clique(); if (!pode()) { baixa(); av.textContent = 'Se não salvar, segure o dedo na foto'; return; } try { await navigator.share({ files: [arq], text: texto }); } catch (e) { if (e && e.name !== 'AbortError') { av.textContent = 'Não abriu. Segure o dedo na foto para salvar'; } } });
-  bo.addEventListener('click', () => { som && som.clique(); f.remove(); document.body.classList.remove('foto-limpa'); URL.revokeObjectURL(url); aoFechar && aoFechar(); }); document.body.classList.add('foto-limpa'); painel.append(f); return { blob, texto };
+  bv.addEventListener('click', async () => { som && som.clique(); if (!pode()) { baixa(); if (!noApp) av.textContent = 'Se não salvar, segure o dedo na foto'; return; } try { await navigator.share({ files: [arq], text: texto }); } catch (e) { if (e && e.name !== 'AbortError') { av.textContent = 'Não abriu. Segure o dedo na foto para salvar'; } } });
+  bo.addEventListener('click', () => { som && som.clique(); f.remove(); document.body.classList.remove('foto-limpa'); setTimeout(() => URL.revokeObjectURL(url), 10000); /* o celular ainda pode estar lendo para salvar */ aoFechar && aoFechar(); }); document.body.classList.add('foto-limpa'); const guardando = av.textContent = 'Guardando em Minhas fotos'; painel.append(f);
+  setTimeout(() => guarda({ cv, blob, legenda, arq: arq.name, texto, botao: bv.textContent }).then(t => { if (av.textContent === guardando) av.textContent = t; }), 60); // a foto já está na tela: guardar não atrasa nada
+  return { blob, texto };
 }
 
 // ---------- foto em alta ----------

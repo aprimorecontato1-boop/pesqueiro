@@ -12,7 +12,7 @@ export const G = {
   uFech: { value: 0 }, uAmb: { value: new THREE.Vector3(1.14, 1.17, 1.30) }, uTomS: { value: new THREE.Vector3(1, 1, 1) }, uTomA: { value: new THREE.Vector3(1.05, 1.09, 1.22) }, uArD: { value: .0021 }, uNub: { value: .6 }, uCeuT: { value: new THREE.Vector3(1, 1, 1) }, uClar: { value: new THREE.Vector3() },
   // sol baixo com sombra desenhada (js/sol.js): liga, textura, matriz, tamanho do ponto; claridade mínima debaixo das copas; giro do céu
   uSolV: { value: 0 }, tSs: { value: null }, mSs: { value: new THREE.Matrix4() }, uSsP: { value: new THREE.Vector2(1, 1) }, uPiso: { value: new THREE.Vector3(.07, .085, .075) }, uGiro: { value: 0 }, uPe: { value: [new THREE.Vector3(0, -9, 0), new THREE.Vector3(0, -9, 0)] },
-  uLz: { value: new THREE.Vector2(1, 1) }, uLA: { value: new THREE.Vector3() },
+  uLz: { value: new THREE.Vector2(1, 1) }, uLA: { value: new THREE.Vector3() }, uFoL: { value: new THREE.Vector3(0, 1, 0) }, /* de onde vem a luz do lugar (uLA): de cima; na foto, js/foto.js vira para a câmera */
   uMata: { value: new THREE.Vector3(.5, .6, .75) }, uMataS: { value: 1.9 }, // natureza: luz do céu e força do sol na mata de longe
   uLp: { value: [new THREE.Vector4(0, 9, 0, 0), new THREE.Vector4(0, 9, 0, 0)] }, uLpC: { value: [new THREE.Vector3(), new THREE.Vector3()] }, uLpO: { value: 0 }, uLpK: { value: 1 }, // tempo: lâmpadas da noite (lugar e força, cor), ligadas, quanto valem sobre a luz ambiente
   uEnvT: { value: new THREE.Vector3(1, 1, 1) }, // tempo: tinta da luz do ambiente
@@ -52,7 +52,7 @@ vec3 nevoaC(vec3 d){return uNvC*(1.+.35*pow(max(dot(d,uSol),0.),3.));}`;
 export const LAMPADAS = `uniform vec4 uLp[2];uniform vec3 uLpC[2];uniform float uLpO,uLpK;
 vec3 lampada(vec3 w,vec3 n){vec3 s=vec3(0.);for(int i=0;i<2;i++){vec3 L=uLp[i].xyz-w;float d2=dot(L,L);if(d2<196.&&uLp[i].w>.005){L*=inversesqrt(d2);s+=uLpC[i]*uLp[i].w*(.22+.78*max(dot(n,L),0.))*smoothstep(196.,40.,d2)*(i==0?2.4:7.)/(d2+1.4);}}return s;}
 `;
-export const PARS = 'varying float vNu;varying vec3 vGW;uniform float uPasse;uniform vec3  uFogC,uAgua,uSol,uSolC,uCeu;uniform float uFogD,uT,uTurva;uniform vec2 uLz;uniform vec3 uLA,uLuz,uCeuM,uEnvT;uniform float uMolhado,uBr;\n' + SOLV + AMBI + SOMBRA.replace('return sombraN(w,.0045)', 'return sombraN(w,.0045)*vNu') + '\n' + NEVOA + '\nuniform float uNub;' + RAJ + LAMPADAS;
+export const PARS = 'varying float vNu;varying vec3 vGW;uniform float uPasse;uniform vec3  uFogC,uAgua,uSol,uSolC,uCeu;uniform float uFogD,uT,uTurva;uniform vec2 uLz;uniform vec3 uLA,uFoL,uLuz,uCeuM,uEnvT;uniform float uMolhado,uBr;\n' + SOLV + AMBI + SOMBRA.replace('return sombraN(w,.0045)', 'return sombraN(w,.0045)*vNu') + '\n' + NEVOA + '\nuniform float uNub;' + RAJ + LAMPADAS;
 export const FOG = `{vec3 fd=vGW-cameraPosition;float fl=length(fd);if(any(isnan(gl_FragColor.rgb)))gl_FragColor.rgb=vec3(.010,.009,.007); // galho fininho com normal quebrada
 #ifdef MOLHA
 if(uMolhado>.01&&vGW.y>0.){vec3 nf=cross(dFdx(vGW),dFdy(vGW));nf/=max(length(nf),1e-9);float cn=dot(nf,fd)/fl;if(cn>0.)nf=-nf;cn=abs(cn);float cima=smoothstep(.62,.96,nf.y),po=smoothstep(.42,.62,texture2D(tNev,vGW.xz*.23).g);
@@ -67,7 +67,7 @@ if(vGW.y<0.){float wl=fl*(-vGW.y)/max(cameraPosition.y-vGW.y,.001)-vGW.y;wl*=mix
 else{float f=1.-exp(-max(fl-10.*smoothstep(.0007,.003,uFogD),0.)*uFogD);float su=pow(max(0.,dot(fd/fl,uSol)),6.);gl_FragColor.rgb=mix(gl_FragColor.rgb,uFogC+uSolC*su*.010,f);if(uNevoa>.004)gl_FragColor.rgb=mix(gl_FragColor.rgb,nevoaC(fd/fl),nevoa(vGW));}}
 `;
 // cada pessoa recebe a luz do lugar onde está: sombra de árvore corta o sol, lâmpada soma luz quente
-export const LUZ = 'vec3 cimaV=(viewMatrix*vec4(0.,1.,0.,0.)).xyz;\n' + THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight );directLight.color*=(uSolV>.5?solarR(vGW+uSol*.12,2.2):uLz.x)*vNu*sombraN(vGW+transpose(mat3(viewMatrix))*geometryNormal*.02,.0016);').replace('vec3 irradiance = getAmbientLightIrradiance( ambientLightColor );', 'vec3 irradiance = getAmbientLightIrradiance( ambientLightColor )+uLA*(.62+.38*dot(normal,cimaV));');
+export const LUZ = 'vec3 cimaV=(viewMatrix*vec4(uFoL,0.)).xyz;\n' + THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight );directLight.color*=(uSolV>.5?solarR(vGW+uSol*.12,2.2):uLz.x)*vNu*sombraN(vGW+transpose(mat3(viewMatrix))*geometryNormal*.02,.0016);').replace('vec3 irradiance = getAmbientLightIrradiance( ambientLightColor );', 'vec3 irradiance = getAmbientLightIrradiance( ambientLightColor )+uLA*(.62+.38*dot(normal,cimaV));');
 export const MAPAS = THREE.ShaderChunk.lights_fragment_maps.replace('irradiance += getIBLIrradiance( geometryNormal );', 'irradiance += getIBLIrradiance( geometryNormal )*uLz.y*uEnvT;') + '\n#if defined( RE_IndirectSpecular )\nradiance*=uLz.y*uEnvT;\n#endif\n';
 // liga um material ao mundo: neblina, água por cima do que está submerso, sombra e luz do lugar
 // molha: gente e objetos soltos escurecem e brilham em cima quando chove; o cenário de perto cuida do próprio molhado

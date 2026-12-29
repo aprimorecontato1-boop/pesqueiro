@@ -94,6 +94,12 @@ Cabeça do pirarucu, pedaços de foto do iNaturalist (inaturalist.org) retificad
 
 Pele do tucunaré, pedaços de fotos do iNaturalist (inaturalist.org) retificados e repintados: fotos 599154501 e 599154466 de Diogo Luiz, licença CC BY 4.0.
 
+Rosto do piau, pedaços de foto do iNaturalist (inaturalist.org) retificados e repintados: foto 378432415 de Sebastián Lovera, CC0.
+
+Couro da pirarara, pedaços de fotos do iNaturalist (inaturalist.org) retificados e repintados: foto 271087657 de Chia/Ma'ayan, licença CC BY 4.0.
+
+Couro do pintado, pedaços de fotos do iNaturalist (inaturalist.org) retificados e repintados: cabeça da foto 758062954 de Diogo Luiz, licença CC BY 4.0; lado do corpo da foto 565482339 de demianlescano, CC0.
+
 Rosto das carpas, pedaços de fotos do iNaturalist (inaturalist.org) retificados e repintados: comum e espelho, foto 8736349 de Sam Kieschnick, licença CC BY 4.0; capim, foto 119322863 de Raven (Vesper) Dandridge, CC0.
 
 Pescador novo (padrão): forma da cabeça a partir do ICT-FaceKit, Copyright (c) 2020 USC Institute for Creative Technologies, licença MIT (https://github.com/ICT-VGL/ICT-FaceKit). Texto abaixo.
