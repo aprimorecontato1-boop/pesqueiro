@@ -37,7 +37,7 @@ export function criarPasso({ scene, perto, ps }) {
   /* ---- corpo: o que está desenhado perto empurra de leve, em cinco alturas ---- */
   const AN = Array.from({ length: 10 }, (_, i) => [Math.sin(i * PI / 5), Math.cos(i * PI / 5)]), sai = { x: 0, z: 0 }, FO = [[.4, .3], [.7, .3], [1, .27], [1.3, .25], [1.65, .2]];
   /* ---- jeito de andar: quadril e ombros torcem em sentido contrário, joelho um pouco solto; w = fase do pé esquerdo (0 quando ele pousa) ---- */
-  P.quad = P.omb = P.gin = 0; P.jeito = (k, vel, w) => { const g = P.gin = k * clamp(vel / .9) * (1 - .6 * clamp((vel - 1.6) / 1.2)), a = w === undefined ? 0 : Math.cos((w - .44) * 6.2832) * g; P.quad = .022 * a; P.omb = -.036 * a; };
+  P.quad = P.omb = P.gin = 0; P.jeito = (k, vel, w) => { const g = P.gin = k * clamp(vel / .9) * (1 - .6 * clamp((vel - 1.6) / 1.2)), a = w === undefined ? 0 : Math.cos((w - .44) * 6.2832) * g; P.quad = (ps.novo ? .040 : .022) * a; P.omb = -(ps.novo ? .050 : .036) * a; /* pescador novo: ombro e quadril em sentido contrário aparecem mais */ };
   let lev = 0; P.levanta = (dt, q) => { const n = lev + (q - lev) * (1 - Math.exp(-(q > lev ? 18 : 6) * dt)); return lev = clamp(n, lev - 1 * dt, lev + 1.6 * dt); };
   let par = 0; P.folga = (x, y, z) => { if (!oc || !oc.pronto || (par ^= 1)) return null; let ex = 0, ez = 0; for (const [h, r] of FO) for (const [s, c] of AN) if (oc.tem(x + s * r, y + h, z + c * r)) { ex -= s; ez -= c; } const l = Math.hypot(ex, ez); if (l < .5) return null; sai.x = ex / l; sai.z = ez / l; return sai; };
   /* ---- vara na mão: escolhe, entre erguer, baixar e abrir para o lado, a posição mais perto da normal que não fura nada agora nem daqui a pouco ---- */

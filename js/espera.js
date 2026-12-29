@@ -114,7 +114,7 @@ export function criarEspera(J) {
 
   /* ---------- peixe de fundo: calma, apalpo (1 a 3 rodadas, larga e volta) e corrida ---------- */
   const novato = () => O.vezes < 3 ? 1 : 0, ajudaCeva = () => { const C = J.CV; if (!C || !(C.nf > 10) || !(C.forca > .08)) return 1; const d = Math.hypot(C.centro.x - li.q.x, C.centro.z - li.q.z); return 1 + 1.5 * clamp(C.forca * 1.4) * clamp(1.25 - d / 11); };
-  const calma = (a = 9, b = 22) => { fi.e = 'calma'; fi.t = rnd(a, b) * (O.dado.ritmo[J.esp] ?? 1) * (novato() ? .62 : 1); fi.mi = rnd(2.5, 5); fi.n = 0; fi.v = 0; };
+  const calma = (a = 9, b = 22) => { fi.e = 'calma'; fi.t = rnd(a, b) * (O.dado.ritmo[J.esp] ?? 1) * (J.recanto && li.q ? J.recanto(li.q, J.esp) : 1) /* margem */ * (novato() ? .62 : 1); fi.mi = rnd(2.5, 5); fi.n = 0; fi.v = 0; };
   const mundoN = (x, z) => J.nada(x, z);
   function rodada() { const j = jeito(J.esp), n = Math.round(rnd(...j.n)), ult = fi.n <= 1; let t = .05; fi.tq.length = 0; for (let i = 0; i < n; i++) { const d = rnd(...j.dur), g = i === n - 1 && ult ? 1.35 : 1; fi.tq.push([t, d * g, rnd(...j.f) * g, 0]); t += d + rnd(...j.vao); } if (j === JEITO.carpa && R() < .7) fi.tq.push([t, .5, -.34, 0]); /* a carpa levanta o chumbo: a linha afrouxa um instante */ fi.e = 'apalpa'; fi.t = t + .15; fi.ini = 0; fi.ult = 0; }
   function peixeFundo(dt) { fi.ult += dt; const naAgua = li.est === 'fundo' && !li.sem; if (!naAgua || !J.peixe && fi.e !== 'corre') { if (fi.e !== 'corre' && !li.sem && li.est === 'fundo') li.Tq = TESA; return; } const arm = O.fase !== 'mao' && O.fase !== 'arma'; if (fi.e === 'nada') { if (O.vezes) calma(); return; }

@@ -167,14 +167,26 @@ mgC=co*vF.x;mgK=y>0.?1.-vF.x*(.20*umi+.05*mol):1.;mgE=y>0.?am*.318*fr*.22*mol*vF
   // umas pedras na outra margem, para a beira de longe não ser uma linha limpa
   let nLg = 0;
   beiraP.forEach(p => { if (p.pe && dentro(p.x, p.z) || R() > .5) return; const d = ra(-.25, .3), Lm = ra(.3, .8); solido(um(SEI), p.x + p.nx * d, p.z + p.nz * d, Lm, { afunda: ra(.3, .5), chato: ra(.6, .9), tom: tomP(), longe: true }).longe = true; if (nLg++ % 3) solidos.pop(); }); // de cada 3 sorteadas fica 1
+  // natureza: pedras grandes com o pé na água, em grupos, nos dois lados do píer e nos cantos sossegados; sorteio próprio, para nada do resto mudar de lugar
+  const novas = []; { const R2 = rnd(1187), r2 = (a, b) => a + (b - a) * R2(), solta = (nome, x, z, Lm, af, chato, k) => { if (noPier(x, z) || obst(x, z, Lm * .45 + .05) || novas.some(q => Math.hypot(q[0] - x, q[1] - z) < (q[2] + Lm) * .30)) return; const it = solido(nome, x, z, Lm, { afunda: af, chato, ry: r2(0, TAU), rx: r2(-.2, .2), rz: r2(-.2, .2), tom: [k, k * .95, k * .86], grande: Lm > .3 }); novas.push([x, z, Lm, it]); bolha(x, z, Lm * .56, Lm * .56, 0, .5); };
+    const grupo2 = (x, z, f) => { solta('pedra' + (R2() * 6 | 0), x, z, f * r2(.85, 1.25), r2(.30, .42), r2(.6, .85), r2(1., 1.35)); for (let k = 0; k < 2; k++) { const a = r2(0, TAU), d = f * r2(.6, 1.0); solta('pedra' + (R2() * 6 | 0), x + Math.cos(a) * d, z + Math.sin(a) * d * .7, f * r2(.35, .62), r2(.25, .4), r2(.6, .95), r2(1., 1.5)); } for (let k = 0; k < 4; k++) { const a = r2(0, TAU), d = f * r2(.7, 1.4); solta('seixo' + (R2() * 6 | 0), x + Math.cos(a) * d, z + Math.sin(a) * d * .6, f * r2(.12, .26), r2(.2, .4), r2(.6, .95), r2(1.1, 1.7)); } };
+    grupo2(-2.15, -2.15, .95); grupo2(-3.9, -2.35, .8); grupo2(3.75, -2.2, 1.); grupo2(5.9, -2.3, .75);
+    let ult = -99; pertoB.forEach((p, i) => { if (i - ult < 9 || sossego(p.x, p.z) < .7 || Math.abs(p.x - .9) < 6.2 || R2() > .4) return; ult = i; const d = r2(-.35, .05); grupo2(p.x + p.nx * d, p.z + p.nz * d, r2(.65, 1.05)); });
+    for (const [x, d, Lm] of [[13.0, .15, 2.1], [-8.7, .1, 1.9]]) { const [a, b] = naBeira(x, d); if (corredor(a, b) > 1.1) solido('raiz0', a, b, Lm, { afunda: .28, ry: r2(0, TAU), tom: [1.15, 1.05, .95], grande: true }); } }
   {
-    const mSolido = mat({ side: THREE.DoubleSide }, { tCor: { value: tCor }, tSol: L.tSol, tAmb: L.tAmb }, 'attribute vec4 aV;attribute vec2 aU;varying vec2 vU;varying vec3 vN,vAm,vTom;varying float vSo,vAo;' + LUZV,
-      'vec3 transformed=position;vU=aU;vN=normal;vAo=aV.w;vTom=aV.rgb*2.;mgLuz(position,position,vSo,vAm);', 'uniform sampler2D tCor;varying vec2 vU;varying vec3 vN,vAm,vTom;varying float vSo,vAo;', `
-vec3 c=texture2D(tCor,vU).rgb*vTom,n=mgN(vN),V=mgN(cameraPosition-vGW);float so=vSo*sombraP(vGW),wl=.02+.05*texture2D(tNev,vGW.xz*.9).g;
+    const mSolido = mat({ side: THREE.DoubleSide }, { tCor: { value: tCor }, tPed: { value: tPed }, tSol: L.tSol, tAmb: L.tAmb }, 'attribute vec4 aV;attribute vec2 aU;varying vec2 vU;varying vec3 vN,vAm,vTom;varying float vSo,vAo;' + LUZV,
+      'vec3 transformed=position;vU=aU;vN=normal;vAo=aV.w;vTom=aV.rgb*2.;mgLuz(position,position,vSo,vAm);', 'uniform sampler2D tCor,tPed;varying vec2 vU;varying vec3 vN,vAm,vTom;varying float vSo,vAo;', `
+vec3 c=texture2D(tCor,vU).rgb*vTom,n=mgN(vN),V=mgN(cameraPosition-vGW);
+// natureza: pedra áspera, em cor de terra, com limo em cima e barro no pé (a imagem da pedra repetida pelos três lados)
+{vec3 w=abs(n);w*=w;w/=w.x+w.y+w.z;vec3 q=vGW*2.3;float gr=dot(texture2D(tPed,q.zy).rgb*w.x+texture2D(tPed,q.xz).rgb*w.y+texture2D(tPed,q.xy).rgb*w.z,vec3(.3,.6,.1)),r=texture2D(tNev,vGW.xz*.7+vGW.y*.4).g,l=dot(c,vec3(.3,.6,.1));
+vec3 dx=dFdx(vGW),dy=dFdy(vGW),a1=cross(dy,n),a2=cross(n,dx);float de=dot(dx,a1);n=mgN(abs(de)*n-sign(de)*(dFdx(gr)*a1+dFdy(gr)*a2)*.16*smoothstep(9.,2.,distance(cameraPosition,vGW)));
+c=mix(c,l*vec3(1.34,1.0,.60),.9)*clamp(.74+gr*1.5,.74,1.3);c=mix(c,vec3(.040,.056,.016)*(.8+gr*1.6),smoothstep(.30,.80,vN.y*.75+r*.7-.35)*.6);c=mix(c,vec3(.085,.055,.032)*(.6+gr*2.5),1.-smoothstep(.05,.55,vAo+(r-.5)*.5));}
+float so=vSo*sombraP(vGW),wl=.02+.05*texture2D(tNev,vGW.xz*.9).g;
 float wt=max(1.-smoothstep(wl,wl+.035,vGW.y),uMolhado*.75);${MOLHA}c*=(1.-.5*wt)*mix(.45,1.,vAo);float nl=max(dot(n,uSol),0.);
-vec3 E=uSolC*so*nl+vAm*(.56+.44*n.y)+uSolC*vSo*.05*(1.-.5*n.y);float fr=pow(max(1.-max(dot(n,V),0.),0.),5.); // o chão claro devolve um pouco de luz: de costas para o sol a coisa não fica um vulto preto
+vec3 aP=mix(vAm,dot(vAm,vec3(.3,.6,.1))*vec3(1.42,1.02,.58),.95)*1.12; // natureza: na sombra a pedra fica cor de terra, sem o azul do céu
+vec3 E=uSolC*so*nl+aP*(.56+.44*n.y)+uSolC*vSo*.05*(1.-.5*n.y);float fr=pow(max(1.-max(dot(n,V),0.),0.),5.); // o chão claro devolve um pouco de luz: de costas para o sol a coisa não fica um vulto preto
 vec3 es=wt*step(0.,vGW.y)*(vAm*.318*(.04+.96*fr)*.45+uSolC*so*pow(max(dot(n,mgN(V+uSol)),0.),48.)*.22);
-diffuseColor.rgb=(c+.006)*E*.3183+es;`, 'mgsolido');
+diffuseColor.rgb=(c+.006)*E*.3183+es;`, 'mgsolido2');
     // raízes descobertas no pé da árvore da beira, entrando na água: canos tortos com casca
     const rz = { P: [], NO: [], U: [], V: [], I: [] }, tr = perto.obstaculos.map(o => [Math.hypot(o[0] + 14.4, o[1] + 1.5), o]).sort((a, b) => a[0] - b[0])[0], [tx, tz, trr] = tr && tr[0] < 1.5 ? tr[1] : [-14.4, -1.5, .3];
     { const { P, NO, U, V, I } = rz; let nv = 0;
@@ -199,6 +211,7 @@ diffuseColor.rgb=(c+.006)*E*.3183+es;`, 'mgsolido');
       { const gs = new THREE.BufferGeometry(); for (const k in g.attributes) gs.setAttribute(k, g.attributes[k]); gs.setIndex(new THREE.BufferAttribute(I, 1)); const o = new THREE.Mesh(gs, mSolido); o.frustumCulled = false; perto.pedrasBeira = () => o; } } // luz: todas as pedras, para a sombra do sol baixo (sol.js)
   }
   for (const c of meus) perto.obstaculos.push(c);
+  for (const [x, z, Lm, it] of novas) if (Lm > .5 && it.ch > -.12) perto.obstaculos.push([x, z, Lm * .36, it.y + it.ay]); // natureza
   // sombra de contato e sombra do sol das miudezas (isopor, balde, potes, lata), se ela veio
   for (const s of (miudeza && miudeza.sombras) || []) { bolha(s[0], s[1], s[2], s[3], s[4], s[5]); if (s[6] > .05) bolha(s[0], s[1], s[2] * .62, s[3] * .62, 0, .5, 2, s[6]); }
   // pegadas na lama, do assento até a água
@@ -319,6 +332,8 @@ diffuseColor.rgb=(c+.004)*(uSolC*so*(mix(.2,.62,nl)+tb*.4)+vAm)*.3183*(1.-.15*uM
     const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', bp); g.setIndex(bi); const m = poe(new THREE.Mesh(g, mt), 'margem folhas'); m.renderOrder = 2; selInst(m, [['iP', 3, Float32Array], ['iA', 4, Uint8Array], ['iB', 4, Uint8Array]], lts, nc, () => true);
   }
 
-  const api = { grupo, obstaculos: meus, taboais, aguapes, pousos, pedras: solidos.filter(s => s.grande && !s.longe).map(s => [s.x, s.y + s.ay, s.z, s.L]), beira: pertoB, contorno: beiraP, sossego, corredor, triangulos: Math.round(tris.n), ms: performance.now() - t0, selecao: SEL, atualizar() {} };
+  // natureza: folhagem larga perto da água (js/folhagem.js); se falhar, a beira segue sem ela
+  let folhagem = null; try { folhagem = (await import('./folhagem.js')).criarFolhagem({ rnd, mat, LUZV, VENTO, L, G, poe, selIdx, alt, pertoB, sossego, corredor, frente, trilha, obst, naLaje, noPier, arvores: ARV, tris }); } catch (e) { console.error('sem folhagem', e); }
+  const api = { folhagem, grupo, obstaculos: meus, taboais, aguapes, pousos, pedras: solidos.filter(s => s.grande && !s.longe).map(s => [s.x, s.y + s.ay, s.z, s.L]), beira: pertoB, contorno: beiraP, sossego, corredor, triangulos: Math.round(tris.n), ms: performance.now() - t0, selecao: SEL, atualizar() {} };
   return api;
 }

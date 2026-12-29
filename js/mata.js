@@ -14,10 +14,11 @@ export async function criarMata({ r, imagem, prepara, desfoco, leve }) {
     uniforms: { tM: val(tM), tL: val(tL), uDes: desfoco, uT: G.uT, uVento: G.uVento, uNub: G.uNub, tNev: G.tNev, uSol: G.uSol, uSolC: G.uSolC, uMata: G.uMata, uMataS: G.uMataS, uFogC: G.uFogC, uArD: G.uArD, uFech: G.uFech, uNv: G.uNv, uNvC: G.uNvC, uNevoa: G.uNevoa, uChuva: G.uChuva },
     vertexShader: `attribute vec2 of;attribute vec4 lz,ex;varying vec2 vU;varying vec4 vP;varying vec3 vA,vAr;varying float vF;uniform float uT,uVento,uNub,uArD,uFech,uMataS;uniform vec3 uSol,uSolC,uMata,uFogC;${NEVOA}${RAJ}
 void main(){vec3 b=position/100.;vec2 o=of/100.,fr=normalize(cameraPosition.xz-b.xz),ri=vec2(fr.y,-fr.x);vec3 p=vec3(b.x+ri.x*o.x,b.y+o.y,b.z+ri.y*o.x);
-float f=b.x*.31+b.z*.23+ex.z*6.,rj=.35+1.15*rajada(b.xz),v=lz.w*rj*uVento;p.xz+=ri*(sin(uT*1.1+f)*.6+sin(uT*2.7+f*2.3+o.y*.5)*.4)*v*.22;p.y+=sin(uT*2.1+f*3.1+o.x)*v*.05;vU=uv;
+float f=b.x*.31+b.z*.23+ex.z*6.,rj=.35+1.15*rajada(b.xz),v=ex.w*rj*uVento;p.xz+=ri*(sin(uT*1.1+f)*.6+sin(uT*2.7+f*2.3+o.y*.5)*.4)*v*.22;p.y+=sin(uT*2.1+f*3.1+o.x)*v*.05;vU=uv;
 // de que lado o sol bate nesta planta, vista daqui
-vec2 so=normalize(uSol.xz);float k=dot(so,fr),l=dot(so,ri);if(ex.x>.5)l=-l;float ft=max(k,0.)*max(k,0.);vP=vec4(l<0.?l*l:0.,l>0.?l*l:0.,k<0.?k*k:0.,0.)+ft*vec4(.55,.55,0.,.42);
-float tom=ex.y*2.;vP*=pow(mix(lz.x,lz.y,smoothstep(-.6,-.8,uSol.z)),.62)*uMataS*tom*nuvem(b.xz);vA=uMata*(.10+.90*lz.z)*tom;
+vec2 so=uSol.xz/max(length(uSol.xz),.001);float k=dot(so,fr),l=dot(so,ri);if(ex.x>.5)l=-l;float ft=max(k,0.)*max(k,0.);vP=vec4(l<0.?l*l:0.,l>0.?l*l:0.,k<0.?k*k:0.,0.)+ft*vec4(.55,.55,0.,.42);
+// sombra das vizinhas para o sol em qualquer rumo (média e lado aberto, medidos a 30 graus); com o sol alto vale o quanto de céu a planta vê
+float vis=clamp(lz.x+dot(lz.yz*2.-1.,so),.02,1.);vis=mix(vis,lz.w,smoothstep(.5,1.,uSol.y))*smoothstep(-.04,.06,uSol.y);vP.w+=max(uSol.y-.5,0.)*.9;float tom=ex.y*2.;vP*=pow(vis,.62)*uMataS*tom*nuvem(b.xz);vA=uMata*(.10+.90*lz.w)*tom;
 vec3 dv=p-cameraPosition;float d=length(dv);dv/=d;float su=max(dot(dv,uSol),0.);su*=su;vec3 ca=uFogC*vec3(.92,1.,1.06)+uSolC*(.006*su+.020*su*su*su*su);float q=1.-exp(-max(d-20.,0.)*uArD*(1.+uFech)*(1.-.45*max(uChuva,min(uNevoa*2.,1.))));if(uNevoa>.004){float n=nevoa(p);ca=mix(ca*q,nevoaC(dv),n)/max(q*(1.-n)+n,.0001);q=q*(1.-n)+n;}vAr=ca*q;vF=1.-q;
 gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
     fragmentShader: `varying vec2 vU;varying vec4 vP;varying vec3 vA,vAr;varying float vF;uniform sampler2D tM,tL;uniform float uDes;uniform vec3 uSolC;void main(){float v=uDes*3.-.5;vec4 t=texture2D(tM,vU,v);if(t.a<.01)discard;vec4 l=texture2D(tL,vU,v);l*=l;vec3 c=t.rgb*t.rgb*${M.esc.toFixed(2)};c*=uSolC*.3183*dot(l,vP)+vA*l.a;gl_FragColor=vec4((c*vF+vAr)*t.a,t.a);}` }));

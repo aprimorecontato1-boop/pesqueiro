@@ -65,7 +65,7 @@ export function criarRemada(ps) {
         const n = t2.crossVectors(R.eixo, an).normalize(); m.f.copy(an).multiplyScalar(Math.cos(.20)).addScaledVector(n, -Math.sin(.20)).normalize(); m.n.crossVectors(R.eixo, m.f).normalize(); m.f.addScaledVector(R.eixo, des).normalize(); m.p.copy(pega).addScaledVector(m.f, -.082).addScaledVector(m.n, -.040);
         ps.alcanca('braco' + s, 'ante' + s, 'mao' + s, m.p.clone(), polo, ps['lb' + s], ps['la' + s], ps.polo['cot' + s]); }
       ps.mao(s, m.f, m.n); ps.poe('mao' + s); ps.dedosDe(s, i.solta && i.solta[s] ? 1 - i.solta[s] : .93); const pm = ps.p[ps.i['mao' + s]]; m.erro = t1.copy(pm).addScaledVector(m.f, .082).addScaledVector(m.n, .040).distanceTo(pega); if (m.erro > er) puxa.copy(t1).sub(pega); er = Math.max(er, m.erro); m.pega = pega; } if (er < .0008) break; R.C.addScaledVector(puxa, 1.08); }
-    R.erro = er; ps.aplica();
+    R.erro = er; if (ps.novo) { const N = ps.novo, o = s => i.solta && i.solta[s] > .5 ? null : N.tubo(s, R.C, R.eixo, (s === 'L' ? 1 : -1) * MED.pega, .0165, 'remo'); N.noBarco(dt, { L: o('L'), R: o('R') }); } /* dedos em volta do cabo do remo */ ps.aplica();
   }
   // corpo sentado sem os braços: giro (+ = para a esquerda), tronco à frente, tronco para o lado (+ = para a direita dele), cabeça. Também é usado por js/caiaquepesca.js
   function tronco(gy, inc, lat, oy, op, dx = 0, dy = 0) { const [hx, hy, hz] = MED.quadril, o = n => ps.o(n); ps.p[0].set(hx + dx, hy + dy, hz + .004 + inc * .03);

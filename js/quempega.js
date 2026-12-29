@@ -11,7 +11,7 @@ const SOBE = { tambacu: 1.4, tambaqui: 1.2, pacu: .7, matrinxa: .7, tilapia: .4 
 // trabalho da isca artificial: puxada reta, paradas ou toques seguidos
 const JEITO = { dourado: [1, 0, .3], tucunare: [0, 1.2, .2], matrinxa: [.1, .3, .8], pirarucu: [.2, .6, 0] };
 /** muda a chance de um peixe na hora: 1 = igual à tabela. c: { prof, chao, ceva: 0 a 1, jeito: [reta, parada, toques] } */
-export function fator(d, e, c) { let f = 1; if (c.prof !== undefined && d.prof !== undefined && c.chao) f *= cl(agua(e, Math.min(c.prof, c.chao), c.chao) / agua(e, Math.min(d.prof, c.chao), c.chao), .15, 6); if (c.ceva) f *= 1 + (SOBE[e] || 0) * c.ceva; if (c.jeito && JEITO[e]) f *= 1 + JEITO[e][0] * c.jeito[0] + JEITO[e][1] * c.jeito[1] + JEITO[e][2] * c.jeito[2]; return f; }
+export function fator(d, e, c) { let f = 1; if (c.prof !== undefined && d.prof !== undefined && c.chao) f *= cl(agua(e, Math.min(c.prof, c.chao), c.chao) / agua(e, Math.min(d.prof, c.chao), c.chao), .15, 6); if (c.ceva) f *= 1 + (SOBE[e] || 0) * c.ceva; if (c.recanto) f *= c.recanto(e); /* margem */ if (c.jeito && JEITO[e]) f *= 1 + JEITO[e][0] * c.jeito[0] + JEITO[e][1] * c.jeito[1] + JEITO[e][2] * c.jeito[2]; return f; }
 /** [[peixe, chance]] dos que existem no jogo (tem) e no lago (lago: { peixe: peso }, sem lista valem todos) */
 export function lista(d, { tem, lago } = {}) { const L = Object.entries(d.quem || { [d.especie]: 1 }).filter(([e, p]) => p > 0 && (!tem || tem(e))).map(([e, p]) => [e, p * (lago ? lago[e] ?? 0 : 1)]).filter(x => x[1] > 0); return L.length ? L : [[d.especie, 1]]; }
 export const tira = (L, R = Math.random) => { let r = R() * L.reduce((a, x) => a + x[1], 0); for (const [e, p] of L) if ((r -= p) <= 0) return e; return L[L.length - 1][0]; };

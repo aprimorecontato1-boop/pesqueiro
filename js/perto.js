@@ -2,6 +2,7 @@
 import * as THREE from './three.module.js';
 import { bin } from './pacote.js';
 import { G, fx, clamp, PARS } from './glob.js';
+import { margem as dAgua } from './terreno.js'; // natureza: metros até a água
 const TIPO = { Int8: Int8Array, Uint8: Uint8Array, Int16: Int16Array, Uint16: Uint16Array, Uint32: Uint32Array, Float32: Float32Array };
 // abre um arquivo com vários vetores (bytes em planos, valores em diferença; ver v4/py/p_pacote.py)
 function abre(buf) {
@@ -57,6 +58,7 @@ vec2 u2=mat2(.7648,.6442,-.6442,.7648)*p/3.1,u4=mat2(.8776,.4794,-.4794,.8776)*p
 float lar=texture2D(tMasc,p*vec2(.031,.043)+.37).g;vec3 LU=vec3(.3,.6,.1),g1=texture2D(tGra1,p/2.3).rgb,g2=texture2D(tGra2,u2).rgb,t1=vec3(.1),t2=t1,la=t1;vec2 nt=vec2(.5);float dt=1.;
 // as segundas camadas têm imagem menor: o detalhe fino vem da diferença entre a primeira nítida e ela mesma borrada
 float dg=dot(g1,LU)/max(dot(texture2D(tGra1,p/2.3,2.5).rgb,LU),.01); // terra e barro só são lidos onde existem: grama é quase todo o chão
+{float fa=texture2D(tNev,p*.23+.11).r*.6+texture2D(tNev,p*.81+.3).g*.4;m.r=max(m.r,smoothstep(.50,.72,fa)*.72);} // natureza: falhas de terra na grama
 if(m.r>.02){t1=texture2D(tTer1,p/2.2).rgb;dt=dot(t1,LU)/max(dot(texture2D(tTer1,p/2.2,2.5).rgb,LU),.01);t2=texture2D(tTer2,u4).rgb;nt=texture2D(nTer,p/2.2).xy;}
 if(m.b>.02)la=texture2D(tLama,u5).rgb;
 g2*=clamp(dg,.35,2.2);vec3 te=mix(t1,t2*clamp(dt,.4,2.),.3+.4*lar);
@@ -70,6 +72,8 @@ vec3 c=mix(g1,g2,m.g);
 c*=mix(1.,mac,.35);c=mix(c,te*mix(1.,mac,.18),m.r);c=mix(c,la,m.b);
 // o verde-esmeralda da foto puxa para oliva; manchas largas de seco e verde, menos na terra
 {float ex=max(c.g-c.r*1.12,0.);c.g-=ex*.50;c.r+=ex*.10;c*=mix(vLg.rgb,vec3(1.),max(m.r,m.b)*.8);}
+{vec2 q=p*8.5,id=floor(q);vec3 h=fract(sin(vec3(dot(id,vec2(12.71,31.17)),dot(id,vec2(26.95,18.33)),dot(id,vec2(41.92,37.19))))*4375.85);vec2 l=fract(q)-.5-(h.xy-.5)*.42;float an=h.z*6.283,ca=cos(an),sa=sin(an);l=vec2(ca*l.x+sa*l.y,ca*l.y-sa*l.x);float d=.15*(1.-l.x*l.x/.12)-abs(l.y),w=max(fwidth(q.x)+fwidth(q.y),.01);
+float fo=smoothstep(0.,w,d)*step(.60-.45*texture2D(tNev,p*.17+.6).g,fract(h.x*7.3+h.y*3.1))*smoothstep(.55,.12,w)*(1.-m.b);c=mix(c,mix(vec3(.105,.052,.020),vec3(.26,.165,.062),h.y)*(.75+.5*smoothstep(0.,.05,abs(l.y))),fo*.92);} // natureza: folha seca caída
 vec2 nd=mix(texture2D(nGra,p/2.3).xy,nt,m.r)*2.-1.;vec3 n0=nz(vN),n=nz(n0+vec3(nd.x,0.,-nd.y)*.95),nb=nz(mix(n0,n,.35));
 vec2 vv=texture2D(tSol,lu).rg;float v=uSolV>.5?vv.g:vv.r;v*=v;if(uSolV>.5)v*=mix(.74,1.,max(m.r,m.b)); /* g = com a sombra de cada tufo de capim (sol.js) */vec3 am=texture2D(tAmb,lu).rgb;am=ambi(am*am*4.);v*=sombraP(vGW);
 // sombra do puçá (aro com rede e cabo)
@@ -90,13 +94,13 @@ diffuseColor.rgb=(c+.010)*E*.3183+es;
 diffuseColor.a=(1.-smoothstep(18.,21.5,distance(vGW.xz,vec2(.9,-.3))))*(1.-smoothstep(16.4,17.4,vGW.z));
 #endif`);
     }, 'pertochao');
-    const op = mt(false), tr = mt(true), CX = 8, CY = 5;
+    const op = mt(false), tr = mt(true), CX = 5, CY = 5; /* natureza: eram 8 x 5 pedaços */
     for (let b = 0; b < CY; b++) for (let a = 0; a < CX; a++) {
       const i0 = Math.round(a / CX * (nx - 1)), i1 = Math.round((a + 1) / CX * (nx - 1)), j0 = Math.round(b / CY * (ny - 1)), j1 = Math.round((b + 1) / CY * (ny - 1)), I = new Uint16Array((i1 - i0) * (j1 - j0) * 6); let k = 0, lo = 9, hi = -9, far = 0, near = 99;
       for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) { const q = j * nx + i; I[k++] = q; I[k++] = q + 1; I[k++] = q + nx + 1; I[k++] = q; I[k++] = q + nx + 1; I[k++] = q + nx; }
       for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const y = H[j * nx + i] / 4000, d = Math.hypot(gx[i] - .9, -gy[j] + .3); lo = Math.min(lo, y); hi = Math.max(hi, y); far = Math.max(far, d); near = Math.min(near, d); }
       if (near > 21.5) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', aP); g.setAttribute('normal', aN); g.setIndex(new THREE.BufferAttribute(I, 1)); const mn = v3(gx[i0], lo, -gy[j1]), mx = v3(gx[i1], hi, -gy[j0]); g.boundingBox = new THREE.Box3(mn, mx); g.boundingSphere = g.boundingBox.getBoundingSphere(new THREE.Sphere());
-      const me = new THREE.Mesh(g, far > 18 || -gy[j0] > 16.1 ? tr : op); me.name = 'chao'; if (-gy[j1] > 2) me.layers.set(1); me.renderOrder = me.material === tr ? -5 : 0; grupo.add(me);
+      const me = new THREE.Mesh(g, far > 18 || -gy[j0] > 16.1 ? tr : op); me.name = 'chao'; { let mp = 99; for (let j = j0; j <= j1; j += 4) for (let i = i0; i <= i1; i += 4) mp = Math.min(mp, dAgua(gx[i], -gy[j])); if (-gy[j1] > 2 || mp > 1.2) me.layers.set(1); } /* natureza: chão longe da água não entra no reflexo */ me.renderOrder = me.material === tr ? -5 : 0; grupo.add(me);
     }
   }
   const cel1 = (e, x) => { let a = 0, b = e.length - 2; while (a < b) { const m = a + b + 1 >> 1; if (e[m] <= x) a = m; else b = m - 1; } return a; };
@@ -113,7 +117,7 @@ diffuseColor.a=(1.-smoothstep(18.,21.5,distance(vGW.xz,vec2(.9,-.3))))*(1.-smoot
     const P = [], I = [], J = []; for (let c = 0; c < 3; c++) { const b = P.length / 3; for (let r = 0; r < 3; r++) P.push(-1, r / 2, c, 1, r / 2, c); I.push(b, b + 1, b + 5, b, b + 5, b + 4); for (let r = 0; r < 2; r++) J.push(b + r * 2, b + r * 2 + 1, b + r * 2 + 3, b + r * 2, b + r * 2 + 3, b + r * 2 + 2); } I.push(...J); // 18 índices retos (longe) + 36 curvos (perto)
     const bp = new THREE.BufferAttribute(new Float32Array(P), 3), bi = new THREE.BufferAttribute(new Uint16Array(I), 1);
     const mt = verde({ uC: { value: uC }, tCap: { value: capim }, tSol: U.tSol, tAmb: U.tAmb }, `
-int c=int(iV+.5)*3+int(position.z+.5);vec4 A=uC[c*2],B=uC[c*2+1];float t=position.y,e=iG.x/80.,g=A.x+iG.y/255.*6.28318,d=uPasse>.5?1.:distance(cameraPosition.xz,iP.xz);
+int c=int(iV+.5)*3+int(position.z+.5);vec4 A=uC[c*2],B=uC[c*2+1];float t=position.y,e=iG.x/80.*(.60+.75*fract(iR*37.7+iG.y*.031)),g=A.x+iG.y/255.*6.28318,d=uPasse>.5?1.:distance(cameraPosition.xz,iP.xz);
 float f=clamp(4.2/(d+.8),.1,1.1),r0=min(1.45,inversesqrt(min(f,1.))),s=(1.-smoothstep(f*.82,f,iR))*(1.-smoothstep(19.5,22.,distance(iP.xz,vec2(.9,-.3))));
 vec3 di=vec3(cos(g),0.,-sin(g)),la=vec3(-sin(g),0.,-cos(g));float ic=min(A.y,.30+.34*A.y)*(.72+.62*t),h=mix(A.w,B.x,t);
 vec3 q=(la*(position.x*A.z*r0)+(di*sin(ic)*h+vec3(0.,cos(ic)*h,0.))*sqrt(r0))*e*s;q.xz+=(iG.zw-128.)/200.*q.y;
@@ -184,14 +188,14 @@ if(uMolhado>.002)diffuseColor.rgb+=(ceuM(re,vGW)*clamp(am.g/1.3,0.,1.)-ceu)*Fa*u
   const plantas = []; {
     const TOM = { jac: [1, 1, 1], peq: [1, 1, 1], ilha: [1, 1, 1], lu: [1, 1, 1], bu: [1, 1, 1], pal: [1, 1, 1] };
     // raminhos (ver v4/py/p_ramos.py): onde está cada um na imagem [x, y, largura, altura, tamanho do cartão] e, por planta, [tamanho de perto, quantidade]
-    const RAMO = {jac: [[0.01367, 0.61328, 0.42578, 0.31348, 0.85156, 0.62695], [0.5, 0.57129, 0.44238, 0.37988, 0.88477, 0.75977]], peq: [[0.00488, 0.31055, 0.23047, 0.11816, 0.92188, 0.47266], [0.25391, 0.30957, 0.22461, 0.11816, 0.89844, 0.47266]], ilha: [[0.50488, 0.29688, 0.23145, 0.12891, 0.92578, 0.51562], [0.75488, 0.28613, 0.23047, 0.13867, 0.92188, 0.55469]], lu: [[0.00488, 0.05762, 0.2334, 0.11035, 0.93359, 0.44141], [0.25488, 0.08789, 0.22559, 0.09375, 0.90234, 0.375]], bu: [[0.50488, 0.07324, 0.22559, 0.12012, 0.90234, 0.48047], [0.75488, 0.07812, 0.22363, 0.1123, 0.89453, 0.44922]]}, PALMA = [.02, 1 - 496 / 1024, .96], FOLHA = { jac: [1.4, .85], peq: [1.75, .95], ilha: [2.1, 1.1], lu: [2.2, 1.5], bu: [2.1, 1.3] };
+    const RAMO = {jac: [[0.01367, 0.61328, 0.42578, 0.31348, 0.85156, 0.62695], [0.5, 0.57129, 0.44238, 0.37988, 0.88477, 0.75977]], peq: [[0.00488, 0.31055, 0.23047, 0.11816, 0.92188, 0.47266], [0.25391, 0.30957, 0.22461, 0.11816, 0.89844, 0.47266]], ilha: [[0.50488, 0.29688, 0.23145, 0.12891, 0.92578, 0.51562], [0.75488, 0.28613, 0.23047, 0.13867, 0.92188, 0.55469]], lu: [[0.00488, 0.05762, 0.2334, 0.11035, 0.93359, 0.44141], [0.25488, 0.08789, 0.22559, 0.09375, 0.90234, 0.375]], bu: [[0.50488, 0.07324, 0.22559, 0.12012, 0.90234, 0.48047], [0.75488, 0.07812, 0.22363, 0.1123, 0.89453, 0.44922]]}, PALMA = [.02, 1 - 496 / 1024, .96], FOLHA = { jac: [1.4, .85], peq: [1.2, .95], ilha: [1.9, 1.1], lu: [1.45, 1.2], bu: [1.35, 1.1] /* natureza: folha das árvores pequenas em tamanho de folha */ };
     const XA = dA.cab, BL = new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1), BI = BL.clone().invert(), geoM = {}, rn = i => { const a = Math.sin(i * 127.1 + 11.7) * 43758.5453; return a - Math.floor(a); };
     const madeira = fx(new THREE.MeshBasicMaterial(), s => {
       Object.assign(s.uniforms, { tCas: { value: casca } }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aL,aK;varying vec3 vN,vL,vK;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvN=mat3(modelMatrix)*normal;vL=aL;vK=aK;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tCas;varying vec3 vN,vL,vK;' + MOLHA).replace('#include <map_fragment>', `
 vec3 n=nz(vN),w=pow(abs(n),vec3(6.));w/=w.x+w.y+w.z;vec3 p=vGW*.95;vec3 c=texture2D(tCas,p.zy).rgb*w.x+texture2D(tCas,p.xy).rgb*w.z+texture2D(tCas,p.xz).rgb*w.y;float lu=dot(c,vec3(.33));
-c*=vK*vK*4.;float v=uSolV>.5?solar1(vGW+n*.05):vL.x*vL.x,nl=max(dot(n,uSol),0.);vec2 a=vL.yz*vL.yz*4.;vec3 am=ambi(vec3(a.x,.97*a.x+.11*a.y,a.y));nl=clamp(nl+(lu-.05)*2.2*step(.01,nl),0.,1.);
-diffuseColor.rgb=c*.3183*(uSolC*v*nl*sombraP(vGW)+am*(1.15+4.2*lu));
+c*=max(vK*vK*4.,vec3(.62,.58,.52));float v=uSolV>.5?solar1(vGW+n*.05):vL.x*vL.x,nl=max(dot(n,uSol),0.);vec2 a=vL.yz*vL.yz*4.;vec3 am=ambi(vec3(a.x,.97*a.x+.11*a.y,a.y));nl=clamp(nl+(lu-.05)*2.2*step(.01,nl),0.,1.);
+diffuseColor.rgb=c*.3183*(uSolC*v*nl*sombraP(vGW)+(am+uCeu*vec3(.11,.095,.06))*(1.15+4.2*lu)); // natureza: galho no alto recebe um pouco de céu, a casca aparece
 if(uMolhado>.002){vec3 V=nz(cameraPosition-vGW);diffuseColor.rgb=diffuseColor.rgb*mix(vec3(1.),vec3(.60,.57,.55),uMolhado)+uMolhado*(.35+lu*9.)*(am*.318*(.03+.45*pow(max(1.-max(dot(n,V),0.),0.),5.))+uSolC*v*nl*.05*pow(max(dot(n,nz(V+uSol)),0.),22.));}`);
     }, 'pertocasca');
     const folha = un => verde({ tFol: { value: folhas }, ...un }, `
@@ -208,7 +212,7 @@ vec3 V=nz(cameraPosition-vGW),n0=nz(vNo);float ra=length(vRa);vec3 rd=vRa/max(ra
 float d=dot(n,uSol),dv=dot(n,V),v=vL.x*vL.x*vNu;vec2 a=vL.yz*vL.yz*4.;vec3 am=ambi(vec3(a.x,.97*a.x+.11*a.y,a.y))+uSolC*vec3(.008,.010,.004);
 // miolo e base escuros
 float fu=mix(.62,1.,smoothstep(.25,.95,ra))*mix(.72,1.,smoothstep(-.95,.25,vRa.y));
-float fr=max(d,0.),tr=max(-d,0.)*.62+.10+.55*pow(max(-dot(V,uSol),0.),3.);vec3 h=nz(V+uSol);
+float fr=max(d,0.),cs=max(-dot(V,uSol),0.),tr=max(-d,0.)*(.16+.50*cs*cs)+.05+.50*cs*cs*cs;c=mix(c,dot(c,vec3(.3,.6,.1))*vec3(1.02,1.10,.52),.42)*.86; /* natureza: a luz só atravessa a folha contra o sol; verde de mata, não de limão */vec3 h=nz(V+uSol);
 diffuseColor.rgb=.3183*(uSolC*v*mix(.75,1.,fu)*(c*.90*fr+c*vec3(1.12,1.08,.62)*tr)+am*fu*(c*1.75+.006))+uSolC*v*fr*pow(max(dot(n,h),0.),24.)*.012+am*.02*fu*pow(max(1.-abs(dv),0.),4.);
 if(uMolhado>.002)diffuseColor.rgb=diffuseColor.rgb*(1.-.20*uMolhado)+uMolhado*(uSolC*v*.09*pow(max(dot(n,h),0.),42.)+am*fu*.318*(.016+.20*pow(max(1.-abs(dv),0.),5.))*(.4+1.2*x.g));`, 'pertofolha');
     // o vértice da folha já sai em coordenadas do mundo
@@ -268,10 +272,15 @@ if(uMolhado>.002)diffuseColor.rgb=diffuseColor.rgb*(1.-.20*uMolhado)+uMolhado*(u
   };
   // folhas e moitas demais longe não aparecem: desenha menos, um pouco maiores. Decidido por câmera, na hora de desenhar (o reflexo usa menos).
   const cp = v3(), api = { grupo, piso, madeira, luzEm, colide, vazio, vao, naTabua: p => { p.x = clamp(p.x, DX0 + .09, DX1 - .09); p.z = Math.max(p.z, DZ0 + .1); return p; }, obstaculos, terreno, margem, qualidade: 1, memoriaMB: mem / 1048576, atualizar() {} }, qual = c => { cp.setFromMatrixPosition(c.matrixWorld); return cp.y < 0 ? api.qualidade * .22 : api.qualidade; };
-  for (const { m, g, n, cx, cz } of pedacos) m.onBeforeRender = (r, s, c) => { if (grupo.userData.capimCheio) { g.instanceCount = n; g.setDrawRange(0, 18); return; } /* sombra do sol baixo: todos os tufos */ const q = qual(c), d = Math.max(0, Math.hypot(cp.x - cx, cp.z - cz) - 2.83), f = clamp(4.2 / (d + .8), .1, 1); g.instanceCount = Math.max(1, Math.ceil(n * f * q)); if (d < 2 && q > .5) g.setDrawRange(18, 36); else g.setDrawRange(0, 18); };
+  for (const { m, g, n, cx, cz } of pedacos) m.onBeforeRender = (r, s, c) => { if (grupo.userData.capimCheio) { g.instanceCount = n; g.setDrawRange(0, 18); return; } /* sombra do sol baixo: todos os tufos */ const q = qual(c); if (cp.y < 0 && dAgua(cx, cz) > 3.2) { g.instanceCount = 0; return; } /* natureza: nem o capim */ const d = Math.max(0, Math.hypot(cp.x - cx, cp.z - cz) - 2.83), f = clamp(4.2 / (d + .8), .1, 1); g.instanceCount = Math.max(1, Math.ceil(n * f * q)); if (d < 2 && q > .5) g.setDrawRange(18, 36); else g.setDrawRange(0, 18); };
   // galhos finos: só no quadro principal e de perto
   for (const a of plantas) if (a.n) a.mw.onBeforeRender = (r, s, c) => { const q = qual(c), m = dA.cab.mod[a.p.k], tudo = a.mw.geometry.index.count; a.mw.geometry.setDrawRange(0, m.tr && (q < .5 * api.qualidade || a.ct.distanceTo(cp) > 24) ? m.tr * 3 : tudo); };
   for (const a of plantas) if (a.n) a.mf.onBeforeRender = (r, s, c) => { const q = qual(c), d = Math.max(1, a.ct.distanceTo(cp) - a.r * .55), to = a.area * a.fo[1], S = a.fo[0] * Math.sqrt(clamp(d / 6.5, 1, 2.4) / Math.min(1, q * 1.6)), nd = Math.min(a.n, to * Math.min(1, api.qualidade) / (S * S)); a.un.uF.value = nd / a.tot * (nd >= a.n ? 1.17 : 1); a.un.uS.value = Math.min(3.4, Math.max(S, Math.sqrt(to / nd))); a.mf.geometry.setDrawRange(0, Math.ceil(nd) * 6); a.mf.material.uniformsNeedUpdate = true; };
+  // natureza: a esfera em volta da árvore grande pega a câmera mesmo quando a copa está toda atrás dela. Aqui a copa vira blocos de 1,5 m; sem bloco nenhum na tela, folha e tronco não são desenhados.
+  { const fr = new THREE.Frustum(), m4 = new THREE.Matrix4(), es = new THREE.Sphere(new THREE.Vector3(), 1.95), q3 = v3();
+    for (const a of plantas) if (a.n) { const cel = new Map(); for (const [o, pas] of [[a.mf, 8], [a.mw, 5]]) { const P = o.geometry.attributes.position; for (let i = 0; i < P.count; i += pas) { q3.fromBufferAttribute(P, i).applyMatrix4(o.matrix); const c = [q3.x, q3.y, q3.z].map(v => Math.floor(v / 1.5)), k = c.join(); if (!cel.has(k)) cel.set(k, c.map(v => (v + .5) * 1.5)); } }
+      const cs = [...cel.values()], some = c => { if (!c.isPerspectiveCamera) return false; fr.setFromProjectionMatrix(m4.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)); for (const [x, y, z] of cs) { es.center.set(x, y, z); if (fr.intersectsSphere(es)) return false; } return true; };
+      for (const o of [a.mf, a.mw]) { const antes = o.onBeforeRender; o.onBeforeRender = (r, sc, c) => { if (some(c)) o.geometry.setDrawRange(0, 0); else antes(r, sc, c); }; } } }
   api.luzChao = { tSol: U.tSol, tAmb: U.tAmb, tSolP: U.tSolP }; api.casca = casca; // estrutura, cerca
   return api;
 }

@@ -1,0 +1,13 @@
+// BONÉ do pescador reencaixado na cabeça nova (malha e desenho do boné que já existe no jogo). 1 desenho, só quando está na cabeça.
+//   const b = await criaBone({ THREE, fx, bin, base, esq, fios })   b.poe(true|false): mostra o boné e deita o cabelo por baixo; b.cor(THREE.Color)
+import { sombraPerto } from './pele_mat.js';
+export async function criaBone({ THREE, fx, bin, base, esq, fios }) {
+  const b = await bin(base + 'bone.json'), n4 = new Uint32Array(b, 0, 1)[0], h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n4))), o = 4 + n4, n = h.pontos, g = new THREE.BufferGeometry(), d = new Uint16Array(b, o + h.pos, n * 4), p = new Float32Array(n * 3); for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) p[i * 3 + j] = d[i * 4 + j] / 65535 * h.esc[j] + h.min[j];
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(b, o + h.nor, n * 4), 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(new Uint16Array(b, o + h.uv, n * 2), 2, true)); g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(b, o + h.oi, n * 4), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(new Uint8Array(b, o + h.op, n * 4), 4, true)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(b, o + h.ind, h.indices), 1));
+  const tl = new THREE.TextureLoader(), cor = await tl.loadAsync(base + 'bone.webp'), nor = await tl.loadAsync(base + 'bone_n.webp'); cor.colorSpace = THREE.SRGBColorSpace; cor.anisotropy = 4;
+  const m = fx(new THREE.MeshStandardMaterial({ map: cor, roughness: .9, metalness: 0, side: THREE.DoubleSide }), s => { s.uniforms.tNor = { value: nor }; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tNor;vec4 gN4;').replace('#include <map_fragment>', '#include <map_fragment>\ngN4=texture2D(tNor,vMapUv);')
+    .replace('#include <normal_fragment_maps>', '{vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 a=dFdx(vMapUv),b=dFdy(vMapUv);vec3 p1=cross(q1,normal),p0=cross(normal,q0),t=p1*a.x+p0*b.x,v=p1*a.y+p0*b.y;float d=max(dot(t,t),dot(v,v));if(d>1e-14)normal=normalize(normal+(t*(gN4.x*2.-1.)+v*(gN4.y*2.-1.))*inversesqrt(d)*.8);}').replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=gN4.a;reflectedLight.indirectSpecular*=gN4.a*.5;'); }, 'bonePescador');
+  sombraPerto(m, 'geometryNormal', .02, .0022);
+  const x = new THREE.SkinnedMesh(g, m); x.frustumCulled = false; x.visible = false; x.bind(esq, new THREE.Matrix4()); if (fios) fios.linha(h.linha[0], h.linha[1]);
+  return { malha: x, linha: h.linha, cor: c => m.color.copy(c), poe: v => { x.visible = !!v; if (fios) fios.bone(v ? 1 : 0); } };
+}

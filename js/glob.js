@@ -38,7 +38,7 @@ float solar1(vec3 w){vec3 s=(mSs*vec4(w,1.)).xyz;return s.x<.003||s.y<.003||s.x>
 export const AMBI = `uniform vec3 uAmb,uPiso,uPe[2];
 // sola do pé encostada no chão tapa o céu
 float pe(vec3 w){vec3 a=(w-uPe[0])*vec3(9.,5.,9.),b=(w-uPe[1])*vec3(9.,5.,9.);float k=dot(a,a),l=dot(b,b);if(min(k,l)>7.)return 1.;return (1.-.62*exp(-k))*(1.-.62*exp(-l));}
-vec3 ambi(vec3 a){float q=max(1.-a.g*.6,0.);return (a+uPiso*q*q*q)*uAmb;}
+vec3 ambi(vec3 a){float q=max(1.-a.g*.6,0.);return (a*1.22+uPiso*2.3*q*q*q)*uAmb; /* natureza: sombra de perto mais aberta */}
 `;
 export const NEVOA = `uniform vec3 uNv,uNvC;uniform sampler2D tNev;uniform float uNevoa,uChuva;
 float nevoa(vec3 w){vec3 c=cameraPosition,d=w-c;float l=length(d);if(l<4.)return 0.;float a=max(w.y,0.),b=abs(c.y),H=uNv.y,k=(a-b)/H;float m=exp(-b/H)*(abs(k)<.02?1.-k*.5:(1.-exp(-k))/k);

@@ -1,0 +1,18 @@
+// Peixe que fica na margem: em que recanto a isca caiu e quanto isso muda a chance e a espera de cada peixe. Só conta, não desenha nada.
+/* Os recantos vêm de js/recantos.js: RECANTOS = [{ x, z, raio, tipo }], em metros do mundo. Sem o arquivo, nada muda.
+   peso: vezes a chance da isca (1 = igual). espera: vezes o tempo. TODOS os números são estimativa do jogo; o que tem fonte está em PESQUISA_RECANTOS.md. */
+export const FOLGA = 1.5; // a isca cai ao lado da planta: a influência some 1,5 m depois da borda
+export const TIPOS = {
+  galhada: { onde: 'na galhada', peso: { tucunare: 2.2, piau: 1.5, pirarara: 1.4, tilapia: 1.2, matrinxa: 1.1, carpa: .8, cabecuda: .7, dourado: .5 }, espera: { tucunare: .7, piau: .85, pirarara: .85, dourado: 1.2 } },
+  taboa: { onde: 'perto da taboa', peso: { tilapia: 1.9, capim: 1.8, carpa: 1.6, tucunare: 1.3, piau: 1.2, tambaqui: .8, tambacu: .8, cabecuda: .6, dourado: .4 }, espera: { tilapia: .75, capim: .75, carpa: .8, tucunare: .9, dourado: 1.2 } },
+  aguape: { onde: 'perto do aguapé', peso: { tilapia: 1.7, capim: 1.5, tambaqui: 1.3, pacu: 1.3, tucunare: 1.3, pirarucu: 1.2, dourado: .4 }, espera: { tilapia: .8, capim: .85, tambaqui: .9, pacu: .9, tucunare: .9, dourado: 1.2 } },
+  vitoria: { onde: 'perto da vitória-régia', peso: { pirarucu: 1.7, tucunare: 1.6, tambaqui: 1.4, matrinxa: 1.3, pacu: 1.3, tilapia: 1.3, pirarara: 1.2, dourado: .5 }, espera: { pirarucu: .75, tucunare: .8, tambaqui: .85, matrinxa: .9, pacu: .9, dourado: 1.2 } },
+  aberto: { onde: '', peso: { dourado: 1.3 }, espera: { dourado: .85 } } }; // longe de toda planta
+const suave = x => { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); };
+/** o recanto que manda neste ponto: { tipo, k } com k de 0 a 1, ou null */
+export function onde(L, x, z) { if (!L || !L.length) return null; let m = 1e9, tipo = ''; for (const r of L) { if (!TIPOS[r.tipo]) continue; const d = Math.hypot(x - r.x, z - r.z) - r.raio; if (d < m) { m = d; tipo = r.tipo; } } if (!tipo) return null; if (m < FOLGA) return { tipo, k: suave(1 - m / FOLGA) }; const k = suave((m - 4) / 4); return k > 0 ? { tipo: 'aberto', k } : null; }
+const vezes = (v, k) => 1 + ((v ?? 1) - 1) * k;
+export const peso = (o, e) => o ? vezes(TIPOS[o.tipo].peso[e], o.k) : 1;
+export const espera = (o, e) => o ? vezes(TIPOS[o.tipo].espera[e], o.k) : 1;
+/** frase curta: só fala dos peixes que esta isca chama. Fora de recanto, nada */
+export function frase(o, L, nome) { if (!o || o.tipo === 'aberto' || o.k < .35) return ''; const N = L.map(([e, p]) => [e, p * peso(o, e), peso(o, e)]).filter(x => x[2] > 1.15).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => nome(x[0]).toLowerCase()), l = 'A isca caiu ' + TIPOS[o.tipo].onde; return N.length ? `${l}. Bom para ${N.join(' e ')}` : l; }

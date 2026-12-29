@@ -25,14 +25,16 @@ async function inicio() {
   await passo('pesca', 'pescador', async () => (await import('./pescaria.js')).criarPescaria({ ...a, ...P, painel: $('#painel') }), .92);
   P.tv = (await import('./tv.js')).criarTV({ painel: $('#painel'), P: window.T.P, estado: () => P.pesca.estado() }); // modo TV
   await passo('margem', 'beira', async () => { try { return await (await import('./margem.js')).criarMargem({ ...a, ...P }); } catch (e) { console.warn('sem beira', e); return null; } }, .93); { const h = op.get('hora') || ABRE; mudaClima(h, true); passaClima(.01); P.solBaixo.comeca(); mudaClima(h, true); } /* a sombra do sol baixo se faz aqui, atrás da barra; a segunda chamada é para clima.js acertar a luz do pescador */ // beira: faixa molhada, pedras, mato alto, taboa, aguapé
+  await passo('enseadas', 'enseadas', async () => { if (op.has('semenseadas')) return null; try { return (await import('./enseadas.js')).criarEnseadas({ ...a, ...P }); } catch (e) { console.warn('sem enseadas', e); return null; } }, .932); // natureza: vitória-régia, aguapé, taboa e galho caído
   await passo('vida', 'bichos', async () => { try { return await (await import('./vida.js')).criarVida({ ...a, ...P }); } catch (e) { console.warn('sem bichos', e); return null; } }, .935);
+  try { P.leveza = (await import('./leveza.js')).criarLeveza({ N, op, ...P, pescador: () => { const g = window.T && T.corpo && T.corpo.grupo; let n = 0; g && g.traverseVisible(o => { const q = o.isMesh && o.geometry, i = q && (q.index || q.attributes.position); if (i) n += Math.min(i.count, q.drawRange.count) / 3; }); return n; } }); } catch (e) { console.warn('sem leveza', e); } // natureza: teto de triângulos
   await N.aquece(cena, cam); barra(1); roda = true; if (!FLUXO) requestAnimationFrame(quadro);
 }
 let ant = 0, t = 0; const passoFixo = +op.get('passo') || 0;
 function quadro(agora) {
   requestAnimationFrame(quadro); if (parado || !roda && !(FLUXO && FLUXO.naCabana())) { ant = agora; return; } const real = ant ? (agora - ant) / 1000 : 1 / 60; ant = agora; const dt = passoFixo || Math.min(.05, real); if (FLUXO && FLUXO.naCabana()) { FLUXO.quadro(dt); return; } avanca(dt); if (!passoFixo) { N.ritmo(real); grava.anota(real); }
 }
-function avanca(dt) { t += dt; G.uT.value = t; P.pesca.atualizar(dt, t); P.tv && P.tv.atualizar(); P.perto.atualizar(dt, t); P.longe.atualizar(dt, t); P.agua.atualizar(dt, t); P.solBaixo.atualizar(dt); pisa(); N.escuro = tempo.esc; olha(dt); N.quadro(cena, cam, P.agua.refletir); }
+function avanca(dt) { t += dt; G.uT.value = t; P.pesca.atualizar(dt, t); P.tv && P.tv.atualizar(); P.perto.atualizar(dt, t); P.longe.atualizar(dt, t); P.agua.atualizar(dt, t); P.solBaixo.atualizar(dt); pisa(); N.escuro = tempo.esc; olha(dt); N.quadro(cena, cam, P.agua.refletir); P.leveza && P.leveza.atualizar(dt); }
 // onde estão as solas dos pés, para o contato no chão
 function pisa() { const c = window.T && window.T.corpo, s = c && c.pessoa; if (!s || !s.i) return; const h = c.rumo || 0, S = Math.sin(h), Q = Math.cos(h); ['peL', 'peR'].forEach((n, k) => { const p = s.p[s.i[n]]; if (p) G.uPe.value[k].set(c.pos.x - p.x * Q + (p.z + .07) * S, c.pos.y + p.y - .08, c.pos.z - p.x * S - (p.z + .07) * Q); }); }
 // o olho se acostuma: abre na sombra da mata, fecha no claro
