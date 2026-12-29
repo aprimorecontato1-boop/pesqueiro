@@ -1,7 +1,7 @@
 // Botão de pausa no lago: para o jogo inteiro (peixe, linha, som) e abre os ajustes. Fica fora do painel da pesca, então vale também no meio da briga.
 import { NOMES, modoNit, proxNit } from './nitidez.js';
-import { climaAgora } from './glob.js';
-const TEMPOS = { sol: 'Sol', tarde: 'Fim de tarde', nevoa: 'Névoa', chuva: 'Chuva' }, VB = 'pesqueiro.vibra', le = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, poe = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* sem guardar */ } };
+import { climaAgora, auto } from './glob.js';
+const TEMPOS = { auto: 'Automático', solchuva: 'Chuva com sol', noite: 'Noite', garoa: 'Garoa', temporal: 'Temporal', sol: 'Sol', tarde: 'Fim de tarde', nevoa: 'Névoa', chuva: 'Chuva' }, VB = 'pesqueiro.vibra', le = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, poe = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* sem guardar */ } };
 export function criarPausa({ FLUXO }) {
   const PV = window.PV, T = window.T, painel = document.querySelector('#painel'), H = document.documentElement, O = { on: false };
   const bt = document.createElement('button'); bt.id = 'bt-pausa'; bt.setAttribute('aria-label', 'Pausar e abrir configurações'); bt.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 5v14M15.500 5v14"/></svg>';
@@ -10,7 +10,7 @@ export function criarPausa({ FLUXO }) {
   document.body.append(bt, cx); const $ = s => cx.querySelector(s), linha = a => $(`[data-a=${a}]`), diz = (a, v) => { linha(a).querySelector('b').textContent = v; };
   const mudo = () => painel.querySelector('.p-som').classList.contains('mudo'), livre = () => !!(FLUXO && PV.P.pesca.livre()), eco = () => typeof PV.economia === 'function';
   function mostra() {
-    diz('som', mudo() ? 'Desligado' : 'Ligado'); diz('tempo', TEMPOS[climaAgora()] || 'Sol'); diz('nit', NOMES[modoNit()]); diz('vib', le(VB) === '0' ? 'Desligada' : 'Ligada'); linha('eco').hidden = !eco(); if (eco()) diz('eco', PV.economia() ? 'Ligada' : 'Desligada');
+    diz('som', mudo() ? 'Desligado' : 'Ligado'); diz('tempo', TEMPOS[auto.on ? auto.modo : climaAgora()] || 'Sol'); diz('nit', NOMES[modoNit()]); diz('vib', le(VB) === '0' ? 'Desligada' : 'Ligada'); linha('eco').hidden = !eco(); if (eco()) diz('eco', PV.economia() ? 'Ligada' : 'Desligada');
     $('.nota').textContent = modoNit() === 'max' ? 'A nitidez máxima esquenta e gasta mais bateria.' : ''; $('.sai').hidden = !FLUXO; $('.sai').disabled = !livre(); $('.q').textContent = !FLUXO || livre() ? '' : 'Para voltar à cabana, termine a pesca ou recolha a linha.';
   }
   O.liga = v => { if (v === O.on || v && (!PV.pronto || FLUXO && FLUXO.naCabana())) return; O.on = v; cx.hidden = !v; PV.para(v); T.som.pausar(v); if (v) { mostra(); $('.ir').focus({ preventScroll: true }); } ve(); };

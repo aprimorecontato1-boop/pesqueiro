@@ -21,7 +21,7 @@ vec2 so=uSol.xz/max(length(uSol.xz),.001);float k=dot(so,fr),l=dot(so,ri);if(ex.
 float vis=clamp(lz.x+dot(lz.yz*2.-1.,so),.02,1.);vis=mix(vis,lz.w,smoothstep(.5,1.,uSol.y))*smoothstep(-.04,.06,uSol.y);vP.w+=max(uSol.y-.5,0.)*.9;float tom=ex.y*2.;vP*=pow(vis,.62)*uMataS*tom*nuvem(b.xz);vA=uMata*(.10+.90*lz.w)*tom;
 vec3 dv=p-cameraPosition;float d=length(dv);dv/=d;float su=max(dot(dv,uSol),0.);su*=su;vec3 ca=uFogC*vec3(.92,1.,1.06)+uSolC*(.006*su+.020*su*su*su*su);float q=1.-exp(-max(d-20.,0.)*uArD*(1.+uFech)*(1.-.45*max(uChuva,min(uNevoa*2.,1.))));if(uNevoa>.004){float n=nevoa(p);ca=mix(ca*q,nevoaC(dv),n)/max(q*(1.-n)+n,.0001);q=q*(1.-n)+n;}vAr=ca*q;vF=1.-q;
 gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-    fragmentShader: `varying vec2 vU;varying vec4 vP;varying vec3 vA,vAr;varying float vF;uniform sampler2D tM,tL;uniform float uDes;uniform vec3 uSolC;void main(){float v=uDes*3.-.5;vec4 t=texture2D(tM,vU,v);if(t.a<.01)discard;vec4 l=texture2D(tL,vU,v);l*=l;vec3 c=t.rgb*t.rgb*${M.esc.toFixed(2)};c*=uSolC*.3183*dot(l,vP)+vA*l.a;gl_FragColor=vec4((c*vF+vAr)*t.a,t.a);}` }));
+    fragmentShader: `varying vec2 vU;varying vec4 vP;varying vec3 vA,vAr;varying float vF;uniform sampler2D tM,tL;uniform float uDes;uniform vec3 uSolC;void main(){float v=uDes*3.-.5;vec4 t=texture2D(tM,vU,v);if(t.a<.01)discard;vec4 l=texture2D(tL,vU,v);l*=l;vec3 c=t.rgb*t.rgb*${M.esc.toFixed(2)};c*=uSolC*.3183*dot(l,vP)+vA*l.a;{float pk=max(c.r,max(c.g,c.b));c/=1.+max(pk-.24,0.)*1.7*smoothstep(4.2,2.2,uSolC.z);} /* sol rente: flor clara não estoura */gl_FragColor=vec4((c*vF+vAr)*t.a,t.a);}` }));
   m.name = 'mata nova'; m.frustumCulled = false; m.renderOrder = -19; return m;
 }
 // a fileira de guarda-sóis iguais da outra margem vira três, separados e desbotados

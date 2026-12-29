@@ -113,7 +113,7 @@ vec4 c=bindMatrix*vec4(aCor.xyz,1.);vec4 k=boneMatX*c*skinWeight.x+boneMatY*c*sk
     for (const s of 'LR') { const k = s === 'L' ? 1 : -1, iL = s === 'L' ? 0 : 1, F = carga[s];
       const j1 = junta('braco' + s, 'ante' + s), d1 = clamp(j1 / 2.3), alto = clamp((a.y + .75) / 1.4); a.negate(); plano(iL, .014, ss(.5, 1.3, j1), .30, .12);
       const e = c.copy(ps.dir['braco' + s]).applyQuaternion(ps.o('braco' + s)).applyQuaternion(q), sobe = clamp((e.y + .72) / 1.5), fren = clamp(e.z), cruza = clamp(-e.x * k + .25), eg = C.abdu[s] = sobe; // braço visto do tórax
-      (s === 'L' ? U.uMuL : U.uMuR).value.set(.0085 * d1 * d1 + .0075 * F * (.4 + .6 * d1), .0066 * F + .0018 * d1, .0115 * ss(.5, 1.9, j1), .0085 * alto + .004 * F); U.uSobe.value[s === 'L' ? 'x' : 'y'] = .020 * ss(.3, 1.9, j1);
+      (s === 'L' ? U.uMuL : U.uMuR).value.set(.0105 * d1 * d1 + .0075 * F * (.4 + .6 * d1), .0066 * F + .0042 * d1, .0115 * ss(.5, 1.9, j1), .0085 * alto + .004 * F); U.uSobe.value[s === 'L' ? 'x' : 'y'] = .020 * ss(.3, 1.9, j1);
       /* tronco deitado de lado: o ombro de cima cede e o trapézio achata, senão vira corcova. Em pé vale zero; com o braço erguido também */
       d.set(k, 0, 0).applyQuaternion(ps.o('peito')); C.cede[s] = PO.cede * E * .045 * ss(.22, .62, d.y) * ss(.62, .30, sobe); U.uCed.value[s === 'L' ? 'x' : 'y'] = C.cede[s];
       U.uEs.value[iL].set(k * (.020 * sobe + .012 * fren), .026 * sobe, 0);

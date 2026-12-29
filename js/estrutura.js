@@ -85,6 +85,6 @@ if(vK.y>1.5&&vK.y<2.5)diffuseColor.rgb=c*(.35+vec3(5.2,3.3,1.5)*uLam);`);
   const teto = perto.teto = (x, z) => { const a = Math.abs(x - qx), b = Math.abs(z - qz); if (a < qXm && b < qSm) return qY + qCai * (qSm - b); for (const [sx, sz, r, y] of X.somb) { const c = Math.cos(r), s = Math.sin(r), u = (x - sx) * c + (z - sz) * s, w = (x - sx) * s - (z - sz) * c; if (Math.abs(u) < 1.17 && Math.abs(w) < 1.17) return y; } return Infinity; };
   /** 0 a 1: quanto o ponto está protegido da chuva */
   perto.coberto = (x, z) => teto(x, z) < 99 ? 1 : 0;
-  const api = { grupo, assentos, teto, naLaje, pecas, qualidade: 1, memoriaMB: mem / 1048576, atualizar() { uLam.value = clamp(1.05 - G.uBr.value) * 1.2; goteira.visible = (G.uGoteja || G.uChuva).value > .01; /* chuva.js: pinga mais um pouco depois que a chuva para */ } };
+  const api = { grupo, lampada: uLuzP.value, assentos, teto, naLaje, pecas, qualidade: 1, memoriaMB: mem / 1048576, atualizar() { uLam.value = clamp(1.05 - G.uBr.value) * 1.2; goteira.visible = (G.uGoteja || G.uChuva).value > .01; /* chuva.js: pinga mais um pouco depois que a chuva para */ } };
   const at = perto.atualizar; perto.atualizar = (dt, t) => { at(dt, t); api.atualizar(); }; return api;
 }

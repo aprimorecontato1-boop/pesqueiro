@@ -60,7 +60,7 @@
 .p-isca{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:12px;padding:6px 13px 7px!important;text-align:left}
 .p-isca b{display:block;font:600 20px/1 var(--cond)}.p-isca small{display:block;font:500 13px/1.1 Barlow,sans-serif;color:#d9d8ca;margin-top:2px}
 .p-topo svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
-.p-clima{width:44px;display:grid;place-items:center}.p-clima[hidden]{display:none}.p-clima .sol,.p-clima .tarde,.p-clima .nevoa,.p-clima .chuva{display:none}.p-clima[data-c=sol] .sol,.p-clima[data-c=tarde] .tarde,.p-clima[data-c=nevoa] .nevoa,.p-clima[data-c=chuva] .chuva{display:inline}
+.p-clima{width:44px;display:grid;place-items:center}.p-clima[hidden]{display:none}.p-clima .auto,.p-clima .noite,.p-clima .sol,.p-clima .tarde,.p-clima .nevoa,.p-clima .chuva{display:none}.p-clima[data-c=auto] .auto,.p-clima[data-c=noite] .noite,.p-clima[data-c=sol] .sol,.p-clima[data-c=tarde] .tarde,.p-clima[data-c=nevoa] .nevoa,.p-clima[data-c=chuva] .chuva{display:inline}
 .p-som{width:44px;display:grid;place-items:center}.p-som .x{display:none}.p-som.mudo .o{display:none}.p-som.mudo .x{display:inline}
 
 /* resultado: uma faixa embaixo, o peixe fica livre */

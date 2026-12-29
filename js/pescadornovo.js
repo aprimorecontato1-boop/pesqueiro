@@ -35,14 +35,38 @@ async function malhaRoupa() {
   g.boundingSphere = new THREE.Sphere(new V3(0, 1, 0), 2.2);
   const dob = p.f0 === undefined ? null : new Uint8Array(ab, o + p.dob, n * 2); if (dob) for (let k = 0; k < 4; k++) g.setAttribute('aF' + k, i16('f' + k)); // as quatro formas de cada dobra (axila, cotovelo, quadril, joelho); na camisa saíram de pano simulado em cima do corpo, e o quarto número inclina a normal
   // a pele do peito usa os mesmos pontos, com outra lista de triângulos e o material de pele
-  const peito = () => { if (!nP) return null; const q = new THREE.BufferGeometry(); for (const k in g.attributes) q.setAttribute(k, g.attributes[k]); q.setIndex(new A(new Uint16Array(ab, o + p.ind + nR * 2, nP), 1)); q.boundingSphere = g.boundingSphere; return q; };
+  const peito = () => { if (!nP) return null; const q = new THREE.BufferGeometry(); for (const k in g.attributes) q.setAttribute(k, g.attributes[k]); { const I = new Uint16Array(ab, o + p.ind + nR * 2, nP), fica = [], coberto = i => Math.abs(f[i * 3]) > (f[i * 3 + 1] < 1.46 ? .112 : .118); for (let i = 0; i < nP; i += 3) if (!(coberto(I[i]) && coberto(I[i + 1]) && coberto(I[i + 2]))) fica.push(I[i], I[i + 1], I[i + 2]); q.setIndex(new A(new Uint16Array(fica), 1)); } q.boundingSphere = g.boundingSphere; return q; };
   return { g, dob, peito, nomes: p.pecas.map(q => q[0]), mostra: (nome, sim) => { fora[sim ? 'delete' : 'add'](nome); monta(); } };
 }
-const tecido = (cor, rel, uRm, trama) => fx(new THREE.MeshStandardMaterial({ map: cor, roughness: 1, metalness: 0, side: THREE.DoubleSide }), s => { Object.assign(s.uniforms, { tRel: { value: rel }, tTra: { value: trama }, uRm });
-  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tRel,tTra;uniform float uRm;uniform vec2 uAlagado;vec3 gR,gTr;float gMo;')
+/* dobra que nasce com a junta: dois relevos tirados de pano simulado (dobra_a = cotovelo, joelho, quadril e tronco curvado; dobra_b = braço erguido) entram pela flexão de cada junta. uDob: cotovelo L, R, joelho L, R; uDoq: quadril L, R, curva, -; uDor: braço erguido L, R; uBal: atraso da sobra de pano em cima do cinto */
+const DOBRA = { uDob: { value: new THREE.Vector4() }, uDoq: { value: new THREE.Vector4() }, uDor: { value: new THREE.Vector2() }, uBal: { value: new V3() } };
+const tecido = (cor, rel, uRm, trama, da, db, ps) => fx(new THREE.MeshStandardMaterial({ map: cor, roughness: 1, metalness: 0, side: THREE.DoubleSide }), s => { s.fragmentShader = s.fragmentShader.replace('#include <aomap_fragment>', '#include <aomap_fragment>\n{float b=1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.);reflectedLight.indirectDiffuse*=1.10+.95*b*b*b;}'); Object.assign(s.uniforms, { tRel: { value: rel }, tTra: { value: trama }, uRm });
+  if (da && db) { const v = q => `vec3(${q.toArray().map(x => x.toFixed(5))})`, J = k => ps.J[ps.i[k]], E = ps.medida ? ps.medida.s : 1, e = x => (x * E).toFixed(4); Object.assign(s.uniforms, DOBRA, { tDoA: { value: da }, tDoB: { value: db } });
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+#define BRA_L ${v(J('bracoL'))}
+#define BRA_R ${v(J('bracoR'))}
+#define DIR_L ${v(ps.dir.bracoL)}
+#define DIR_R ${v(ps.dir.bracoR)}
+#define CORTE ${e(.985)}
+#define RAIO ${e(.125)}`);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec4 uDob,uDoq;uniform vec2 uDor;uniform vec3 uBal;varying vec2 vDob;varying vec3 vP0,vN0;').replace('#include <begin_vertex>', `#include <begin_vertex>
+vP0=position;vN0=normal;{bool l=position.x>0.;if(position.y<${e(.985)})vDob=vec2(mix(l?uDob.z:uDob.w,l?uDoq.x:uDoq.y,smoothstep(${e(.62)},${e(.78)},position.y)),0.);
+else{vec3 d=l?${v(ps.dir.bracoL)}:${v(ps.dir.bracoR)},r=position-(l?${v(J('bracoL'))}:${v(J('bracoR'))});float u=dot(r,d);vDob=vec2(mix(uDoq.z,l?uDob.x:uDob.y,smoothstep(${(ps.lbL * .25).toFixed(4)},${(ps.lbL * .55).toFixed(4)},u)*smoothstep(${e(.14)},${e(.105)},length(r-d*u))),mix(max(uDor.x,uDor.y),l?uDor.x:uDor.y,smoothstep(0.,${e(.08)},abs(position.x))));
+transformed+=uBal*(smoothstep(${e(1.0)},${e(1.05)},position.y)*smoothstep(${e(1.22)},${e(1.09)},position.y)*smoothstep(${e(.27)},${e(.22)},abs(position.x)));}}`); }
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', (da && db ? '#define COM_DOBRA\n' : '') + '#include <common>\n#ifdef COM_DOBRA\nuniform sampler2D tDoA,tDoB;varying vec2 vDob;varying vec3 vP0,vN0;\n#endif\nuniform sampler2D tRel,tTra;uniform float uRm;uniform vec2 uAlagado;vec3 gR,gTr;float gMo;')
     // molhado: primeiro os ombros, depois o resto; no peixe gigante, até onde ele entrou na água (mesma regra da roupa de antes)
     .replace('#include <map_fragment>', `#include <map_fragment>
-gR=texture2D(tRel,vMapUv).xyz;{float w=smoothstep(.95,.985,gR.z);gTr=vec3((texture2D(tTra,vMapUv*29.).xyz-.5)*w);diffuseColor.rgb*=1.+.8*gTr.z;gR.z=mix(gR.z,.96,w);}gMo=clamp(uRm*1.75-.375*(1.-inverseTransformDirection(normalize(vNormal),viewMatrix).y),0.,1.);if(uAlagado.y>0.)gMo=max(gMo,uAlagado.y*(1.-smoothstep(uAlagado.x+.02,uAlagado.x+.16,vGW.y-.12*(gR.x-.5))));
+gR=texture2D(tRel,vMapUv).xyz;{float w=smoothstep(.95,.985,gR.z);
+#ifdef COM_DOBRA
+{vec3 r=vP0-(vP0.x>0.?BRA_L:BRA_R),d=vP0.x>0.?DIR_L:DIR_R;float u=dot(r,d);vec3 e=vec3(d.y,-d.x,0.);bool m=vP0.y>CORTE&&u>0.&&length(r-d*u)<RAIO;vec2 a=m?vec2(dot(r,e),u):vP0.xy,b=m?vec2(vP0.z,u):vP0.zy;float f=vN0.z*vN0.z,l=m?dot(vN0,e):vN0.x;gTr=(mix(texture2D(tTra,b*21.),texture2D(tTra,a*21.),smoothstep(.35,.65,f/(f+l*l+1e-4))).xyz-.5)*w;}
+#else
+gTr=vec3((texture2D(tTra,vMapUv*29.).xyz-.5)*w);
+#endif
+diffuseColor.rgb*=1.+.8*gTr.z;
+#ifdef COM_DOBRA
+{vec3 a=(texture2D(tDoA,vMapUv).xyz-.5)*vDob.x+(texture2D(tDoB,vMapUv).xyz-.5)*vDob.y;gR.xy+=a.xy*w;diffuseColor.rgb*=1.+w*(min(a.z,0.)*.60+max(a.z,0.)*.20);}
+#endif
+gR.z=mix(gR.z,.96,w);}gMo=clamp(uRm*1.75-.375*(1.-inverseTransformDirection(normalize(vNormal),viewMatrix).y),0.,1.);if(uAlagado.y>0.)gMo=max(gMo,uAlagado.y*(1.-smoothstep(uAlagado.x+.02,uAlagado.x+.16,vGW.y-.12*(gR.x-.5))));
 {float l=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));diffuseColor.rgb=mix(diffuseColor.rgb,max(mix(vec3(l),diffuseColor.rgb,1.22)*.56,0.),gMo);}`)
     .replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing', 'frente'))
     .replace('#include <alphamap_fragment>','bool frente=gl_FrontFacing||dot(vNormal,vViewPosition)>0.;if(!frente)diffuseColor.rgb*=.42;\n#include <alphamap_fragment>') // avesso: dentro da manga e da gola é sombra
@@ -52,21 +76,21 @@ gR=texture2D(tRel,vMapUv).xyz;{float w=smoothstep(.95,.985,gR.z);gTr=vec3((textu
 /* ---------- pessoa inteira ---------- */
 export async function criarPescadorNovo({ parado = 'parada' } = {}) {
   const uMolha = { value: 0 }, comBone = /[#&]bone/.test(location.hash), t = {}; // tudo é pedido ao mesmo tempo: abrir espera só o arquivo mais lento
-  const imagens = Promise.all([['roupa', 1], ['roupa_rel'], ['trama'], ['braco', 1], ['braco_rel'], ['pele_relevo', 0, 4], ['peito', 1, 8, 1], ['peito_rel', 0, 8, 1]].map(async ([n, c, a, s]) => { t[n] = await (s ? img(n, c, a).catch(() => null) /* sem estas, o peito fica como era */ : img(n, c, a)); if (n === 'trama') t[n].wrapS = t[n].wrapT = THREE.RepeatWrapping; })), pano = malhaRoupa();
+  const imagens = Promise.all([['roupa', 1], ['roupa_rel'], ['trama'], ['braco', 1], ['braco_rel'], ['pele_relevo', 0, 4], ['peito', 1, 8, 1], ['peito_rel', 0, 8, 1], ['dobra_a', 0, 8, 1], ['dobra_b', 0, 8, 1]].map(async ([n, c, a, s]) => { t[n] = await (s ? img(n, c, a).catch(() => null) /* sem estas, o peito fica como era */ : img(n, c, a)); if (n === 'trama') t[n].wrapS = t[n].wrapT = THREE.RepeatWrapping; })), pano = malhaRoupa();
   const pele = { material: null }, falso = new THREE.MeshBasicMaterial(), ps = await carregarPessoa('novo/corpo', falso, { parado }), C = ps.carne = carne(ps), dup = THREE.DoubleSide;
   await imagens;
-  const mb = pele.material = materialPele({ THREE, fx, cor: t.braco, relevo: t.braco_rel, chave: 'peleBraco', pelo: 1, gotas: 300, suor: .5 }); { const f = C.forca, u = mb.userData.U; if (f) C.forca = (l, r) => { f(l, r); const k = Math.max(l || 0, r || 0); u.uForca.value += (.38 * (1 + .75 * Math.min(1, Math.max(0, k))) - u.uForca.value) * .12; u.uSuor.value.y += (.5 + .45 * Math.min(1, k) - u.uSuor.value.y) * .01; }; } /* na briga saltam veias e tendões e ele sua mais */ mb.userData.U.uMolhaP = uMolha; mb.userData.U.uMolha = uMolha;
+  const mb = pele.material = materialPele({ THREE, fx, cor: t.braco, relevo: t.braco_rel, chave: 'peleBraco', pelo: 1, gotas: 300, suor: .5 }); { const f = C.forca, u = mb.userData.U; if (f) C.forca = (l, r) => { f(l, r); const k = Math.max(l || 0, r || 0); u.uForca.value += (.56 * (1 + .60 * Math.min(1, Math.max(0, k))) - u.uForca.value) * .12; u.uSuor.value.y += (.5 + .45 * Math.min(1, k) - u.uSuor.value.y) * .01; }; } /* na briga saltam veias e tendões e ele sua mais */ mb.userData.U.uMolhaP = uMolha; mb.userData.U.uMolha = uMolha;
   { const f = mb.onBeforeCompile; mb.onBeforeCompile = (s, r) => { f.call(mb, s, r); s.uniforms.uMolhaP = uMolha; s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', ''); }; } // chuva.js molha a pele antiga por este ponto; aqui quem molha é uMolha
   falso.dispose(); ps.malha.geometry.userData.pronta = 1; C.prepara(ps.malha.geometry); C.liga(mb); ps.malha.material = mb; ps.malha.name = 'bracos'; ps.malha.userData.gC = ps.malha.geometry;
   const poe = (x, fundo) => { x.frustumCulled = false; x.castShadow = true; x.receiveShadow = false; x.userData.pessoa = ps; x.userData.gC = x.geometry; /* não ganha dados de carne: tem a conta própria */ x.layers.mask = ps.malha.layers.mask; if (fundo) x.userData.fundo = fundo; if (x.parent !== ps.corpo) ps.corpo.add(x); return x; };
   const fundoCarne = def => { const d = new THREE.MeshDepthMaterial({ side: dup }); if (def) d.defines = { ...d.defines, COM_FORMA: 1 }; C.liga(d); return d; }; ps.malha.userData.fundo = fundoCarne();
   // roupa
-  const { g, dob, peito, nomes, mostra } = await pano, mr = tecido(t.roupa, t.roupa_rel, uMolha, t.trama); sombraPerto(mr, 'geometryNormal', .02, .0026); /* borda macia na sombra da vara */ g.userData.pronta = 1; C.prepara(g); if (dob) { const a = g.attributes.aDob.array; for (let i = 0; i < dob.length / 2; i++) { a[i * 4] = dob[i * 2]; a[i * 4 + 1] = dob[i * 2 + 1]; } mr.defines = { ...mr.defines, COM_FORMA: 1 }; } C.liga(mr);
+  const { g, dob, peito, nomes, mostra } = await pano, mr = tecido(t.roupa, t.roupa_rel, uMolha, t.trama, t.dobra_a, t.dobra_b, ps); sombraPerto(mr, 'geometryNormal', .02, .0026); /* borda macia na sombra da vara */ g.userData.pronta = 1; C.prepara(g); if (dob) { const a = g.attributes.aDob.array; for (let i = 0; i < dob.length / 2; i++) { a[i * 4] = dob[i * 2]; a[i * 4 + 1] = dob[i * 2 + 1]; } mr.defines = { ...mr.defines, COM_FORMA: 1 }; } C.liga(mr);
   const xr = new THREE.SkinnedMesh(g, mr); xr.name = 'roupa'; xr.bind(ps.esq, new THREE.Matrix4()); poe(xr, fundoCarne(!!dob));
   { const usa = k => { const n = g.userData.nivel[k]; g.setDrawRange(n[0], n[1]); }; // menos malha na sombra
     xr.onBeforeRender = (r, sc, cam) => { usa(cam.isPerspectiveCamera ? 0 : 1); }; xr.onBeforeShadow = () => usa(1); }
   { const gp = peito(); if (gp) { const vivo = t.peito && t.peito_rel; if (vivo) for (const x of [t.peito, t.peito_rel]) { x.repeat.set(1 / .2255859375, 1 / .134765625); x.offset.set(-.31396484375 / .2255859375, -.83935546875 / .134765625); x.updateMatrix(); } const mp = vivo ? materialPele({ THREE, fx, cor: t.peito, relevo: t.peito_rel, chave: 'pelePeito', atravessa: false, pelo: 1, gotas: 260, suor: .5 }) : materialPele({ THREE, fx, cor: t.roupa, chave: 'pelePeito' }), f = mp.onBeforeCompile; mp.onBeforeCompile = (s, r) => { f.call(mp, s, r); s.uniforms.uMolhaP = uMolha; }; if (dob) mp.defines = { ...mp.defines, COM_FORMA: 1 }; C.liga(mp); { const h = mp.onBeforeCompile, k = mp.customProgramCacheKey(); mp.onBeforeCompile = (s, r) => { h.call(mp, s, r); // por baixo dos bolsos a pele fica 2,5 cm atrás na fila de profundidade: o pano dobrado nunca deixa ela aparecer. Na abertura da gola nada muda
-      s.vertexShader = s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n{float w=max(smoothstep(.035,.06,abs(position.x))*smoothstep(1.45,1.42,position.y),smoothstep(1.487,1.497,position.y)); /* e no pescoço quem aparece é a pele da cabeça: some a faixa borrada com degrau */gl_Position=projectionMatrix*vec4(mvPosition.xyz+normalize(mvPosition.xyz)*.025*w,1.);}'); }; mp.customProgramCacheKey = () => k + 'Fundo'; }
+      s.vertexShader = s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n{/* do lado de quem olha, a pele do ombro fica atrás do pano; do outro lado ela continua no lugar, vista pela abertura da gola */vec3 la=normalize(normalMatrix*qro(gQ,vec3(sign(position.x),0.,0.)));float ax=abs(position.x),pe=smoothstep(-.62,-.38,dot(la,-normalize(mvPosition.xyz))),w=max(max(smoothstep(.035,.06,ax)*smoothstep(1.45,1.42,position.y)*mix(pe,1.,smoothstep(1.42,1.38,position.y)),smoothstep(1.487,1.497,position.y)*mix(1.,pe,smoothstep(.06,.075,ax))),1.8*smoothstep(.072,.088,ax)*pe); /* e no pescoço quem aparece é a pele da cabeça: some a faixa borrada com degrau */gl_Position=projectionMatrix*vec4(mvPosition.xyz+normalize(mvPosition.xyz)*.025*w,1.);}'); }; mp.customProgramCacheKey = () => k + 'Fundo'; }
     const xp = new THREE.SkinnedMesh(gp, mp); xp.name = 'peito'; xp.bind(ps.esq, new THREE.Matrix4()); xp.userData.semSombra = 1; poe(xp); } }
   // cabeça, cabelo com barba e cílios, olhos. O boné, só se pedirem
   const cab = await criaCabeca({ THREE, fx, bin, base: B, ps, material: ({ cor, vert }) => { const m = materialPele({ THREE, fx, cor, relevo: t.pele_relevo, vert, comAo: true }), f = m.onBeforeCompile; m.vertexColors = m.alphaHash = true; /* barra do pescoço some no peito; ligado já aqui para compilar na abertura, não no primeiro desenho */ m.onBeforeCompile = (s, r) => { f.call(m, s, r); s.uniforms.uMolhaP = uMolha; }; return m; } }); poe(cab.malha, cab.malha.customDepthMaterial);
@@ -74,7 +98,14 @@ export async function criarPescadorNovo({ parado = 'parada' } = {}) {
   if (comBone) { const { criaBone } = await import('./bone.js'), b = await criaBone({ THREE, fx, bin, base: B, esq: ps.esq, fios }); poe(b.malha, new THREE.MeshDepthMaterial({ side: dup })); b.poe(true); b.malha.name = 'bone'; }
   cab.aoMirar = (x, y) => olhos.mira(x, y); ps.pisca = cab.pisca; ps.mira = cab.mira; ps.sorri = cab.sorri; ps.semBone = !comBone;
   // toda pose que vai para os ossos vai também para a carne, venha de onde vier (corpo, caiaque, ceva)
-  { const f = ps.aplica; ps.aplica = () => { f.call(ps); C.atualiza(); }; }
+  /* quanto cada dobra pede, pelo ângulo das juntas; o pano chega um pouco depois do corpo */
+  const s2 = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, alvoD = [0, 0, 0, 0, 0, 0, 0, 0, 0], valeD = alvoD.slice(), bal = { p: new V3(), v: new V3(), x: new V3(), w: new V3(), a: new V3(), u: new V3(), novo: 1 }; let vivoD = 0;
+  const pede = () => { const F = C.U.uFo.value, an = i => F[i].y > 0 ? 1 + F[i].y : F[i].x, er = f => s2(.15, .95, f.y * .7 + f.z + f.w); alvoD[0] = s2(.55, 1.6, an(0)); alvoD[1] = s2(.55, 1.6, an(1)); alvoD[2] = s2(.3, 1.3, an(2)); alvoD[3] = s2(.3, 1.3, an(3)); alvoD[4] = s2(.3, 1.5, an(4)); alvoD[5] = s2(.3, 1.5, an(5)); alvoD[6] = s2(.12, .65, C.curva); alvoD[7] = er(F[6]); alvoD[8] = er(F[7]); };
+  const poeD = k => { for (let i = 0; i < 9; i++) valeD[i] += (alvoD[i] - valeD[i]) * k; DOBRA.uDob.value.set(valeD[0], valeD[1], valeD[2], valeD[3]); DOBRA.uDoq.value.set(valeD[4], valeD[5], valeD[6], 0); DOBRA.uDor.value.set(valeD[7], valeD[8]); };
+  const balanca = dt => { if (!(dt > 0)) return; dt = Math.min(dt, .05); vivoD = 1; poeD(1 - Math.exp(-dt / .07)); const m = ps.corpo.matrixWorld, b = bal; b.a.copy(ps.p[ps.i.lombar]).applyMatrix4(m); b.w.copy(b.a).sub(b.p).divideScalar(dt); b.p.copy(b.a); if (b.novo || b.w.lengthSq() > 30) { b.novo = 0; b.u.set(0, 0, 0); if (b.w.lengthSq() < 30) b.u.copy(b.w); b.v.set(0, 0, 0); b.x.set(0, 0, 0); DOBRA.uBal.value.set(0, 0, 0); return; }
+    // mola presa ao tronco: responde a arrancada e parada, assenta em meio segundo
+    b.v.addScaledVector(b.w, -.28).addScaledVector(b.u, .28); b.u.copy(b.w); const n = 2, h = dt / n; for (let i = 0; i < n; i++) { b.v.addScaledVector(b.x, -190 * h); b.v.multiplyScalar(Math.exp(-11 * h)); b.x.addScaledVector(b.v, h); } b.x.clampLength(0, .03); b.a.copy(b.x); b.a.y *= .6; const e = m.elements, u = DOBRA.uBal.value; u.set(b.a.x * e[0] + b.a.y * e[1] + b.a.z * e[2], b.a.x * e[4] + b.a.y * e[5] + b.a.z * e[6], b.a.x * e[8] + b.a.y * e[9] + b.a.z * e[10]); u.applyQuaternion(sB.copy(ps.o('lombar')).invert()).clampLength(0, .014); }, sB = new THREE.Quaternion();
+  { const f = ps.aplica; ps.aplica = () => { f.call(ps); C.atualiza(); pede(); if (!vivoD) poeD(1); vivoD = 0; }; }
   const N = { ps, material: mb, roupa: { malha: xr, material: mr, uniforms: {}, buff: 0 }, FUNDO }; let V = null;
   const tT = { L: { a: new V3(), b: new V3() }, R: { a: new V3(), b: new V3() } };
   ps.novo = { FUNDO, cabeca: cab, noBarco() {}, // tubo: 50 cm de cabo em volta da mão (C = centro, d = direção, off = onde a mão está nele)
@@ -107,7 +138,7 @@ export async function criarPescadorNovo({ parado = 'parada' } = {}) {
       if (sl === 'manivela' && vara.pega) { const w = vara.eixo.rotation.x, cr = vara.cr || { a: .070, u: .020, d: -.004 }, E = 1.06; d2m(va, o.x); w2m(a5.copy(vara.base).addScaledVector(va, cr.a * E).addScaledVector(vu, .0125 + cr.u * E + Math.cos(w) * vara.pega).addScaledVector(vd, .072 + cr.d * E + Math.sin(w) * vara.pega), o.c); o.a.copy(o.c).addScaledVector(o.x, -.007); o.b.copy(o.c).addScaledVector(o.x, .007); M[s].palma = 0; M[s].centro = o.c; /* pinça: a palma não encosta */ return V.cilindro(o.a, o.b, .0095); }
       if (sl === 'cabo') { const K = e.cabo || cabo0; d2m(a5.copy(K.dir).normalize(), o.z); w2m(K.p, o.c); o.a.copy(o.c).addScaledVector(o.z, -.4); o.b.copy(o.c).addScaledVector(o.z, .4); return V.cilindro(o.a, o.b, .0135); }
       return null; };
-    const passo = (dt, q) => { const { e, mm } = q; ligado = 1; for (const s of 'LR') { const h = mao[s], x = M[s]; x.presa = h.solta < .5; x.k = h.u < 1 ? suave(clamp(h.u * 2.2 - 1.2)) : 1; x.chave = h.slot; x.obj = objeto(h.slot, s, e, q); }
+    const passo = (dt, q) => { const { e, mm } = q; ligado = 1; balanca(dt); for (const s of 'LR') { const h = mao[s], x = M[s]; x.presa = h.solta < .5; x.k = h.u < 1 ? suave(clamp(h.u * 2.2 - 1.2)) : 1; x.chave = h.slot; x.obj = objeto(h.slot, s, e, q); }
       const jo = q.joelho ? Math.min(ps.p[ps.i.pernaL].y, ps.p[ps.i.pernaR].y) : 9;
       V.passo(dt, { maos: M, vel: q.vel, ginga: q.ginga, olhar: q.olhar, ar: q.ar, assento: O.sent && O.sentado > .6 ? ps.p[0].y - .122 : null, chao: jo < .14 ? jo - .058 : null }); if (!(O.naFoto > .3)) ps.mira(V.olho.x, V.olho.y);
       // músculo pela força da linha ou pelo peso do peixe; sorriso quando mostra o peixe
@@ -115,7 +146,7 @@ export async function criarPescadorNovo({ parado = 'parada' } = {}) {
       if (cab.esforco) cab.esforco(ef = damp(ef, q.luta ? .15 + .6 * q.linha : 0, 3, dt));
       cab.sorri(ri = damp(ri, (q.mostra || O.naFoto > .3 ? .9 : q.luta ? 0 : .12) * (1 - .4 * tr), 2.5, dt)); };
     const mB = { L: {}, R: {} }; // caiaque remando, embarcando ou tirando o peixe: quem monta a pose é o barco
-    ps.novo.noBarco = (dt, m) => { if (!ligado) return; for (const s of 'LR') { const x = mB[s], o = m[s]; x.presa = true; x.k = o ? o.k ?? 1 : 0; x.chave = o ? o.chave : null; x.palma = o ? o.palma : undefined; x.obj = o ? V.cilindro(o.a, o.b, o.r) : null; } V.passo(dt, { maos: mB, ar: 0, assento: ps.p[0].y - .122, chao: null }); };
+    ps.novo.noBarco = (dt, m) => { if (!ligado) return; balanca(dt); for (const s of 'LR') { const x = mB[s], o = m[s]; x.presa = true; x.k = o ? o.k ?? 1 : 0; x.chave = o ? o.chave : null; x.palma = o ? o.palma : undefined; x.obj = o ? V.cilindro(o.a, o.b, o.r) : null; } V.passo(dt, { maos: mB, ar: 0, assento: ps.p[0].y - .122, chao: null }); };
     N.V = O.vivo = V; return { passo, objeto }; };
   return N;
 }

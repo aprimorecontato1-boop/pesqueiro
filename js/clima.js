@@ -2,6 +2,8 @@
 import * as THREE from './three.module.js';
 import { G, passaClima, tempo, rnd, guardaRuido } from './glob.js';
 import { altura } from './terreno.js';
+import { REPRESA } from './lago.js';
+const MG = REPRESA ? 'q.y-.1+10.5*exp(-pow((q.x+34.)/10.,2.))-3.6*exp(-pow((q.x-21.)/6.5,2.))' : '(length((q-vec2(2.,-29.))/vec2(43.,29.))-1.)*33.'; // distância até a beira, para a névoa subir o barranco (lago2)
 import { prepara } from './longe.js';
 import { criarChuva } from './chuva.js';
 const val = v => ({ value: v });
@@ -20,7 +22,7 @@ export function criarClima({ renderer: r, scene, cam }) {
   // ---------- véus de névoa: fatias curvas em volta da câmera, com o desenho preso ao mundo (andam com a brisa, não com o jogador) ----------
   const RA = [39, 31, 24.5, 19.5, 15.5], NS = 48, P = [], IX = []; RA.forEach((R, k) => { for (let i = 0; i <= NS; i++) for (let j = 0; j < 4; j++) P.push(i / NS * 6.2832, j / 3, R); const o = k * (NS + 1) * 4; for (let i = 0; i < NS; i++) for (let j = 0; j < 3; j++) { const q = o + i * 4 + j; IX.push(q, q + 4, q + 5, q, q + 5, q + 1); } });
   const gn = new THREE.BufferGeometry(); gn.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); gn.setIndex(IX);
-  C.veu = poe(gn, new THREE.ShaderMaterial({ ...base, uniforms: U, vertexShader: `varying vec3 vW;varying vec2 vV;varying float vL;void main(){float R=position.z;vec2 q=cameraPosition.xz+R*vec2(sin(position.x),-cos(position.x));float mg=(length((q-vec2(2.,-29.))/vec2(43.,29.))-1.)*33.;float y0=mg<0.?-.05:.38*smoothstep(0.,1.,mg)+.035*mg;vL=smoothstep(3.,-1.,mg);vV=vec2(position.y,R);
+  C.veu = poe(gn, new THREE.ShaderMaterial({ ...base, uniforms: U, vertexShader: `varying vec3 vW;varying vec2 vV;varying float vL;void main(){float R=position.z;vec2 q=cameraPosition.xz+R*vec2(sin(position.x),-cos(position.x));float mg=${MG};float y0=mg<0.?-.05:.38*smoothstep(0.,1.,mg)+.035*mg;vL=smoothstep(3.,-1.,mg);vV=vec2(position.y,R);
       vW=vec3(q.x,y0+position.y*(2.2+R*.10),q.y);gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`,
     fragmentShader: `varying vec3 vW;varying vec2 vV;varying float vL;uniform sampler2D tNev;uniform float uT,uNevoa;uniform vec3 uNvC,uSol;void main(){float R=vV.y,v=vV.x,s=R*.173;vec2 b=vec2(.021,.012)*uT;
       float n=texture2D(tNev,vW.xz*.043+vec2(vW.y*.05,s)+b*.8).r;if(v>.24+1.05*smoothstep(.22,.82,n+.22))discard;float m=texture2D(tNev,vec2((vW.x*.8+vW.z*.6)*.052+s+b.x,vW.y*.16-uT*.004)).g,f=texture2D(tNev,vec2((vW.x*.8-vW.z*.6)*.16-b.x*2.1,vW.y*.42+s)).b;

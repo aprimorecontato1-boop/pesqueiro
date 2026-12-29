@@ -6,6 +6,7 @@
 import * as THREE from './three.module.js';
 import * as GL from './glob.js';
 import { altura } from './terreno.js';
+import { raioManual } from './tempoluz.js'; // tempo
 const { G, clamp, lerp, sstep, tempo } = GL, val = v => ({ value: v });
 
 // ---------- valores que os outros desenhos podem consultar ----------
@@ -31,7 +32,7 @@ if (TEMPO && TEMPO.sol && TEMPO.chuva && !TEMPO.garoa) {
 /** quanto chove em cada tempo */
 export const TAXA = { garoa: .2, chuva: .55, temporal: 1 };
 /** nome para mostrar e recado para quem pesca */
-export const NOMES = { tarde: ['Fim de tarde', ''], sol: ['Sol', ''], nevoa: ['Névoa da manhã', ''], garoa: ['Garoa', 'Com garoa o peixe sobe e belisca mais'], chuva: ['Chuva', 'Na chuva o peixe come bem. Olho na boia'], temporal: ['Temporal', 'No temporal o peixe demora mais para pegar'] };
+export const NOMES = { auto: ['Automático', 'A hora e o tempo de verdade'], solchuva: ['Chuva com sol', 'Na chuva o peixe come bem. Olho na boia'], noite: ['Noite', ''], tarde: ['Fim de tarde', ''], sol: ['Sol', ''], nevoa: ['Névoa da manhã', ''], garoa: ['Garoa', 'Com garoa o peixe sobe e belisca mais'], chuva: ['Chuva', 'Na chuva o peixe come bem. Olho na boia'], temporal: ['Temporal', 'No temporal o peixe demora mais para pegar'] };
 
 // ---------- trecho que a água inclui ----------
 // p: ponto no lago; D: distância do olho; V: rumo do olho; raj: rajada de vento (0 a 1); s: inclinação da onda; vr: aspereza. Devolve o claro das coroas.
@@ -67,8 +68,8 @@ export function criarChuva({ renderer: r, scene, cam }) {
   const quad = (n, k = 4) => { const q = new THREE.InstancedBufferGeometry(), a = new Float32Array(n * k); for (let i = 0; i < a.length; i++) a[i] = A(); q.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0]), 3)); q.setIndex([0, 1, 2, 0, 2, 3]); q.setAttribute('a', new THREE.InstancedBufferAttribute(a, k)); q.instanceCount = n; return q; };
   G.uTeto = G.uTeto || { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, 0, -1, -1)) }; G.uTetoY = G.uTetoY || val(new Float32Array(6));
   const SECO = 'uniform vec4 uTeto[6];uniform float uTetoY[6];float ceuAberto(vec3 p){for(int i=0;i<6;i++){vec4 t=uTeto[i];if(abs(p.x-t.x)<t.z&&abs(p.z-t.y)<t.w&&p.y<uTetoY[i])return 0.;}return 1.;}';
-  const uPx = val(.001), uF = val(new THREE.Vector3(0, 0, -1)), uDesl = val(new THREE.Vector3()), uCai = val(0), uComp = val(1 / 38), uAlfa = val(.3), uCor = val(new THREE.Vector3(.5, .55, .6));
-  const U = { uT: G.uT, uPinga: G.uPinga, uGorda: G.uGorda, uFogC: G.uFogC, uChV: G.uChV, uTeto: G.uTeto, uTetoY: G.uTetoY, uPx, uF, uDesl, uCai, uComp, uAlfa, uCor };
+  const uPx = val(.001), uF = val(new THREE.Vector3(0, 0, -1)), uDesl = val(new THREE.Vector3()), uCai = val(0), uComp = val(1 / 38), uAlfa = val(.3), uCor = val(new THREE.Vector3(.5, .55, .6)), uFino = val(1), uSolCh = val(0), uSolG = val(new THREE.Vector3()), uClaG = val(new THREE.Vector3(.5, .55, .6)); G.uGotaS = G.uGotaS || val(new THREE.Vector3());
+  const U = { uT: G.uT, uPinga: G.uPinga, uGorda: G.uGorda, uFogC: G.uFogC, uChV: G.uChV, uTeto: G.uTeto, uTetoY: G.uTetoY, uPx, uF, uDesl, uCai, uComp, uFino, uSolCh, uAlfa, uCor, uSolG, uSol: G.uSol, uClaG };
 
   // ---------- sorteio guardado numa imagem: o ladrilho dos anéis e a gota de rebote leem o mesmo número e por isso caem no mesmo lugar ----------
   const NR = 64, dr = new Uint8Array(NR * NR * 4); for (let i = 0; i < dr.length; i++) dr[i] = A() * 256; const tRnd = new THREE.DataTexture(dr, NR, NR, THREE.RGBAFormat); tRnd.minFilter = tRnd.magFilter = THREE.NearestFilter; tRnd.needsUpdate = true;
@@ -112,27 +113,27 @@ void main(){const mat2 M=mat2(.906,.423,-.423,.906);int k=int(a.z+.5);float tl=k
   float f=d.z/.24,y=chaoEm(p),D=distance(cameraPosition,vec3(p.x,0.,p.y)),tam=(k==1?.62:k==0?1.:1.25)*(.8+.4*fract(d.x*37.));
   float h=.034*tam,w=max(.0085*tam,D*uPx*1.2);vA=d.w*step(f,1.)*step(y,.004)*smoothstep(13.,8.,D)*smoothstep(.8,1.6,D)*min(1.,.0085*tam/w*1.6);vQ=vec3(position.xy,f);
   vec3 l=normalize(vec3(viewMatrix[0][0],0.,viewMatrix[2][0]));vec3 P=vec3(p.x,.002,p.y)+l*position.x*w+vec3(0.,position.y*h*1.5,0.);gl_Position=vA<.01?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(P,1.);}`,
-    fragmentShader: `varying vec3 vQ;varying float vA;uniform vec3 uFogC;void main(){float f=vQ.z,x=vQ.x,y=vQ.y*1.5; // fio que sobe e cai, gota que se solta na ponta, coroa aberta embaixo
+    fragmentShader: `varying vec3 vQ;varying float vA;uniform vec3 uClaG;void main(){float f=vQ.z,x=vQ.x,y=vQ.y*1.5; // fio que sobe e cai, gota que se solta na ponta, coroa aberta embaixo
   float hj=sin(min(f*1.25,1.)*3.1416)*.78,fio=exp(-x*x*9.)*smoothstep(hj,hj*.55,y)*(1.-f*.7),yd=hj+.10+.22*f,go=exp(-x*x*5.-(y-yd)*(y-yd)*70.)*smoothstep(.12,.3,f)*smoothstep(1.,.75,f);
-  float co=exp(-pow((abs(x)-.22-.5*f)*4.5,2.)-y*y*90.)*smoothstep(.5,.08,f)*.45;float al=min(fio+go*1.2+co,1.)*vA;if(al<.012)discard;gl_FragColor=vec4(uFogC*1.75,al*.72);}` }), 57, 'chuva_rebote');
+  float co=exp(-pow((abs(x)-.22-.5*f)*4.5,2.)-y*y*90.)*smoothstep(.5,.08,f)*.45;float al=min(fio+go*1.2+co,1.)*vA;if(al<.012)discard;gl_FragColor=vec4(uClaG*1.75,al*.72);}` }), 57, 'chuva_rebote');
 
   // ---------- 3. riscos de perto: cada gota é uma, com tamanho, queda e vento; a mais grossa cai mais rápido ----------
   const NRI = CEL ? 3000 : 3400, gri = quad(NRI);
-  C.riscos = poe(gri, new THREE.ShaderMaterial({ ...base, uniforms: U, vertexShader: `attribute vec4 a;uniform vec3 uDesl,uChV,uF;uniform float uPx,uComp,uAlfa;varying vec2 vU;varying float vA;${SECO}
+  C.riscos = poe(gri, new THREE.ShaderMaterial({ ...base, uniforms: U, vertexShader: `attribute vec4 a;uniform vec3 uDesl,uChV,uF;uniform float uPx,uComp,uAlfa,uFino,uSolCh;uniform vec3 uSol,uSolG;varying vec3 vS;varying vec2 vU;varying float vA;${SECO}
 void main(){vec3 S=vec3(10.,8.,10.);float kq=.78+.44*a.w;vec3 c=cameraPosition+uF*4.4,p=mod(a.xyz*S+uDesl*vec3(1.,kq,1.)-c+S*.5,S)+c-S*.5,v=vec3(uChV.x,uChV.y*kq,uChV.z);
-  vec3 e=p-cameraPosition;float d=length(e);vec3 kd=normalize(v),l=normalize(cross(kd,e));float L=length(v)*uComp*(.65+.7*fract(a.w*13.7)),w0=.0013+.0019*a.w,w=max(w0,d*uPx*.72);
-  vU=position.xy;vA=min(1.,w0/w)*smoothstep(.8,2.2,d)*smoothstep(9.6,6.4,d)*mix(.3,1.,smoothstep(1.5,4.,d))*(.45+.55*fract(a.w*31.7))*uAlfa*ceuAberto(p);
+  vec3 e=p-cameraPosition;float d=length(e);vec3 kd=normalize(v),l=normalize(cross(kd,e));float L=length(v)*uComp*(.65+.7*fract(a.w*13.7)),w0=(.0013+.0019*a.w)*uFino,w=max(w0,d*uPx*mix(.72,.55,uSolCh));
+  vU=position.xy;vA=min(1.,w0/w)*smoothstep(.8,2.2,d)*smoothstep(9.6,6.4,d)*mix(.3,1.,smoothstep(1.5,4.,d))*(.45+.55*fract(a.w*31.7))*uAlfa*ceuAberto(p);float cs=dot(e/d,uSol);vS=uSolG*(.030+.055*pow(max(cs,0.),3.)+.34*pow(max(cs,0.),12.)+.05*smoothstep(-.70,-.76,cs)*smoothstep(-.95,-.8,cs));{float bri=smoothstep(.55,1.,fract(a.w*91.7+a.x*3.1));vS*=mix(1.,.35+3.2*bri,uSolCh);vA*=mix(1.,.28+1.5*bri,uSolCh);} /* sol na gota: umas poucas faíscam, o resto quase não se vê */vA=min(1.,vA*(1.+min(dot(vS,vec3(.33)),2.2)));
   p+=l*position.x*w-kd*position.y*L;gl_Position=vA<.004?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(p,1.);}`,
-    fragmentShader: 'varying vec2 vU;varying float vA;uniform vec3 uCor;void main(){float a=exp(-vU.x*vU.x*2.6)*smoothstep(0.,.10,vU.y)*smoothstep(1.,.35,vU.y);gl_FragColor=vec4(uCor,a*vA);}' }), 60, 'chuva_riscos');
+    fragmentShader: 'varying vec2 vU;varying float vA;varying vec3 vS;uniform vec3 uCor;void main(){float a=exp(-vU.x*vU.x*2.6)*smoothstep(0.,.10,vU.y)*smoothstep(1.,.35,vU.y);gl_FragColor=vec4(uCor+vS,a*vA);}' }), 60, 'chuva_riscos');
 
   // ---------- 3a. na chuva grossa, as gotas que passam a um palmo do olho: riscos largos, compridos e fora de foco, que piscam ----------
   const NOL = 340, gol = quad(NOL), uOlho = val(0); U.uOlho = uOlho;
-  C.olho = poe(gol, new THREE.ShaderMaterial({ ...base, uniforms: U, vertexShader: `attribute vec4 a;uniform vec3 uDesl,uChV,uF;uniform float uOlho;varying vec2 vU;varying float vA;${SECO}
+  C.olho = poe(gol, new THREE.ShaderMaterial({ ...base, uniforms: U, vertexShader: `attribute vec4 a;uniform vec3 uDesl,uChV,uF;uniform float uOlho;uniform vec3 uSol,uSolG;varying vec3 vS;varying vec2 vU;varying float vA;${SECO}
 void main(){vec3 S=vec3(2.5);float kq=.85+.3*a.w;vec3 c=cameraPosition+uF*1.05,p=mod(a.xyz*S+uDesl*vec3(1.,kq,1.)-c+S*.5,S)+c-S*.5,v=vec3(uChV.x,uChV.y*kq,uChV.z);
   vec3 e=p-cameraPosition;float d=length(e);vec3 kd=normalize(v),l=normalize(cross(kd,e));float L=length(v)*.034*(.7+.6*fract(a.w*13.7)),w=(.0022+.0028*a.w)*(1.+.4/max(d,.3));
-  vU=position.xy;vA=smoothstep(.22,.5,d)*smoothstep(2.2,1.3,d)*(.35+.65*fract(a.w*31.7))*uOlho*ceuAberto(p);
+  vU=position.xy;vA=smoothstep(.22,.5,d)*smoothstep(2.2,1.3,d)*(.35+.65*fract(a.w*31.7))*uOlho*ceuAberto(p);float cs=dot(e/d,uSol);vS=uSolG*(.030+.055*pow(max(cs,0.),3.)+.34*pow(max(cs,0.),12.)+.05*smoothstep(-.70,-.76,cs)*smoothstep(-.95,-.8,cs));vA=min(1.,vA*(1.+min(dot(vS,vec3(.33)),2.2)));
   p+=l*position.x*w-kd*position.y*L;gl_Position=vA<.004?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(p,1.);}`,
-    fragmentShader: 'varying vec2 vU;varying float vA;uniform vec3 uCor;void main(){float a=exp(-vU.x*vU.x*3.4)*smoothstep(0.,.3,vU.y)*smoothstep(1.,.45,vU.y);gl_FragColor=vec4(uCor,a*vA);}' }), 61, 'chuva_olho');
+    fragmentShader: 'varying vec2 vU;varying float vA;varying vec3 vS;uniform vec3 uCor;void main(){float a=exp(-vU.x*vU.x*3.4)*smoothstep(0.,.3,vU.y)*smoothstep(1.,.45,vU.y);gl_FragColor=vec4(uCor+vS,a*vA);}' }), 61, 'chuva_olho');
 
   // ---------- 3b. respingo no que é duro (tábua, terra batida, laje): gotinhas que saltam em arco e a poeirinha de água na base ----------
   const NSA = CEL ? 420 : 640, gsa = quad(NSA);
@@ -140,47 +141,47 @@ void main(){vec3 S=vec3(2.5);float kq=.85+.3*a.w;vec3 c=cameraPosition+uF*1.05,p
 void main(){float t=uT/(.22+.14*a.z)+a.w*19.,n=mod(floor(t),512.),f=fract(t);vec2 k=vec2(hS(a.xy*7.+n*.137),hS(a.yx*9.+n*.211)),S=vec2(9.),c=cameraPosition.xz+uF.xz*4.6,q=mod(k*S-c+S*.5,S)+c-S*.5;float y=chaoEm(q);
   float d=distance(cameraPosition,vec3(q.x,y,q.y)),w=.019+.022*a.z;w=max(w,d*uPx*2.4);vec3 l=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]);vU=position.xy;vA=vec3(f,ceuAberto(vec3(q.x,y+.02,q.y))*step(.004,y)*smoothstep(9.5,6.,d)*smoothstep(1.,2.,d),a.z);
   vec3 p=vec3(q.x,y,q.y)+l*position.x*w+vec3(0.,position.y*w*1.5,0.);gl_Position=vA.y<.01?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(p,1.);}`,
-    fragmentShader: `varying vec2 vU;varying vec3 vA;uniform vec3 uFogC;void main(){float f=vA.x,a=0.;for(int i=0;i<5;i++){float k=float(i),h=fract(vA.z*(7.3+k*3.1)+k*.37),x=(k-2.)*.36+h*.3-.15;vec2 q=vec2(vU.x-x*f*1.15,vU.y-(1.5+1.7*h)*f*(1.-f*(.75+.35*h)));a+=exp(-dot(q,q)*(90.+110.*h))*(.5+.5*h);}
-  a+=exp(-vU.x*vU.x*5.-vU.y*vU.y*26.)*.5*(1.-f);a=min(a,1.)*smoothstep(1.,.5,f)*vA.y;if(a<.01)discard;gl_FragColor=vec4(uFogC*1.8,a*.55);}` }), 58, 'chuva_salpicos');
+    fragmentShader: `varying vec2 vU;varying vec3 vA;uniform vec3 uClaG;void main(){float f=vA.x,a=0.;for(int i=0;i<5;i++){float k=float(i),h=fract(vA.z*(7.3+k*3.1)+k*.37),x=(k-2.)*.36+h*.3-.15;vec2 q=vec2(vU.x-x*f*1.15,vU.y-(1.5+1.7*h)*f*(1.-f*(.75+.35*h)));a+=exp(-dot(q,q)*(90.+110.*h))*(.5+.5*h);}
+  a+=exp(-vU.x*vU.x*5.-vU.y*vU.y*26.)*.5*(1.-f);a=min(a,1.)*smoothstep(1.,.5,f)*vA.y;if(a<.01)discard;gl_FragColor=vec4(uClaG*1.8,a*.55);}` }), 58, 'chuva_salpicos');
 
   // ---------- 4. chuva ao longe: três cortinas a 9, 17 e 30 m, presas ao mundo (andando, a de perto passa mais depressa que a de longe) ----------
   // desenho dos riscos: cada um é comprido e fino, com brilho próprio
   const RW = 256, RH = 512, ris = new Uint8Array(RW * RH); { const f = new Float32Array(RW * RH); for (let i = 0; i < 520; i++) { const x = A() * RW, y = A() * RH, c = 18 + A() * 52, fo = .22 + .78 * A() * A(), l = .5 + A() * .45; for (let j = 0; j < c; j++) { const e = Math.sin(Math.PI * (j + .5) / c) ** .6 * fo; for (let k = -2; k <= 2; k++) { const px = Math.floor(x) + k, dd = (px + .5 - x) / l, q = ((Math.floor(y) + j) % RH) * RW + ((px + RW) % RW); f[q] = Math.max(f[q], e * Math.exp(-dd * dd)); } } } for (let i = 0; i < f.length; i++) ris[i] = f[i] * 255; }
   const tRis = new THREE.DataTexture(ris, RW, RH, THREE.RedFormat); tRis.unpackAlignment = 1; tRis.wrapS = tRis.wrapT = THREE.RepeatWrapping; tRis.generateMipmaps = true; tRis.minFilter = THREE.LinearMipmapLinearFilter; tRis.magFilter = THREE.LinearFilter; tRis.needsUpdate = true;
   C.cortina = poe(tri, new THREE.ShaderMaterial({ ...base, uniforms: { ...U, tRis: val(tRis), tNev: G.tNev }, vertexShader: 'varying vec3 vR;void main(){vec2 n=position.xy;vR=transpose(mat3(viewMatrix))*vec3((n.x+projectionMatrix[2][0])/projectionMatrix[0][0],(n.y+projectionMatrix[2][1])/projectionMatrix[1][1],-1.);gl_Position=vec4(n,(projectionMatrix[2][2]*-8.+projectionMatrix[3][2])/8.,1.);}',
-    fragmentShader: `varying vec3 vR;uniform sampler2D tRis,tNev;uniform float uT,uCai,uAlfa,uPinga,uPx;uniform vec3 uChV,uCor;
+    fragmentShader: `varying vec3 vR;uniform sampler2D tRis,tNev;uniform float uT,uCai,uAlfa,uPinga,uPx,uSolCh;uniform vec3 uChV,uCor,uSol,uSolG;
 // uma cortina a R metros: o desenho fica preso ao chão do mundo e escorrega ao longo do próprio risco
-float cort(vec3 n,vec2 td,float sg,float R,float cai,float se){vec3 P=cameraPosition+n*R;float q=P.y*sg,lo=log2(max(R*uPx*230.,1.));vec2 w=td*td;
-  return textureLod(tRis,vec2((P.x+q*td.x)*.9+se,(P.y+cai)*.21+se*1.7),lo).r*w.x+textureLod(tRis,vec2((P.z+q*td.y)*.9+se+.5,(P.y+cai)*.21+.37),lo).r*w.y;}
+float cort(vec3 n,vec2 td,float sg,float R,float cai,float se){vec3 P=cameraPosition+n*R;float q=P.y*sg,m=uSolCh>.5?2.:1.,lo=log2(max(R*uPx*230.*m,1.));vec2 w=td*td; // com sol o desenho sai com metade do tamanho: fio curto e fino
+  return textureLod(tRis,vec2((P.x+q*td.x)*.9*m+se,(P.y+cai)*.21*m+se*1.7),lo).r*w.x+textureLod(tRis,vec2((P.z+q*td.y)*.9*m+se+.5,(P.y+cai)*.21*m+.37),lo).r*w.y;}
 void main(){vec3 d=normalize(vR);float h=max(length(d.xz),.08),e=d.y/h,g=e<0.?(cameraPosition.y-.3)/-e:99.;vec3 n=vec3(d.x/h,e,d.z/h);vec2 td=vec2(-n.z,n.x); // td: para a direita de quem olha; g: a que distância o olhar bate no chão
   float sg=dot(uChV.xz,td)/-uChV.y,s=0.;
   s+=cort(n,td,sg,9.,uCai,0.)*.62*smoothstep(8.5,12.,g);s+=cort(n,td,sg,17.,uCai,.31)*.50*smoothstep(16.,22.,g);s+=cort(n,td,sg,30.,uCai,.67)*.44*smoothstep(28.,38.,g);
   // a chuva vem em panos: uns mais cheios que outros, andando com o vento
-  float pa=textureLod(tNev,vec2(atan(d.x,-d.z)*.5+uT*.016,e*.3+uT*.07),0.).r;s*=(.55+.9*pa)*smoothstep(1.7,.4,e);float a=s*uAlfa*mix(.7,1.2,uPinga);if(a<.004)discard;gl_FragColor=vec4(uCor,a);}` }), 55, 'chuva_cortina');
+  float pa=textureLod(tNev,vec2(atan(d.x,-d.z)*.5+uT*.016,e*.3+uT*.07),0.).r;s*=(.55+.9*pa)*smoothstep(1.7,.4,e);float a=s*uAlfa*mix(.7,1.2,uPinga)*(1.-.90*uSolCh);if(a<.004)discard;float cs=max(dot(d,uSol),0.);vec3 lz=uSolG*(.022+.05*cs*cs*cs+.26*pow(cs,14.));gl_FragColor=vec4(uCor+lz,min(a*(1.+min(dot(lz,vec3(.5)),1.6)),.8));}` }), 55, 'chuva_cortina');
 
   // ---------- quem manda no tempo ----------
   C.pecas = {}; /** liga a chuva ao resto do jogo (sem isso ela mesma procura em window.PV e window.T) */ C.liga = p => Object.assign(C.pecas, p);
   const acha = () => { const P = C.pecas, pv = window.PV && window.PV.P, t = window.T; if (pv) for (const k of ['perto', 'agua', 'estrutura', 'pesca']) if (!P[k] && pv[k]) P[k] = pv[k]; if (t) for (const k of ['som', 'corpo', 'isca']) if (!P[k] && t[k]) P[k] = t[k]; if (t && !P.painel && t.P) P.painel = t.P; };
   // botão do tempo: sol, névoa, garoa, chuva, temporal. O desenho do botão é o mesmo da chuva; o nome aparece escrito no meio da tela
-  const ORDEM = [...Object.keys(TEMPO || {}).filter(k => !TAXA[k]), 'garoa', 'chuva', 'temporal']; let ligado = false, tenta = 0; // os tempos sem chuva que o jogo tiver, depois os de chuva
-  const ligaBotao = () => { const P = C.pecas.painel; if (!P || !P.clima) return; ligado = true; P.aoClima = () => { const n = ORDEM[(ORDEM.indexOf(GL.clima) + 1) % ORDEM.length]; C.muda(n); const s = C.pecas.som; if (s && s.clique) s.clique(); }; };
+  const ORDEM = ['auto', 'sol', 'tarde', 'solchuva', 'garoa', 'chuva', 'temporal', 'nevoa', 'noite'], DES = { solchuva: 'chuva', garoa: 'chuva', chuva: 'chuva', temporal: 'chuva' }, modoAgora = () => GL.auto.on ? GL.auto.modo : GL.clima, mostra = (P, n) => { P.clima(DES[n] || n); }; let ligado = false, tenta = 0; // os tempos sem chuva que o jogo tiver, depois os de chuva
+  const ligaBotao = () => { const P = C.pecas.painel; if (!P || !P.clima) return; ligado = true; mostra(P, modoAgora()); P.aoClima = () => { const n = ORDEM[(ORDEM.indexOf(modoAgora()) + 1) % ORDEM.length]; C.muda(n); const s = C.pecas.som; if (s && s.clique) s.clique(); }; };
   /** troca o tempo com a passagem inteira e avisa na tela */
-  C.muda = n => { if (!TEMPO || !TEMPO[n]) return; GL.mudaClima(n); const P = C.pecas.painel; if (P && P.clima) P.clima(TAXA[n] ? 'chuva' : n); const nm = NOMES[n]; if (P && P.fim && nm) P.fim(nm[0], nm[1], nm[1] ? 4.2 : 2.2); };
-  let est = 'sol', r0 = 0, r1 = 0, p = 1, seg = 6, trocou = false, ja = false, raj = .3, relogio = 0, grossa = 0;
+  C.muda = n => { if (!TEMPO || !TEMPO[n] && !NOMES[n]) return; GL.mudaClima(n); const P = C.pecas.painel; if (P && P.clima) mostra(P, n); const nm = NOMES[n]; if (P && P.fim && nm) P.fim(nm[0], nm[1], nm[1] ? 4.2 : 2.2); };
+  let eraAuto = false, est = 'sol', r0 = 0, r1 = 0, p = 1, seg = 6, trocou = false, ja = false, raj = .3, relogio = 0, grossa = 0;
   const dura = para => { const a = C.taxa, b = TAXA[para] || 0; return a < .02 && b < .02 ? 0 : a < .02 ? 38 + 34 * b : b < .02 ? 34 + 26 * a : 24; }; // segundos: do seco à chuva, da chuva ao seco, de uma chuva a outra
   /** chamado antes de o clima andar: vê se o tempo mudou e diz quanto demora a passagem */
-  C.antes = dt => { relogio += dt; if (!ligado && (tenta -= dt) < 0) { tenta = .5; acha(); ligaBotao(); } const n = GL.clima; if (n !== est) { r0 = C.taxa; r1 = TAXA[n] || 0; seg = dura(n); tempo.dur = ja ? 0 : seg || 0; est = C.estado = n; p = 0; trocou = true; } };
+  C.antes = dt => { relogio += dt; if (!ligado && (tenta -= dt) < 0) { tenta = .5; acha(); ligaBotao(); } const n = GL.clima; if (GL.auto.on) { est = C.estado = n; p = 1; trocou = false; eraAuto = true; return; } if (eraAuto) { eraAuto = false; est = '-'; } if (n !== est) { r0 = C.taxa; r1 = TAXA[n] || 0; seg = dura(n); tempo.dur = ja ? 0 : seg || 0; est = C.estado = n; p = 0; trocou = true; } };
   /** chamado depois de o clima andar: chuva, molhado, vento e os desenhos */
   C.depois = dt => {
     if (trocou) { trocou = false; if (ja || !tempo.indo || !seg) { p = 1; if (ja || seg) C.molhado = r1 > .02 ? 1 : 0; } ja = false; } // troca na hora (testes): pula a passagem
     if (p < 1) p = Math.min(1, p + dt / Math.max(seg, .01));
     // primeiro o céu fecha; depois caem uns pingos grossos, a chuva engrossa e firma. Na saída ela rareia antes de o sol abrir
-    let tx, go = 0;
+    let tx, go = 0; const au = GL.auto.on && GL.auto.c; if (au) { tx = au.chuva; go = au.gorda; r0 = tx; r1 = Math.max(tx, au.vem); if (ja) { ja = false; C.molhado = tx > .05 ? 1 : 0; } } else // tempo
     if (r1 > r0) { if (r0 < .02) { const a = sstep(.24, .31, p), b = sstep(.42, 1, p); tx = .045 * a + (r1 - .045) * b; go = a * (1 - sstep(.42, .72, p)); } else tx = lerp(r0, r1, sstep(0, 1, p)); }
     else tx = r1 < .02 ? r0 * (1 - sstep(0, .56, p)) : lerp(r0, r1, sstep(0, 1, p));
     C.taxa = G.uPinga.value = tx < .003 ? 0 : tx; C.gorda = G.uGorda.value = go;
     // molhado: sobe em segundos conforme chove, seca em minutos (mais depressa com sol)
-    const sol = clamp(G.uSolC.value.y / 9), m = C.molhado; C.molhado = tx > .01 ? Math.min(1, m + dt * tx * (1.15 - m) / 7) : Math.max(0, m - dt / lerp(260, 120, sol));
+    raioManual(dt, tx); const sol = clamp(G.uSolC.value.y / 9), m = C.molhado; C.molhado = tx > .01 ? Math.min(1, m + dt * tx * (1.15 - m) / 7) : Math.max(0, m - dt / lerp(260, 120, sol));
     G.uMolhado.value = Math.max(C.molhado, .22 * G.uNevoa.value);
     if (!medido && (r1 > .02 || tx > .003)) medeChao(p >= 1); // começa a medir o chão assim que a chuva é pedida
     mordida(dt, tx); somChuva(dt, tx); pessoa(dt, tx, sol);
@@ -190,8 +191,8 @@ void main(){vec3 d=normalize(vR);float h=max(length(d.xz),.08),e=d.y/h,g=e<0.?(c
     const cx = cam.position.x, cz = cam.position.z, rj = rajada(cx, cz, G.uT.value); raj += (rj - raj) * Math.min(1, dt * .8); C.rajada = raj;
     const vf = lerp(3.2, 9, sstep(.1, .8, tx)) * (1 - go) + 8.5 * go, vv = (.5 + 1.8 * raj) * G.uVento.value, v = G.uChV.value; v.set(VENTO[0] * vv, -vf, VENTO[1] * vv);
     uDesl.value.addScaledVector(v, dt); const d = uDesl.value; d.x %= 10; d.z %= 10; if (d.y < -8000) d.y += 8000; uCai.value = (uCai.value + vf * dt) % (100 / 21);
-    uComp.value = 1 / lerp(40, 30, tx); uAlfa.value = lerp(.20, .36, tx) * (1 - .5 * go); uCor.value.copy(G.uFogC.value).multiplyScalar(1.5);
-    gri.instanceCount = Math.max(1, Math.ceil(NRI * clamp(Math.pow(tx, 1.25) * 1.02 + go * .06))); C.cortina.visible = tx > .06;
+    { const cs = GL.auto.on ? sol : 0; uComp.value = 1 / lerp(lerp(40, 30, tx), 130, cs); uFino.value = lerp(1, .5, cs); uSolCh.value = cs; } uAlfa.value = lerp(.20, .36, tx) * (1 - .5 * go) * (GL.auto.on ? lerp(.80, .60, sol) : 1); /* com sol o fio de chuva brilha sozinho: menos tinta, para não virar cortina branca */ uCor.value.copy(G.uFogC.value).multiplyScalar(1.5); uSolG.value.copy(G.uGotaS.value).multiplyScalar(.62); uClaG.value.copy(G.uFogC.value).addScaledVector(uSolG.value, .034); /* tempo: a gota acende contra o sol */
+    gri.instanceCount = Math.max(1, Math.ceil(NRI * clamp(Math.pow(tx, 1.25) * 1.02 + go * .06) * (1 - .35 * uSolCh.value))); C.cortina.visible = tx > .06;
     gsa.instanceCount = Math.ceil(NSA * clamp((tx - .12) * 1.6 + go * .2)); C.salpicos.visible = gsa.instanceCount > 0;
     const ol = sstep(.45, .95, tx); gol.instanceCount = Math.ceil(NOL * ol); C.olho.visible = ol > .01; uOlho.value = .15 * ol;
     grossas(dt, tx, go, cx, cz);
@@ -261,7 +262,7 @@ if(uMolhaP>.004){float pano=(vMapUv.x>.7139||vMapUv.y<.3307)?1.:0.,cima=inverseT
   const somChuva = (dt, tx) => { const sm = C.pecas.som; if (!sm || !sm.oficina) return;
     if (!of) { if (r1 < .02 && tx < .003) return; of = sm.oficina(); if (!of) return; fila = Object.keys(SONS); } // os sons só são fabricados na primeira chuva, um de cada vez com meio segundo de folga (para não travar a imagem), enquanto o céu fecha
     if (fila.length) { folga -= dt; if (folga > 0) return; folga = .5; const n = fila.shift(); let M = 0; const b = of.novo(SONS[n][0], (d, sr) => { M = SONS[n][1](d, sr); }); of.laco(n, b, of.fundo, 0, M / of.c.sampleRate); if (!fila.length) { somOk = true; sm.chuvaDeFora = true; } return; }
-    if (trov.length < 2 && r1 > .8 && tx > .3 && (folga -= dt) < 0) { folga = .5; trov.push(of.novo(6, trovao)); return; }
+    if (trov.length < 2 && (r1 > .8 && tx > .3 || GL.auto.on && GL.auto.c && GL.auto.c.raio > .05) && (folga -= dt) < 0) { folga = .5; trov.push(of.novo(6, trovao)); return; }
     // o que está perto do pescador (quem ouve é ele, não a câmera que fica uns metros atrás): quiosque de telha (o primeiro teto), lona dos sombreiros (os outros), água, mato e tábua
     const co = C.pecas.corpo, ou = co && co.pos ? co.pos : cam.position, px = ou.x, pz = ou.z, pe = C.pecas.perto, T = G.uTeto.value; let quio = 0, lona = 0;
     for (let i = 0; i < T.length; i++) { const t = T[i]; if (t.z <= 0) continue; const d = Math.hypot(Math.max(0, Math.abs(px - t.x) - t.z), Math.max(0, Math.abs(pz - t.y) - t.w)), k = d < .01 ? 1 : .5 * clamp(1 - d / (i ? 4 : 7)) ** 2; if (i) lona = Math.max(lona, k); else quio = k; }
@@ -269,7 +270,7 @@ if(uMolhaP>.004){float pano=(vMapUv.x>.7139||vMapUv.y<.3307)?1.:0.,cima=inverseT
     of.vai('chuva', .85 * b * (.3 + .7 * agua) * (1 - .35 * teto), .5); of.vai('ch_folha', .55 * b * (.2 + .8 * terra) * (1 - .5 * teto), .5); of.vai('ch_telha', .78 * b * quio, .4); of.vai('ch_lona', .74 * b * lona, .4);
     of.vai('pingos', .5 * tx * tx * (teto ? .15 : mad ? 1 : .55), .5); of.vai('ch_ronco', .5 * sstep(.5, 1, tx), 1);
     // trovão ao longe, de vez em quando, só no temporal
-    if (tx > .8 && trov.length) { proxTrovao -= dt; if (proxTrovao < 0) { proxTrovao = 16 + 30 * Math.random(); sm.toca(trov[Math.random() * trov.length | 0], .5 + .45 * Math.random(), .8 + .35 * Math.random(), { lado: Math.random() * 1.4 - .7, saida: of.fundo }); C.trovoes++; } } else if (proxTrovao < 6) proxTrovao = 6 + 5 * Math.random(); };
+    const TV = GL.auto.trovoes; if (TV) { for (let i = TV.length - 1; i >= 0; i--) if ((TV[i][0] -= dt) <= 0) { const [, v, lado] = TV.splice(i, 1)[0]; if (trov.length) { sm.toca(trov[Math.random() * trov.length | 0], Math.min(1, v), .8 + .35 * Math.random(), { lado, saida: of.fundo }); C.trovoes++; } } } else if (tx > .8 && trov.length) { proxTrovao -= dt; if (proxTrovao < 0) { proxTrovao = 16 + 30 * Math.random(); sm.toca(trov[Math.random() * trov.length | 0], .5 + .45 * Math.random(), .8 + .35 * Math.random(), { lado: Math.random() * 1.4 - .7, saida: of.fundo }); C.trovoes++; } } else if (proxTrovao < 6) proxTrovao = 6 + 5 * Math.random(); };
 
   /** põe o tempo já pronto, sem passagem (testes e fotos) */
   C.forca = nome => { ja = true; GL.mudaClima(nome, true); };

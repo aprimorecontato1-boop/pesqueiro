@@ -24,7 +24,7 @@ async function qualLista() {
   const tem = await pegaLista(await le(COMPLETA)), nova = await daInternet('lista.json');
   if (nova && nova.desliga) { const d = await daInternet('desliga.json'); if (d && d.desliga === true) { await desliga(); return null; } }
   if (!tem || !nova || !nova.arq || nova.versao === tem.versao) return tem;
-  const guardados = new Set((await (await cofre()).keys()).map(k => k.url)), falta = Object.entries(nova.arq).filter(([, h]) => !guardados.has(chave(h))); if (falta.reduce((a, [n]) => a + (nova.tam[n] || 0), 0) > POUCO) return tem;
+  const guardados = new Set((await (await cofre()).keys()).map(k => k.url)), temLago = Object.entries(tem.arq).some(([n, h]) => /^lagos\//.test(n) && guardados.has(chave(h))) /* lago2: a represa só se renova sozinha em quem já a guardou */, falta = Object.entries(nova.arq).filter(([n, h]) => !guardados.has(chave(h)) && (temLago || !/^lagos\//.test(n))); if (falta.reduce((a, [n]) => a + (nova.tam[n] || 0), 0) > POUCO) return tem;
   let i = 0; const tudo = Promise.all(Array.from({ length: 6 }, async () => { while (i < falta.length) await baixa(...falta[i++]); })).then(() => 1, () => 0); if (!await Promise.race([tudo, dorme(PRAZO).then(() => 0)])) { i = falta.length; return tem; }
   try { await poe(daLista(nova.versao), nova); await poe(COMPLETA, nova.versao); } catch (e) { return tem; } listas.set(nova.versao, nova); return nova;
 }

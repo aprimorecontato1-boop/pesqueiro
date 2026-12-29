@@ -74,6 +74,26 @@ Caiaque, remo, colete e cadeira: modelo e pintura feitos para o jogo por program
 
 Bordas lisas: passe final escrito para o jogo a partir do método do FidelityFX Super Resolution 1.0, Copyright (c) 2021 Advanced Micro Devices, Inc., licença MIT (https://github.com/GPUOpen-Effects/FidelityFX-FSR). A permissão da licença MIT vale para essa parte: uso, cópia, mudança e venda livres, sem garantia, mantendo este aviso.
 
+Pele do dourado, pedaços de fotos do iNaturalist (inaturalist.org) retificados e repintados: fotos 105922554 de Hugo Hulsberg, 63952031 de demianlescano e 384592263 de Sebastián Lovera, CC0; foto 171998912 de facundo cortondo, licença CC BY 4.0.
+
+Pele do tambacu, pedaços de fotos do iNaturalist (inaturalist.org) retificados e repintados: fotos 601310099 e 179491213 de Diogo Luiz e foto 527132960 de rjtizard, licença CC BY 4.0.
+
+Pele da matrinxã, pedaços de fotos do iNaturalist (inaturalist.org) retificados e repintados: foto 204986202 de Whaldener Endo, CC0; fotos 601310730 e 601310099 de Diogo Luiz e foto 527132960 de rjtizard, licença CC BY 4.0.
+
+Rosto novo da carpa comum e da espelho, pedaços de foto do iNaturalist (inaturalist.org) retificados e repintados: foto 757370349 de Michelle W. (鍾偉瑋), licença CC BY 4.0.
+
+Rosto novo da carpa capim, pedaços de foto do iNaturalist (inaturalist.org) retificados e repintados: foto 349034345 de John A Haskins, licença CC BY 4.0.
+
+Rosto novo da carpa cabeçuda, pedaços de foto do iNaturalist (inaturalist.org) retificados e repintados: foto 201725093 de Jeff Hansen, licença CC BY 4.0.
+
+Rosto da tilápia, pedaços de foto do iNaturalist (inaturalist.org) retificados e repintados: foto 771502517 de 蝗莺, CC0.
+
+Rosto do pacu, pedaços de foto do iNaturalist (inaturalist.org) retificados e repintados: foto 307099193 de Nicolas Olejnik, licença CC BY 4.0.
+
+Cabeça do pirarucu, pedaços de foto do iNaturalist (inaturalist.org) retificados e repintados: foto 554039299 de Matthew Billman, CC0.
+
+Pele do tucunaré, pedaços de fotos do iNaturalist (inaturalist.org) retificados e repintados: fotos 599154501 e 599154466 de Diogo Luiz, licença CC BY 4.0.
+
 Rosto das carpas, pedaços de fotos do iNaturalist (inaturalist.org) retificados e repintados: comum e espelho, foto 8736349 de Sam Kieschnick, licença CC BY 4.0; capim, foto 119322863 de Raven (Vesper) Dandridge, CC0.
 
 Pescador novo (padrão): forma da cabeça a partir do ICT-FaceKit, Copyright (c) 2020 USC Institute for Creative Technologies, licença MIT (https://github.com/ICT-VGL/ICT-FaceKit). Texto abaixo.
@@ -100,3 +120,27 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Represa (segundo lago): materiais livres usados
+
+Poly Haven (polyhaven.com), licença CC0 (domínio público, crédito não obrigatório, venda permitida).
+Céu: Rustig Koppie (Pure Sky).
+Objetos: Dead Tree Trunk, Dead Tree Trunk 02, Folding Wooden Stool.
+Texturas: Bark Bluegum, Eucalyptus Bark, Old Planks 02, Red Dirt Mud 01, Red Mud Stones.
+Mais as plantas e árvores do primeiro lago, já creditadas acima.
+
+Feitos para o jogo, sem material de fora: forma do lago, barranco, morro, trapiche, caiaque, rancho, eucaliptos, troncos secos, colonião, taboa, água e toda a luz.
+Céu, nuvens e tempo automático: recorte das nuvens a partir da foto kloofendal_48d_partly_cloudy, Poly Haven (polyhaven.com), licença CC0. Degradê do céu e clima: conta feita para o jogo.
+Estrelas: catálogo do projeto d3-celestial, licença BSD de 3 cláusulas. Texto da licença:
+Copyright (c) 2015, Olaf Frohn
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

@@ -1,0 +1,5 @@
+// Ruído liso usado na forma do chão (igual ao dos cenários calculados em Python). Saiu de terreno.js para servir aos dois lagos.
+const M32 = 4294967295n;
+const cache = new Map(), h = (i, j, s) => { const k = (i + 4096) * 8192 + (j + 4096) + s * 67108864; let v = cache.get(k); if (v !== undefined) return v; let n = (BigInt(i) * 374761393n + BigInt(j) * 668265263n + BigInt(s) * 982451653n) & M32; n = ((n ^ (n >> 13n)) * 1274126177n) & M32; v = Number((n ^ (n >> 16n)) & 0xffffn) / 65535; if (cache.size > 4e5) cache.clear(); cache.set(k, v); return v; };
+export const ruido = (x, y, s = 0) => { const i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); return (h(i, j, s) * (1 - f) + h(i + 1, j, s) * f) * (1 - g) + (h(i, j + 1, s) * (1 - f) + h(i + 1, j + 1, s) * f) * g; };
+export const fbm = (x, y, s = 0, o = 4) => { let a = .5, r = 0; for (let k = 0; k < o; k++) { const p = 2 ** k; r += a * ruido(x * p + k * 17.3, y * p - k * 9.1, s + k); a *= .5; } return r / (1 - .5 ** o); };

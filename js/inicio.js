@@ -1,14 +1,16 @@
 import './qual.js';
 import { desiste, abriu } from './rede.js'; // antes de tudo: internet que falha
+import { REPRESA, MEIO } from './lago.js'; // lago2: decide o lago antes de tudo
 import * as THREE from './three.module.js';
 import { economia } from './nitidez.js';
 import { criarNucleo, criarGravador } from './nucleo.js';
-import { G, tempo, mudaClima, passaClima, nuvemEm, ABRE } from './glob.js';
+import { G, auto, tempo, mudaClima, passaClima, nuvemEm, ABRE } from './glob.js';
 const $ = s => document.querySelector(s), celular = matchMedia('(pointer:coarse)').matches, op = new URLSearchParams(location.search + '&' + location.hash.slice(1));
-const cena = new THREE.Scene(), cam = new THREE.PerspectiveCamera(58, 1, .08, 600), Q = { celular }; cam.position.set(.9, 2.5, 5.6); cam.lookAt(.9, 1, -8); cam.layers.enable(1);
+const cena = new THREE.Scene(), cam = new THREE.PerspectiveCamera(58, 1, .08, REPRESA ? 1600 : 600), Q = { celular }; cam.position.set(.9, 2.5, 5.6); cam.lookAt(.9, 1, -8); cam.layers.enable(1);
 const barra = f => { $('#barra i').style.width = Math.round(f * 100) + '%'; FLUXO && FLUXO.progresso(f); };
 const falha = (e, onde) => { console.error(onde, e); desiste(e, onde); };
 let P = {}, N, grava, roda = false, parado = false;
+if (REPRESA) { const { LAGOS } = await import('./lagos.js'), h = $('#abre h1'), p = $('#abre p'); h.textContent = LAGOS.represa.nome; p.textContent = LAGOS.represa.frase; } // lago2: nome do lugar na abertura
 // fluxo do jogo: abertura -> cabana -> lago (js/fluxo.js). Os testes automáticos entram direto no lago (#passo=...), como antes; com cabana=1 eles passam pelo fluxo inteiro
 const FLUXO = op.has('cabana') || !op.has('passo') && !op.has('direto') ? await (await import('./fluxo.js')).criarFluxo({ op, Q }) : null;
 async function inicio() {
@@ -17,17 +19,20 @@ async function inicio() {
   const a = { renderer: r, scene: cena, cam, Q };
   await Promise.all([passo('longe', 'fundo', async () => (await import('./longe.js')).criarLonge(a), .45), passo('perto', 'margem', async () => (await import('./perto.js')).criarPerto(a), .65)]);
   if (P.longe.env) cena.environment = P.longe.env;
-  await passo('estrutura', 'quiosque', async () => (await import('./estrutura.js')).criarEstrutura({ ...a, perto: P.perto }), .70); // estrutura: antes da pescaria, porque muda perto.piso, luzEm e obstaculos
-  { const m = await import('./mata.js'); m.quebraFila(P.estrutura); m.criarInsetos(cena); } // natureza: outra margem sem fileira igual
-  P.solBaixo = (await import('./sol.js')).criarSol({ ...a, ...P }); tempo.aoSol = P.solBaixo.muda; mudaClima(op.get('hora') || ABRE, true); // o primeiro quadro já sai nessa hora
+  if (MEIO) await passo('meio', 'margens', async () => (await import('./meio_represa.js')).criarMeio({ ...a, ...P }), .67); // lago2: margens de verdade para quem sai de caiaque
+  await passo('estrutura', 'quiosque', async () => (await (REPRESA ? import('./estrutura_represa.js') : import('./estrutura.js'))).criarEstrutura({ ...a, perto: P.perto }), .70); // estrutura: antes da pescaria, porque muda perto.piso, luzEm e obstaculos
+  { const m = await import('./mata.js'); if (!REPRESA) m.quebraFila(P.estrutura); m.criarInsetos(cena); } // natureza: outra margem sem fileira igual
+  P.solBaixo = (await import('./sol.js')).criarSol({ ...a, ...P }); tempo.aoSol = P.solBaixo.muda; { const { opcoes } = await import('./tempoluz.js'); opcoes(op); } const HORA = op.get('hora') || (op.has('passo') && !op.has('tempoh') && !op.has('dia') && !op.has('clima') ? ABRE : 'auto'); /* tempo: o jogo abre no automático; os testes, no sol de sempre */ mudaClima(HORA, true); // o primeiro quadro já sai nessa hora
   await passo('cerca', 'cerca', async () => { try { return (await import('./cerca.js')).criarCerca({ ...a, ...P }); } catch (e) { console.warn('sem cerca', e); return null; } }, .72); // cerca no fundo do terreno, onde ele para de andar
   const sol = new THREE.DirectionalLight(new THREE.Color().setRGB(1, .9505, .8346), 9.49); sol.position.copy(G.uSol.value).multiplyScalar(30); cena.add(sol, sol.target); P.sol = sol;
   await passo('agua', 'água', async () => (await import('./agua.js')).criarAgua(a), .75);
   await passo('pesca', 'pescador', async () => (await import('./pescaria.js')).criarPescaria({ ...a, ...P, painel: $('#painel') }), .92);
   P.tv = (await import('./tv.js')).criarTV({ painel: $('#painel'), P: window.T.P, estado: () => P.pesca.estado() }); // modo TV
-  await passo('margem', 'beira', async () => { try { return await (await import('./margem.js')).criarMargem({ ...a, ...P }); } catch (e) { console.warn('sem beira', e); return null; } }, .93); { const h = op.get('hora') || ABRE; mudaClima(h, true); passaClima(.01); P.solBaixo.comeca(); mudaClima(h, true); } /* a sombra do sol baixo se faz aqui, atrás da barra; a segunda chamada é para clima.js acertar a luz do pescador */ // beira: faixa molhada, pedras, mato alto, taboa, aguapé
-  await passo('enseadas', 'enseadas', async () => { if (op.has('semenseadas')) return null; try { return (await import('./enseadas.js')).criarEnseadas({ ...a, ...P }); } catch (e) { console.warn('sem enseadas', e); return null; } }, .932); // natureza: vitória-régia, aguapé, taboa e galho caído
+  await passo('margem', 'beira', async () => { try { return await (await import('./margem.js')).criarMargem({ ...a, ...P }); } catch (e) { console.warn('sem beira', e); return null; } }, .93); { const h = HORA; mudaClima(h, true); passaClima(.01); P.solBaixo.comeca(); mudaClima(h, true); } /* a sombra do sol baixo se faz aqui, atrás da barra; a segunda chamada é para clima.js acertar a luz do pescador */ // beira: faixa molhada, pedras, mato alto, taboa, aguapé
+  await passo('enseadas', 'enseadas', async () => { if (REPRESA || op.has('semenseadas')) return null; try { return (await import('./enseadas.js')).criarEnseadas({ ...a, ...P }); } catch (e) { console.warn('sem enseadas', e); return null; } }, .932); // natureza: vitória-régia, aguapé, taboa e galho caído
   await passo('vida', 'bichos', async () => { try { return await (await import('./vida.js')).criarVida({ ...a, ...P }); } catch (e) { console.warn('sem bichos', e); return null; } }, .935);
+  P.fusao = (await import('./fusao.js')).criarFusao({ tela: N.r.domElement, tempo, repete: () => N.repete && N.repete(), pode: () => N.repete && !N.revela && !(FLUXO && FLUXO.naCabana()) }); // tempo: troca suave
+  P.noite = (await import('./noite.js')).criarNoite({ ...a, ...P, lampada: P.estrutura.lampada }); // tempo: poste e luzes de noite
   try { P.leveza = (await import('./leveza.js')).criarLeveza({ N, op, ...P, pescador: () => { const g = window.T && T.corpo && T.corpo.grupo; let n = 0; g && g.traverseVisible(o => { const q = o.isMesh && o.geometry, i = q && (q.index || q.attributes.position); if (i) n += Math.min(i.count, q.drawRange.count) / 3; }); return n; } }); } catch (e) { console.warn('sem leveza', e); } // natureza: teto de triângulos
   await N.aquece(cena, cam); barra(1); roda = true; if (!FLUXO) requestAnimationFrame(quadro);
 }
@@ -35,7 +40,7 @@ let ant = 0, t = 0; const passoFixo = +op.get('passo') || 0;
 function quadro(agora) {
   requestAnimationFrame(quadro); if (parado || N && N.revela /* foto em alta: tudo parado */ || !roda && !(FLUXO && FLUXO.naCabana())) { ant = agora; return; } if (N && !passoFixo && !N.horaDoQuadro(agora - ant)) return; const real = ant ? (agora - ant) / 1000 : 1 / 60; ant = agora; const dt = passoFixo || Math.min(.05, real); if (FLUXO && FLUXO.naCabana()) { FLUXO.quadro(dt); return; } avanca(dt); if (!passoFixo) { N.ritmo(real); grava.anota(real); }
 }
-function avanca(dt) { if (N.revela) return; t += dt; G.uT.value = t; P.pesca.atualizar(dt, t); P.tv && P.tv.atualizar(); P.perto.atualizar(dt, t); P.longe.atualizar(dt, t); P.agua.atualizar(dt, t); P.solBaixo.atualizar(dt); pisa(); N.escuro = tempo.esc; olha(dt); N.quadro(cena, cam, P.agua.refletir); P.leveza && P.leveza.atualizar(dt); }
+function avanca(dt) { if (N.revela) return; t += dt; G.uT.value = t; P.pesca.atualizar(dt, t); P.tv && P.tv.atualizar(); P.perto.atualizar(dt, t); P.longe.atualizar(dt, t); P.agua.atualizar(dt, t); P.meio && P.meio.atualizar(dt, t, P.agua); P.solBaixo.atualizar(dt); P.noite.atualizar(dt, auto.on ? auto.c.sol.el : 30, G.uPinga ? G.uPinga.value : 0); pisa(); olha(dt); N.quadro(cena, cam, P.agua.refletir); P.fusao && P.fusao(); P.leveza && P.leveza.atualizar(dt); }
 // onde estão as solas dos pés, para o contato no chão
 function pisa() { const c = window.T && window.T.corpo, s = c && c.pessoa; if (!s || !s.i) return; const h = c.rumo || 0, S = Math.sin(h), Q = Math.cos(h); ['peL', 'peR'].forEach((n, k) => { const p = s.p[s.i[n]]; if (p) G.uPe.value[k].set(c.pos.x - p.x * Q + (p.z + .07) * S, c.pos.y + p.y - .08, c.pos.z - p.x * S - (p.z + .07) * Q); }); }
 // o olho se acostuma: abre na sombra da mata, fecha no claro

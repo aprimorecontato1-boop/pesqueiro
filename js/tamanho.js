@@ -1,6 +1,7 @@
 // Tamanho dos peixes: do filhote que se pega em pesqueiro ao maior registrado. Tudo em quilos; as fontes de cada número estão no caderno da frente (OBSERVADO.md).
 // min = menor que morde o anzol; meio = o que mais sai; tipico = adulto que o modelo 3D representa; max = maior registrado; jeito = como o corpo muda ao crescer.
 const cl = (x, a, b) => x < a ? a : x > b ? b : x;
+import { pesosDoLago } from './lagos.js'; // lago2: a represa tem peixe maior que a casa
 export const FAIXA = {
   tambaqui: { min: .6, meio: 9, tipico: 14, max: 46, jeito: 'redondo' },
   tambacu: { min: .6, meio: 8, tipico: 12, max: 40, jeito: 'redondo' },
@@ -21,7 +22,7 @@ export const FAIXA = {
 const PUXA = { artificial: 1.05, helice: 1.05, meiaagua: 1.05, /* artificial */ racao: 1, chicotinho: 1, fruta: 1.05, viva: 1.15, massa: .8, minhoca: .65, milho: .85, queijo: .9 };
 /** Sorteia o peso (kg). Cauda longa para cima: peixe grande é raro e recorde é muito raro. isca = id de dados/iscas.json (ou um número que multiplica o meio); rnd = sorteio de 0 a 1. */
 export function sorteia(id, isca, rnd = Math.random) {
-  const F = FAIXA[id], m = cl(F.meio * (typeof isca === 'number' ? isca : PUXA[isca] || 1), F.min * 1.3, F.max * .6);
+  const F = { ...FAIXA[id], ...pesosDoLago(id) }, m = cl(F.meio * (typeof isca === 'number' ? isca : PUXA[isca] || 1), F.min * 1.3, F.max * .6);
   for (let i = 0; i < 6; i++) { const g = Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd()), kg = m * Math.exp(g * (g < 0 ? Math.log(m / F.min) / 2.6 : Math.log(F.max / m) / 3.5)); if (kg >= F.min && kg <= F.max) return kg; }
   return m;
 }

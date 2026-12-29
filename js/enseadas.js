@@ -59,7 +59,7 @@ else if(tp<3.5){c*=1.-.25*(1.-smoothstep(0.,.14,abs(vE.x)));br=1.;tr=.45;}
 else if(tp<4.5){float g=texture2D(tNev,vec2(vE.x*1.7,vGW.x*2.+vGW.z*2.+vGW.y)).r;c*=.50+.80*g;float mo=1.-smoothstep(.03,.12,vGW.y);c*=1.-.55*mo;c=mix(c,vec3(.035,.055,.014),smoothstep(.35,.9,n.y)*.45);br=mo*.8;}
 else tr=.35;
 float so=sombraP(vGW)*mix(.55,1.,vC.w),dn=dot(n,uSol),cs=max(-dot(V,uSol),0.);if(uSolV>.5&&abs(vGW.x)<23.5&&vGW.z>-8.6)so*=solar1(vGW);
-vec3 E=uSolC*so*(max(dn,0.)*.92+(max(-dn,0.)*(.25+.55*cs*cs)+.10)*tr*vec3(1.05,1.1,.55))+ambi(vec3(.92*vC.w,.95*vC.w,.95*vC.w))*(.66+.34*n.y);
+vec3 E=uSolC*so*(max(dn,0.)*.92+(max(-dn,0.)*(.34+.85*cs*cs)+.10)*tr*vec3(1.12,1.18,.48))+ambi(vec3(.92*vC.w,.95*vC.w,.95*vC.w))*(.66+.34*n.y);
 float fr=pow(1.-max(dot(n,V),0.),5.);diffuseColor.rgb=(c+.003)*E*.3183*(1.-.18*uMolhado)+br*(uSolC*so*pow(max(dot(n,normalize(V+uSol)),0.),48.)*(.035+.05*uMolhado)+uCeuM*.05*(.12+fr*2.)*(1.+uMolhado)*vC.w);`);
   }, 'enseada');
   mt.name = 'enseada';

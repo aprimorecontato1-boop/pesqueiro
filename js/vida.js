@@ -1,6 +1,7 @@
 // Bicho pequeno do pesqueiro, pouco e de longe: libélulas e borboletas, quero-quero no gramado, bem-te-vi no poste, garça na outra margem,
 // andorinhas no fim da tarde, peixe que sobe e deixa anel na água, lambaris na beira. Nenhum encosta no pescador nem atrapalha a pesca.
 import * as THREE from './three.module.js';
+import { REPRESA, BEIRA } from './lago.js'; // lago2
 import * as GL from './glob.js';
 import { altura, margem as beira } from './terreno.js';
 const { G, fx, rnd, clamp, sstep } = GL, v3 = (a, b, c) => new THREE.Vector3(a, b, c), TAU = Math.PI * 2, CEN = [.9, -.3];
@@ -96,7 +97,7 @@ vec3 transformed=(MB*vec4(p,1.)).xyz;vC=aC;vN=normalize(mat3(MB)*nr);vec3 wc=(MB
         if (q.grito < 0 && d > 9) { q.grito = ra(70, 160); toca(cQuero, .32, ra(.95, 1.05), q.x, q.z); } } }
     q.m.position.set(q.x, chao(q.x, q.z) + q.y, q.z); q.m.rotation.y = q.rumo; };
   // bem-te-vi: pousado num poste, vira a cabeça, sacode o rabo e canta de vez em quando; às vezes troca de poste
-  const postes = perto.obstaculos.filter(o => o[2] > .07 && o[2] <= .1 && o[1] > .8 && o[3] - chao(o[0], o[1]) > 2.6 && Math.hypot(o[0] - CEN[0], o[1] - CEN[1]) < 15).map(o => [o[0], o[3] - .05, o[1]]); if (!postes.length) postes.push([3.9, 3.4, 2.55]);
+  const postes = perto.obstaculos.filter(o => o[2] > .07 && o[2] <= .1 && o[1] > .8 && o[3] - chao(o[0], o[1]) > 2.6 && Math.hypot(o[0] - CEN[0], o[1] - CEN[1]) < 15).map(o => [o[0], o[3] - .05, o[1]]); if (REPRESA) postes.splice(0, 99, ...BEIRA.pouso); if (!postes.length) postes.push([3.9, 3.4, 2.55]);
   const bem = Object.assign(ave(bemG(), [[0, .03, 0], [0, .125, .01], [.03, .1, 0]]), { i: postes.length > 1 ? 1 : 0, t: ra(8, 20), troca: ra(40, 90), voo: null, rumo: 2.6 }); { const p = postes[bem.i]; bem.m.position.set(p[0], p[1] + .005, p[2]); }
   const passoBem = (dt, t) => { bem.t -= dt; bem.troca -= dt; const p = postes[bem.i];
     if (bem.voo) { const v = bem.voo; v.u += dt / v.T; const u = clamp(v.u), s = u * u * (3 - 2 * u); bem.m.position.set(v.a[0] + (v.b[0] - v.a[0]) * s, v.a[1] + (v.b[1] - v.a[1]) * s + Math.sin(u * Math.PI) * .8 + .005, v.a[2] + (v.b[2] - v.a[2]) * s); bem.an.z = Math.min(1, Math.min(u, 1 - u) * 10); bem.ab.x = Math.sin(t * 46) * .8; if (u >= 1) { bem.voo = null; bem.i = v.i; bem.an.z = 0; } }
@@ -107,7 +108,7 @@ vec3 transformed=(MB*vec4(p,1.)).xyz;vC=aC;vN=normalize(mat3(MB)*nr);vec3 wc=(MB
   // chega a menos de 14 m) levanta voo e cruza o lago baixo e devagar até outro pouso: é o bicho grande que se vê mexer de qualquer ponto de pesca
   const garca = ave(garcaG(), [[0, .44, -.02], [0, .52, .1], [.07, .56, 0]]);
   const pousoG = (ax, az) => { let bx = -21, bz = -50.5, m = -9, tem = 0; for (const q of (margem && margem.contorno) || []) { const dx = q.x - 2, dz = q.z + 29, l = Math.hypot(dx, dz) || 1, k = (dx * ax + dz * az) / l; if (k > m) { m = k; bx = q.x - q.nx * .3; bz = q.z - q.nz * .3; tem = 1; } } return tem || ax < -.7 && az < -.6 ? [bx, bz] : null; };
-  const pousosG = [[-.72, -.69], [.78, -.6], [-.99, .1], [.15, -.99]].map(([a, b]) => pousoG(a, b)).filter(Boolean);
+  const pousosG = REPRESA ? BEIRA.garca.map(x => ((margem && margem.contorno) || []).reduce((m, q) => Math.abs(q.x - x) < Math.abs(m.x - x) ? q : m, { x: 999 })).filter(q => q.x < 900).map(q => [q.x - q.nx * .3, q.z - q.nz * .3]) : [[-.72, -.69], [.78, -.6], [-.99, .1], [.15, -.99]].map(([a, b]) => pousoG(a, b)).filter(Boolean);
   const poeGarca = i => { const [x, z] = pousosG[i]; garca.i = i; garca.x = x; garca.z = z; garca.rumo = Math.atan2(2 - x, -29 - z) + .9; garca.m.position.set(x, Math.max(altura(x, z), -.3), z); garca.m.rotation.y = garca.rumo; };
   poeGarca(0); garca.t = ra(25, 45); garca.voo = null; garca.voos = 0;
   const curva = (v, u, k) => { const w = 1 - u; return w * w * v.a[k] + 2 * w * u * v.c[k] + u * u * v.b[k]; };

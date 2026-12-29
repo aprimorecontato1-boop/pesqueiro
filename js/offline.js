@@ -7,6 +7,8 @@ const TIPO = { js: 'text/javascript', css: 'text/css', html: 'text/html; charset
 const guarda = (c, k, v) => c.put(k, new Response(JSON.stringify(v), { headers: { 'content-type': 'application/json' } })), le = async (c, k) => { const r = await c.match(k); return r ? r.json() : null; };
 // no Safari do iPhone, a cópia da aba e a do ícone da tela de início são separadas
 const aba = /iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches;
+const EXTRA = /^lagos\//, QUIS = 'pesqueiro.lagos', quis = () => { try { return !!localStorage.getItem(QUIS); } catch (e) { return false; } }, querTudo = () => estado.pressa || globalThis.LAGO === 'represa' || quis(), da = L => { if (querTudo()) return L.arq; return Object.fromEntries(Object.entries(L.arq).filter(([n]) => !EXTRA.test(n))); }; // lago2: os arquivos da represa (lagos/) só vêm quando ela foi escolhida ou quando a pessoa pediu
+let extraMB = 0; // o que ainda falta do lago novo, para o botão
 export const estado = { fase: 'espera', parte: 0, versao: '', nova: false, pressa: false }; let trava = null, rodando = 0, volta = 0;
 
 // ---------- aviso na abertura (com botão) e, menor, no alto da tela da tralha ----------
@@ -18,8 +20,8 @@ const frase = () => { const n = Math.min(99, Math.floor(estado.parte * 100)); sw
   case 'cheio': return 'Falta espaço no aparelho para jogar sem internet. Libere espaço e toque no botão.'; default: return ''; } };
 function pinta() {
   const t = frase(), pe = document.querySelector('#abre2 .pe'), nv = document.querySelector('#cabana .c-nv');
-  if (pe && pe.querySelector('.menu')) { let el = pe.querySelector('.off'); if (!el) { el = document.createElement('div'); el.className = 'off'; el.innerHTML = '<p role="status"></p><button class="a-op">Baixar para jogar sem internet</button>'; const b = el.querySelector('button'); b.onclick = () => { estado.pressa = true; if (estado.fase !== 'baixa') estado.fase = 'baixa'; pinta(); baixaTudo(); }; pe.append(el); }
-    const p = el.querySelector('p'), b = el.querySelector('button'); if (p.textContent !== t) p.textContent = t; p.hidden = !t; b.hidden = estado.fase === 'nao' || estado.fase === 'pronto' || estado.fase === 'confere' || estado.fase === 'baixa' && estado.pressa; b.style.display = b.hidden ? 'none' : ''; el.style.display = b.hidden && !t ? 'none' : ''; }
+  if (pe && pe.querySelector('.menu')) { let el = pe.querySelector('.off'); if (!el) { el = document.createElement('div'); el.className = 'off'; el.innerHTML = '<p role="status"></p><button class="a-op">Baixar para jogar sem internet</button>'; const b = el.querySelector('button'); b.onclick = () => { estado.pressa = true; try { localStorage.setItem(QUIS, 1); } catch (e) { /* sem caderno */ } if (estado.fase !== 'baixa') estado.fase = 'baixa'; pinta(); baixaTudo(); }; pe.append(el); }
+    const p = el.querySelector('p'), b = el.querySelector('button'); if (p.textContent !== t) p.textContent = t; p.hidden = !t; const sobra = estado.fase === 'pronto' && extraMB > 0 && !querTudo() && !estado.nova; /* lago2 */ { const n = sobra ? `Guardar também a Represa (${Math.ceil(extraMB)} MB)` : 'Baixar para jogar sem internet'; if (b.textContent !== n) b.textContent = n; } b.hidden = estado.fase === 'nao' || estado.fase === 'pronto' && !sobra || estado.fase === 'confere' || estado.fase === 'baixa' && estado.pressa; b.style.display = b.hidden ? 'none' : ''; el.style.display = b.hidden && !t ? 'none' : ''; }
   if (nv) { let s = nv.querySelector('.off'); if (!s) { s = document.createElement('span'); s.className = 'off'; s.style.cssText = 'display:block;margin-top:7px;max-width:210px'; nv.append(s); } if (s.textContent !== t) s.textContent = t; s.style.display = t ? 'block' : 'none'; }
 }
 // em pé: entre o menu e o rodapé da data. Deitado: ao lado do menu, na mesma linha de baixo, para não empurrar o menu contra o título
@@ -27,7 +29,7 @@ const estilo = document.createElement('style'); estilo.textContent = '#abre2 .of
 const mostra = (fase, parte = estado.parte) => { estado.fase = fase; estado.parte = parte; pinta(); };
 
 // ---------- conferência ----------
-async function confere(c, L) { const falta = [], T = Object.entries(L.arq); for (let i = 0; i < T.length; i += 25) await Promise.all(T.slice(i, i + 25).map(async ([n, h]) => { const r = await c.match(chave(h)); if (!r || (await r.blob()).size !== L.tam[n]) { if (r) await c.delete(chave(h)); falta.push([n, h]); } })); return falta; } // 25 por vez: um a um, o aviso esperava o lago carregar
+async function confere(c, L) { const falta = [], T = Object.entries(da(L)); if (!querTudo()) extraMB = Object.keys(L.arq).filter(n => EXTRA.test(n)).reduce((a, n) => a + L.tam[n], 0) / 1e6; else extraMB = 0; for (let i = 0; i < T.length; i += 25) await Promise.all(T.slice(i, i + 25).map(async ([n, h]) => { const r = await c.match(chave(h)); if (!r || (await r.blob()).size !== L.tam[n]) { if (r) await c.delete(chave(h)); falta.push([n, h]); } })); return falta; } // 25 por vez: um a um, o aviso esperava o lago carregar
 
 // ---------- download ----------
 async function baixaTudo() {
@@ -37,7 +39,7 @@ async function baixaTudo() {
     try { await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); } catch (e) { if (navigator.onLine && /Security|NotSupported|Type/.test(e.name) && !navigator.serviceWorker.controller) { mostra('nao'); return; } throw e; }
     const c = await caches.open(CX), dono = !!navigator.serviceWorker.controller, usando = dono ? await le(c, ATUAL) : ''; estado.versao = L.versao; estado.nova = !!usando && usando !== L.versao;
     if (estado.fase === 'pronto' && !estado.nova && await le(c, COMPLETA) === L.versao) return; // já conferido nesta abertura
-    const tem = new Set((await c.keys()).map(k => k.url)), falta = Object.entries(L.arq).filter(([, h]) => !tem.has(chave(h))), cheio = Object.values(L.tam).reduce((a, n) => a + n, 0); let feito = cheio - falta.reduce((a, [n]) => a + L.tam[n], 0), erro = null;
+    const tem = new Set((await c.keys()).map(k => k.url)), AQ = da(L), falta = Object.entries(AQ).filter(([, h]) => !tem.has(chave(h))), cheio = Object.keys(AQ).reduce((a, n) => a + L.tam[n], 0); let feito = cheio - falta.reduce((a, [n]) => a + L.tam[n], 0), erro = null;
     const um = async ([n, h]) => { // o que a página acabou de usar costuma estar na memória do navegador: tenta de lá primeiro. Arquivo velho na internet: insiste com endereço próprio
       for (const [u, o] of [[`${n}${dono ? '?direto=' + h : ''}`, {}], [`${n}?direto=${h}`, { cache: 'reload' }]]) { const ct = new AbortController(), rel = setTimeout(() => ct.abort(), 90000); let b; try { const r = await fetch(u, { ...o, signal: ct.signal, ...(estado.pressa ? {} : { priority: 'low' }) }); if (!r.ok) throw new Error(n + ' ' + r.status); b = await r.arrayBuffer(); } finally { clearTimeout(rel); }
         if (await hash(b) !== h) continue; await c.put(chave(h), new Response(b, { headers: { 'content-type': TIPO[n.split('.').pop()] || 'application/octet-stream', 'content-length': String(b.byteLength) } })); feito += L.tam[n]; if (!erro) mostra('baixa', feito / cheio); return; } throw new Error('mudou ' + n); };
@@ -57,7 +59,7 @@ async function baixaTudo() {
 async function comeca() {
   try { if (/[#&?](passo|direto)\b/.test(location.href) || !('serviceWorker' in navigator) || !isSecureContext || !self.caches) return; await caches.has(CX); } catch (e) { return; }
   const olha = new MutationObserver(() => { if (document.querySelector('#abre2 .menu') && !document.querySelector('#abre2 .off') || document.querySelector('#cabana .c-nv') && !document.querySelector('#cabana .off')) pinta(); }); olha.observe(document.body, { childList: true, subtree: true }); setTimeout(() => olha.disconnect(), 180000);
-  try { if (await caches.has(CX)) { const c = await caches.open(CX), v = await le(c, COMPLETA), L = v && await le(c, RAIZ + '__l/' + v); if (L) { if (!(await confere(c, L)).length) mostra('pronto', 1); else { await c.delete(COMPLETA); await c.delete(ATUAL); } } } } catch (e) { /* começa do zero */ }
+  try { if (await caches.has(CX)) { const c = await caches.open(CX), v = await le(c, COMPLETA), L = v && await le(c, RAIZ + '__l/' + v); if (L) { const f = await confere(c, L); if (!f.length) mostra('pronto', 1); else if (f.some(([n]) => !EXTRA.test(n))) /* lago2: se só falta a represa, a cópia do jogo continua valendo */ { await c.delete(COMPLETA); await c.delete(ATUAL); } } } } catch (e) { /* começa do zero */ }
   addEventListener('online', baixaTudo); document.addEventListener('visibilitychange', () => { if (!document.hidden && estado.fase !== 'pronto' && estado.fase !== 'nao') baixaTudo(); }); setTimeout(baixaTudo, 1500);
 }
 window.OFF = estado; comeca();

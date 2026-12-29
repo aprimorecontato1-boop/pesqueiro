@@ -1,0 +1,16 @@
+// Margens da represa em relevo: folhas com a foto calculada das árvores, em lotes (era a mata do primeiro lago até a natureza trocar por mata.js; aqui continua).
+import * as THREE from './three.module.js';
+import { G, NEVOA, RAJ } from './glob.js';
+import { arq } from './lago.js';
+const val = v => ({ value: v });
+export async function criarRelevo({ r, g, L, M, CL, AR, DES, imagem, prepara, corte, vp, vu, vs, ix }) {
+  const junta = async (nome, w, h, aniso) => { const [c, a] = await Promise.all([imagem(arq(`img/${nome}c.webp`)), imagem(arq(`img/${nome}a.webp`))]), t = prepara(r, w, h, 'uniform sampler2D c,a;void main(){vec2 q=vec2(u.x,u.y);gl_FragColor=vec4(texture2D(c,q).rgb,texture2D(a,q).r);}', { c: val(c), a: val(a) }, { aniso }); c.dispose(); a.dispose(); return t; };
+  const pag = []; for (let i = 0; i < M.pag.length; i++) pag.push(await junta('longe_m' + i, ...M.pag[i], 2));
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(vp, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(vu, 2, true)); geo.setAttribute('s', new THREE.BufferAttribute(vs, 1, true)); geo.setIndex(new THREE.BufferAttribute(ix, 1)); geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, -20), 200);
+  const mata = pag.map((t, i) => new THREE.ShaderMaterial({ transparent: true, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, uniforms: { ...CL, tM: val(t), uVento: G.uVento, uPx: val(new THREE.Vector2(1 / M.pag[i][0], 1 / M.pag[i][1])), uFogC: G.uFogC, uFogD: G.uFogD, uDes: L.desfoco },
+    vertexShader: `attribute float s;varying vec2 vU;varying float vS,vD,vNe,vNu,vBr;varying vec3 vW;uniform float uT,uVento,uNub,uSolV;uniform vec3 uSol;${NEVOA}${RAJ}void main(){vec3 p=position/${M.q.toFixed(1)};float f=p.x*.31+p.z*.23,r=.35+1.15*rajada(p.xz);vNu=nuvem(p.xz);
+      p.x+=(sin(uT*1.1+f)*.6+sin(uT*2.7+f*2.3+p.y*.7)*.4)*s*.16*r*uVento;p.y+=sin(uT*2.1+f*3.1+p.y)*s*.05*r*uVento;p.z+=sin(uT*.9+f*1.4)*s*.10*r*uVento;vU=uv;vS=s*r;vW=p;vNe=uNevoa>.004?nevoa(p):0.;vec4 v=viewMatrix*vec4(p,1.);vD=length(v.xyz);float br=max(dot((p-cameraPosition)/vD,uSol),0.);br*=br;vBr=uSolV*br*br*.048;gl_Position=projectionMatrix*v;}`,
+    fragmentShader: `varying vec2 vU;varying float vS,vD,vNe,vNu,vBr;varying vec3 vW;uniform sampler2D tM;uniform vec2 uPx;${AR}${DES}void main(){vec2 q=vU/uPx;vec2 b=vec2(sin(q.y*.21+q.x*.13+uT*4.3),cos(q.x*.19-q.y*.11+uT*3.7))*(vS*1.1);vec4 t=pega(tM,vU+b*uPx,uPx);if(t.a<.004)discard;vec3 c=t.rgb/t.a*${M.esc.toFixed(3)};c=ar(c,vD,vW,vNe,vNu);c+=uSolC*vec3(.75,1.,.35)*vBr*t.a*(1.-t.a);gl_FragColor=vec4(c*t.a,t.a);}` }));
+  const lotes = []; for (const [p, i, n] of M.lotes) { const u = lotes[lotes.length - 1]; if (u && u[0] === p) u[2] += n; else lotes.push([p, i, n]); }
+  L.mata = []; lotes.forEach(([p, i, n], k) => { const e = new THREE.BufferGeometry(), C = corte(vp, ix, i, n, 6, M.q); for (const a in geo.attributes) e.setAttribute(a, geo.attributes[a]); e.setIndex(C.at); C.geo = e; e.boundingSphere = geo.boundingSphere; const m = new THREE.Mesh(e, mata[p]); m.renderOrder = -19 + k * .01; m.frustumCulled = false; g.add(m); L.mata.push(m); });
+}

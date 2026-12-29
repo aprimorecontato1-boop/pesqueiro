@@ -23,7 +23,7 @@ const lin = (r, g, b) => [r, g, b].map(v => (v /= 255) < .04045 ? v / 12.92 : Ma
 // [tom, força, claridade, pintas, sobe o escuro] para o corpo e [tom, força, claridade, 0, sobe o escuro] para as nadadeiras. O tom não clareia: troca a cor e guarda a luz do desenho. O modelo é o adulto.
 const IDADE = {
   tambaqui: { jovem: [lin(168, 176, 150), .45, 1.03, 0, .016], nadJ: [lin(120, 112, 84), .35, 1, 0, .012], velho: [lin(92, 93, 98), .42, .84, 0, 0], nadV: [lin(26, 25, 27), .3, .85] }, // novo é prateado-esverdeado com o preto fraco; velho puxa para chumbo
-  tambacu: { jovem: [lin(178, 180, 166), .42, 1.02, .16, .014], nadJ: [lin(70, 72, 62), .28, 1, 0, .012], velho: [lin(88, 86, 90), .40, .84, 0, 0], nadV: [lin(28, 26, 26), .35, .85] },
+  tambacu: { jovem: [lin(178, 180, 166), .42, 1.02, .16, .014], nadJ: [lin(70, 72, 62), .28, 1, 0, .012], velho: [lin(104, 86, 56), .30, .86, 0, 0], nadV: [lin(28, 26, 26), .35, .85] }, // velho escurece no bronze, sem virar cinza
   pacu: { jovem: [lin(196, 200, 194), .45, .94, .42, .004], nadJ: [lin(206, 84, 34), .42, .82, 0, 0], velho: [lin(96, 86, 92), .45, .80, 0, 0], nadV: [lin(96, 70, 40), .40, .82] }, // novo: prata com pintas apagadas e nadadeira laranja (com 5 cm é vermelha)
   tucunare: { jovem: [lin(186, 172, 96), .30, .94, 0, .004], nadJ: [lin(190, 130, 60), .15], velho: [lin(204, 160, 40), .42, .92, 0, 0], nadV: [lin(196, 104, 40), .18, .95] }, // artificial: novo é oliva-amarelado; grande fica amarelo-ouro
   geral: { jovem: [lin(196, 198, 190), .22, 1, 0, .004], nadJ: [lin(180, 176, 160), .15], velho: [lin(96, 90, 80), .20, .90, 0, 0], nadV: [lin(70, 64, 56), .15, .92] },
