@@ -3,7 +3,7 @@ import * as THREE from './three.module.js';
 import { G, passaClima, tempo, rnd, guardaRuido } from './glob.js';
 import { altura } from './terreno.js';
 import { REPRESA } from './lago.js';
-const MG = REPRESA ? 'q.y-.1+10.5*exp(-pow((q.x+34.)/10.,2.))-3.6*exp(-pow((q.x-21.)/6.5,2.))' : '(length((q-vec2(2.,-29.))/vec2(43.,29.))-1.)*33.'; // distância até a beira, para a névoa subir o barranco (lago2)
+const MG = REPRESA ? 'q.y-.1+10.5*exp(-pow((q.x+34.)/10.,2.))-3.6*exp(-pow((q.x-21.)/6.5,2.))' : '(length((q-vec2(0.,-31.))/vec2(49.,32.))-1.)*37.'; // distância até a beira, para a névoa subir o barranco (lago2)
 import { prepara } from './longe.js';
 import { criarChuva } from './chuva.js';
 const val = v => ({ value: v });

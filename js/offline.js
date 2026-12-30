@@ -29,7 +29,10 @@ const estilo = document.createElement('style'); estilo.textContent = '#abre2 .of
 const mostra = (fase, parte = estado.parte) => { estado.fase = fase; estado.parte = parte; pinta(); };
 
 // ---------- conferência ----------
-async function confere(c, L) { const falta = [], T = Object.entries(da(L)); if (!querTudo()) extraMB = Object.keys(L.arq).filter(n => EXTRA.test(n)).reduce((a, n) => a + L.tam[n], 0) / 1e6; else extraMB = 0; for (let i = 0; i < T.length; i += 25) await Promise.all(T.slice(i, i + 25).map(async ([n, h]) => { const r = await c.match(chave(h)); if (!r || (await r.blob()).size !== L.tam[n]) { if (r) await c.delete(chave(h)); falta.push([n, h]); } })); return falta; } // 25 por vez: um a um, o aviso esperava o lago carregar
+// funda: relê e confere o conteúdo de cada um (ao terminar de baixar). Ao abrir, só olha se estão lá, sem reler 48 MB enquanto o lago carrega.
+// Uma leitura que falha não quer dizer que o arquivo estragou: tenta de novo, e só apaga o que está errado de verdade e dá para baixar de novo.
+const firme = async f => { for (const ms of [50, 150, 400, 1000]) try { return await f(); } catch (e) { await dorme(ms); } return f(); };
+async function confere(c, L, funda = false) { const falta = [], T = Object.entries(da(L)); if (!querTudo()) extraMB = Object.keys(L.arq).filter(n => EXTRA.test(n)).reduce((a, n) => a + L.tam[n], 0) / 1e6; else extraMB = 0; for (let i = 0; i < T.length; i += 25) await Promise.all(T.slice(i, i + 25).map(async ([n, h]) => { const r = await firme(() => c.match(chave(h))); if (!r) { falta.push([n, h]); return; } if (!funda) { if (+r.headers.get('content-length') !== L.tam[n]) falta.push([n, h]); return; } const b = await firme(async () => { const b = await (await c.match(chave(h))).arrayBuffer(); if (b.byteLength !== L.tam[n]) throw new Error('leitura pela metade ' + n); return b; }).catch(() => null); if (!b || await hash(b) !== h) { await c.delete(chave(h)); falta.push([n, h]); } })); return falta; } // 25 por vez: um a um, o aviso esperava o lago carregar
 
 // ---------- download ----------
 async function baixaTudo() {
@@ -48,7 +51,7 @@ async function baixaTudo() {
       if (navigator.wakeLock) navigator.wakeLock.request('screen').then(t => { trava = t; if (!rodando) t.release(); }, () => {}); // tela acesa enquanto baixa
       const pronto = () => window.PV && window.PV.pronto, vagas = () => estado.pressa ? 6 : pronto() ? 2 : 1; /* sem pedir: devagar, para não atrasar a abertura do lago */
       await Promise.all([0, 1, 2, 3, 4, 5].map(async k => { while (falta.length && !erro) { if (k >= vagas()) { await dorme(250); continue; } const q = proximo(); try { await um(q); } catch (e) { erro = erro || e; } if (!estado.pressa) await dorme(30); } })); if (erro) throw erro; }
-    mostra('confere', 1); if ((await confere(c, L)).length) throw new Error('faltou');
+    mostra('confere', 1); if ((await confere(c, L, true)).length) throw new Error('faltou');
     const sw = await Promise.race([navigator.serviceWorker.ready, dorme(20000)]); if (!sw || !sw.active) throw new Error('sw');
     await guarda(c, RAIZ + '__l/' + L.versao, L); await guarda(c, COMPLETA, L.versao); mostra('pronto', 1); sw.active.postMessage({ limpa: 1 });
   } catch (e) { if (e && e.name === 'QuotaExceededError') { mostra('cheio'); return; } if (estado.nova && estado.fase !== 'pronto') { estado.nova = false; mostra('pronto', 1); /* a versão que ele já tem continua inteira */ } else if (estado.fase !== 'pronto') mostra('caiu'); if (estado.fase !== 'pronto') volta = setTimeout(baixaTudo, 8000); /* internet caiu ou a subida ainda está chegando: continua de onde parou */ }
@@ -59,7 +62,7 @@ async function baixaTudo() {
 async function comeca() {
   try { if (/[#&?](passo|direto)\b/.test(location.href) || !('serviceWorker' in navigator) || !isSecureContext || !self.caches) return; await caches.has(CX); } catch (e) { return; }
   const olha = new MutationObserver(() => { if (document.querySelector('#abre2 .menu') && !document.querySelector('#abre2 .off') || document.querySelector('#cabana .c-nv') && !document.querySelector('#cabana .off')) pinta(); }); olha.observe(document.body, { childList: true, subtree: true }); setTimeout(() => olha.disconnect(), 180000);
-  try { if (await caches.has(CX)) { const c = await caches.open(CX), v = await le(c, COMPLETA), L = v && await le(c, RAIZ + '__l/' + v); if (L) { const f = await confere(c, L); if (!f.length) mostra('pronto', 1); else if (f.some(([n]) => !EXTRA.test(n))) /* lago2: se só falta a represa, a cópia do jogo continua valendo */ { await c.delete(COMPLETA); await c.delete(ATUAL); } } } } catch (e) { /* começa do zero */ }
+  try { if (await caches.has(CX)) { const c = await caches.open(CX), v = await le(c, COMPLETA), L = v && await le(c, RAIZ + '__l/' + v); if (L) { const f = await confere(c, L); if (!f.length) mostra('pronto', 1); else if (f.some(([n]) => !EXTRA.test(n))) /* lago2: se só falta a represa, a cópia do jogo continua valendo */ { /* falta arquivo: só larga a cópia se a internet responder, porque sem ela a cópia é tudo o que há */ const r = await fetch('lista.json?t=' + Date.now(), { cache: 'no-store' }).catch(() => null); if (r && r.ok) { await c.delete(COMPLETA); await c.delete(ATUAL); } } } } } catch (e) { /* começa do zero */ }
   addEventListener('online', baixaTudo); document.addEventListener('visibilitychange', () => { if (!document.hidden && estado.fase !== 'pronto' && estado.fase !== 'nao') baixaTudo(); }); setTimeout(baixaTudo, 1500);
 }
 window.OFF = estado; comeca();

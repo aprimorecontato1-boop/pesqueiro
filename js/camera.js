@@ -41,7 +41,7 @@ export function criarCamera({ cam, perto }) {
   // até onde o braço da câmera pode ir sem entrar em tronco, poste, chão ou água (0..1)
   const alcance = (a, b) => { const dx = b.x - a.x, dz = b.z - a.z, dy = b.y - a.y, L2 = dx * dx + dz * dz; let k = 1;
     if (L2 > 1e-5) for (const o of perto.obstaculos || []) { const r = o[2] + .24, ox = a.x - o[0], oz = a.z - o[1], bb = ox * dx + oz * dz, cc = ox * ox + oz * oz - r * r; if (cc < 0) continue; const de = bb * bb - L2 * cc; if (de < 0) continue; const s = (-bb - Math.sqrt(de)) / L2; if (s > 0 && s < k && a.y + dy * s < (o[3] ?? 6) + .15) k = s; }
-    for (let i = 1; i <= 8; i++) { const s = i / 8; if (s > k) break; if (a.y + dy * s < chao(a.x + dx * s, a.z + dz * s) + .24) { k = Math.max(.12, s - .125); break; } } if (ocupado) k = Math.min(k, ocupado.livre(a, b, .38, .11)); /* passo: galho, viga e telhado de verdade */ return Math.max(.12, k); };
+    for (let i = 1; i <= 8; i++) { const s = i / 8; if (s > k) break; if (a.y + dy * s < chao(a.x + dx * s, a.z + dz * s) + .24) { k = Math.max(.12, s - .125); break; } } if (ocupado) k = Math.min(k, ocupado.livre(a, b, .38, .11)); if (perto.parede) k = Math.min(k, perto.parede(a, b)); /* passo: galho, viga e telhado de verdade */ return Math.max(.12, k); };
   C.vira = (dx, dy, h) => { const s = 2.8 / h * (sf.x / 56); C.yaw += dx * s; C.pitch = clamp(C.pitch - dy * s * .75, -.62, .5); C.livre = 0; };
   C.lado = () => banda; C.bate = v => { C.trauma = Math.min(1, Math.max(C.trauma, v)); };
   C.comeca = (p, yaw) => { C.yaw = sy.x = yaw; sy.v = 0; px.x = p.x; pz.x = p.z; py.x = p.y; px.v = py.v = pz.v = 0; primeira = 0; };

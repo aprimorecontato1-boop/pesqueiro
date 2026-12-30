@@ -2,7 +2,7 @@
    Colisão: cada cadeira continua com a MESMA entrada em perto.obstaculos ([x, z, raio, topo]), mudada no lugar. Enquanto está na mão dele, x = z = 999. A cada mudança chama perto.mexeu?.(entrada). */
 import * as THREE from './three.module.js';
 import { clamp, G as LUZ, SOMBRA } from './glob.js';
-import { margem } from './terreno.js';
+import { margem } from './terreno.js'; import { REPRESA, REG, luzUV } from './lago.js';
 const V3 = THREE.Vector3, T = 112, W = 2.0, N = 14, FORA = 999;
 
 export function criarCadeiras({ perto, renderer, livre }) {
@@ -43,7 +43,8 @@ export function criarCadeiras({ perto, renderer, livre }) {
     if (!px) return; for (const [a, b] of [[1, T], [T, 1]]) for (let j = 0; j < T; j++) { let an = 0; for (let i = 1; i < T - 1; i++) { const k = i * a + j * b, x = M[k]; M[k] = an * .25 + x * .5 + M[k + a] * .25; an = x; } }
     for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const k = (y * T + x) * 4, X = x0 + (x + .5) / T * W, Z = z0 + (y + .5) / T * W, a = Math.max(0, Math.hypot(X, Z) - .12); px[k] = 255 * Math.min(1, M[y * T + x]); px[k + 1] = 255 * Math.exp(-a * a / .05); px[k + 3] = 255; } }
   const VS = 'varying vec3 w;void main(){w=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}', FS = `varying vec3 w;uniform sampler2D tx,tSol;uniform vec4 uq,uc,ulim;uniform vec2 uk;uniform vec3 uSol,uSolC;uniform float uSolV;${SOMBRA}
-void main(){if(w.y<.015||w.x<ulim.x||w.x>ulim.y||w.z<ulim.z||w.z>ulim.w)discard;vec2 u=(w.xz-uq.xy)*uq.z,e=step(abs(u-.5),vec2(.49));vec2 t=texture2D(tx,u).rg*e.x*e.y*uk.x;float a=texture2D(tSol,vec2((w.x+24.)/48.,(w.z+9.)/25.)).r,so=ulim.x>-90.?1.:a*a,s=uSolC.g*uSol.y*so;s/=s+1.;s*=1.-uSolV; /* sol baixo: a sombra dela já vem no desenho geral (sol.js) */
+${luzUV('luzUV')}
+void main(){if(w.y<.015||w.x<ulim.x||w.x>ulim.y||w.z<ulim.z||w.z>ulim.w)discard;vec2 u=(w.xz-uq.xy)*uq.z,e=step(abs(u-.5),vec2(.49));vec2 t=texture2D(tx,u).rg*e.x*e.y*uk.x;float a=texture2D(tSol,luzUV(w.xz)).r,so=ulim.x>-90.?1.:a*a,s=uSolC.g*uSol.y*so;s/=s+1.;s*=1.-uSolV; /* sol baixo: a sombra dela já vem no desenho geral (sol.js) */
 float m=(1.-t.r*s*sombraP(w))*(1.-.46*t.g);vec2 d=w.xz-uc.xy;float f=dot(d,uc.zw),l=-d.x*uc.w+d.y*uc.z;vec2 b=abs(vec2(l,f-.02))-vec2(.20,.19);float q=length(max(b,0.))+min(max(b.x,b.y),0.)-.08,li=smoothstep(.024,.006,abs(q));
 li=max(li,smoothstep(.018,.007,abs(abs(l)+f-.46)*.707)*step(abs(l),.10));li*=uk.y*.7;gl_FragColor=vec4(vec3(.96,.93,.84)*li*.8,m*(1.-li));}`; // contorno claro com a seta da frente, só enquanto ele escolhe o lugar
   const lim = [99, -99, 99, -99]; for (let a = -4; a < 6; a += .05) for (let b = -14; b < 3; b += .1) if (perto.madeira(a, b)) { lim[0] = Math.min(lim[0], a); lim[1] = Math.max(lim[1], a); lim[2] = Math.min(lim[2], b); lim[3] = Math.max(lim[3], b); }
@@ -55,7 +56,7 @@ li=max(li,smoothstep(.018,.007,abs(abs(l)+f-.46)*.707)*step(abs(l),.10));li*=uk.
     S.u.uq.value.set(x0, z0, 1 / W, 0); S.u.uc.value.set(x, z, Math.sin(rumo), -Math.cos(rumo)); S.u.uk.value.set(forca, contorno); deck ? S.u.ulim.value.set(...lim) : S.u.ulim.value.set(-99, 99, -99, 99); };
 
   /* ---------- a sombra gravada no chão, no lugar de onde a cadeira saiu: apaga e preenche com a luz em volta (a textura guarda a raiz da luz) ---------- */
-  function apaga(q, h) { const lc = perto.luzChao; if (!lc || !renderer) return; sombra(q, h.rumo, null); const [ox, oz] = centro();
+  function apaga(q, h) { const lc = perto.luzChao; if (!lc || !renderer || !REPRESA) return; /* no lago da cabana a sombra é toda desenhada na hora: nada gravado para apagar */ sombra(q, h.rumo, null); const [ox, oz] = centro();
     for (const [t, sol] of [[lc.solBase ? lc.solBase() : lc.tSol.value, 1], [lc.ambBase ? lc.ambBase() : lc.tAmb.value, 0]]) { const im = t.image, w = im.width, a = im.height, ux = w / 48, uz = a / 25, R = 1.35, i0 = Math.max(0, Math.floor((h.x + (sol ? ox : 0) - R + 24) * ux)), i1 = Math.min(w, Math.ceil((h.x + (sol ? ox : 0) + R + 24) * ux)), j0 = Math.max(0, Math.floor((h.z + (sol ? oz : 0) - R + 9) * uz)), j1 = Math.min(a, Math.ceil((h.z + (sol ? oz : 0) + R + 9) * uz)), nx = i1 - i0 & ~3, nz = j1 - j0;
       const cv = document.createElement('canvas'); cv.width = nx; cv.height = nz; const c2 = cv.getContext('2d', { willReadFrequently: true }); c2.drawImage(im, i0, a - j1, nx, nz, 0, 0, nx, nz); const d = c2.getImageData(0, 0, nx, nz).data, B = new Uint8Array(nx * nz), nc = sol ? 1 : 3, V = new Float32Array(nx * nz * nc); // linha 0 = z menor
       for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const k = j * nx + i, s = ((nz - 1 - j) * nx + i) * 4; for (let n = 0; n < nc; n++) V[k * nc + n] = d[s + n] * d[s + n]; const X = (i0 + i + .5) / ux - 24 - h.x, Z = (j0 + j + .5) / uz - 9 - h.z; if (Math.hypot(X, Z) < (sol ? .36 : .62)) B[k] = 1; else if (sol) { const u = Math.floor((X - ox + W / 2) / W * T), v = Math.floor((Z - oz + W / 2) / W * T); for (let q1 = -3; q1 < 4 && !B[k]; q1++) for (let q2 = -3; q2 < 4; q2++) { const U = u + q1, Vv = v + q2; if (U >= 0 && Vv >= 0 && U < T && Vv < T && M[Vv * T + U]) { B[k] = 1; break; } } } }

@@ -39,7 +39,7 @@ const b255 = x => clamp(Math.round(x * 255), 0, 255);
 // as pedras vêm com faces chapadas e abertas em pedaços: junta os cantos iguais e alisa a luz. Para as de perto do píer faz outra (fina0 a fina5), fechada e roliça:
 // uma bola de 320 faces encolhida até encostar na pedra antiga, com o relevo suavizado. A cor é um ponto médio da foto da pedra; o desenho miúdo vem da textura repetida
 const CORP = [[316, 1491], [24930, 13097], [4092, 15013], [22823, 20430], [28049, 17527], [26991, 4552]];
-function arredonda(D, pc) {
+export function arredonda(D, pc) {
   const P = [...D.p], N = [...D.n], U = [...D.u], I = [...D.i];
   for (const nome of Object.keys(pc)) { if (!/^(pedra|seixo)/.test(nome)) continue; const p = pc[nome], [v0, nv] = p.v, soma = new Map(), ch = k => D.p[k * 3] + ',' + D.p[k * 3 + 1] + ',' + D.p[k * 3 + 2], pos = k => [D.p[k * 3], D.p[k * 3 + 1], D.p[k * 3 + 2]], T = [];
     for (let t = 0; t < p.i[1]; t += 3) { const q = [0, 1, 2].map(j => D.i[p.i[0] + t + j] + v0), [a, b, c] = q.map(pos), e = b.map((v, i) => v - a[i]), f = c.map((v, i) => v - a[i]), n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], l = Math.hypot(...n) || 1, m = [0, 1, 2].map(i => D.n[q[0] * 3 + i] + D.n[q[1] * 3 + i] + D.n[q[2] * 3 + i]), s = n[0] * m[0] + n[1] * m[1] + n[2] * m[2] < 0 ? -1 : 1; T.push(q); for (const k of q) { const o = soma.get(ch(k)) || [0, 0, 0]; for (let i = 0; i < 3; i++) o[i] += s * n[i] / Math.sqrt(l); soma.set(ch(k), o); } }

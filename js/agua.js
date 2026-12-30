@@ -3,10 +3,8 @@ import * as THREE from './three.module.js';
 import { G, LAMPADAS, SOMBRA, NEVOA, RAJ, SOLV, clamp } from './glob.js';
 import { imagem, prepara } from './longe.js';
 import { AGUA_CHUVA, uniformesChuva } from './chuva.js';
-import { REPRESA, AGUA, DEQUES, PAUS_R, arq } from './lago.js'; // lago2: medidas de cada lago
+import { margem as margemCasa } from './terreno_casa.js'; import { REPRESA, AGUA, DEQUES, PAUS_R, arq } from './lago.js'; // lago2: medidas de cada lago
 const val = v => ({ value: v }), HF = THREE.HalfFloatType, GR = 9.81;
-// paus do píer que cortam a água: x, z, raio
-const PAUS = [[-.08, -1.88, .12], [1.88, -1.88, .12], [-.08, -4.77, .125], [1.89, -4.77, .12], [-.085, -7.66, .12], [1.89, -7.67, .125], [1.88, -8.05, .105], [-.08, -8.07, .095], [1.52, -8.93, .16], [.24, -8.93, .14]];
 const veloc = l => { const k = 6.2832 / l; return Math.sqrt(GR / k + 7.4e-5 * k); };
 export function criarAgua({ renderer: r, scene, Q = {} }) {
   G.uAgua.value.set(...AGUA.cor); G.uTurva.value = AGUA.turva; // água barrenta, verde-amarelada, como nos pesqueiros de verdade
@@ -15,13 +13,13 @@ export function criarAgua({ renderer: r, scene, Q = {} }) {
   // ---------- alvo do reflexo e alvo das marcas na água (anéis, rastro, espuma) ----------
   const refl = new THREE.WebGLRenderTarget(4, 4, { type: HF, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter }); refl.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType); refl.scissorTest = true;
   const marca = new THREE.WebGLRenderTarget(4, 4, { type: HF, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false });
-  const MAPA = REPRESA ? [-172, 140, -28, 200] : [-46, 50, -4, 62];
+  const MAPA = REPRESA ? [-172, 140, -28, 200] : [-68, 68, -24, 84];
   // sombra do piso na água, centro e tamanho da mata que reflete (lago2)
-  const PISO = REPRESA ? `float pi=0.;${DEQUES.map(([a, b, c, d]) => `{vec2 q=smoothstep(vec2(.35),vec2(-.35),abs(p-vec2(${((a + b) / 2).toFixed(3)},${((c + d) / 2).toFixed(3)}))-vec2(${((b - a) / 2).toFixed(3)},${((d - c) / 2).toFixed(3)}));pi=max(pi,q.x*q.y);}`).join('')}luz=mix(vec3(.80)*(1.-.72*pi),luz,1.-uFech);` : 'vec2 pi=smoothstep(vec2(.35),vec2(-.35),abs(p-vec2(.9,-3.8))-vec2(1.0,4.9));luz=mix(vec3(.80)*(1.-.72*pi.x*pi.y),luz,1.-uFech);', EL = REPRESA ? 'const vec2 EL=vec2(240.,330.);vec2 eq=(p-vec2(2.,-4.))/EL' : 'const vec2 EL=vec2(50.,37.);vec2 eq=(p-vec2(2.,-29.))/EL';
+  const PISO = `float pi=0.;${DEQUES.map(([a, b, c, d]) => `{vec2 q=smoothstep(vec2(.35),vec2(-.35),abs(p-vec2(${((a + b) / 2).toFixed(3)},${((c + d) / 2).toFixed(3)}))-vec2(${((b - a) / 2).toFixed(3)},${((d - c) / 2).toFixed(3)}));pi=max(pi,q.x*q.y);}`).join('')}luz=mix(vec3(.80)*(1.-.72*pi),luz,1.-uFech);` , EL = REPRESA ? 'const vec2 EL=vec2(240.,330.);vec2 eq=(p-vec2(2.,-4.))/EL' : 'const vec2 EL=vec2(57.,40.);vec2 eq=(p-vec2(0.,-31.))/EL';
   const W = { tR: val(refl.texture), tZ: val(refl.depthTexture), tM: val(marca.texture), tO: val(meio), tE: val(meio), tL: val(branco), tB: val(meio), mR: val(new THREE.Matrix4()), mRi: val(new THREE.Matrix4()), uTela: val(new THREE.Vector2(1, 1)), uPR: val(new THREE.Vector2(1, 1)), uHz: val(1), uT: G.uT, uVento: G.uVento, uAgua: G.uAgua, uSol: G.uSol, uSolC: G.uSolC, uFogC: G.uFogC, uFogD: G.uFogD, uBr: G.uBr, uFech: G.uFech, uArD: G.uArD, uNub: G.uNub, uSolV: G.uSolV, tSs: G.tSs, mSs: G.mSs, uSsP: G.uSsP, uNv: G.uNv, uNvC: G.uNvC, tNev: G.tNev, uNevoa: G.uNevoa, uChuva: G.uChuva, uLp: G.uLp, uLpC: G.uLpC, uLpO: G.uLpO, uLpK: G.uLpK, uNoite: G.uNoite || val(0), tSb: G.tSb, mSb: G.mSb, uSbP: G.uSbP, uSbL: G.uSbL };
   L.W = W; L.refl = refl; L.marca = marca;
   Object.assign(W, uniformesChuva()); // chuva.js
-  const geo = new THREE.BufferGeometry(); if (REPRESA) { const X = [-1000, -260, -70, -18, 18, 70, 260, 1000], Z = [7, -9, -30, -90, -260, -1100], a = [], ix = []; for (const z of Z) for (const x of X) a.push(x, 0, z); for (let j = 0; j + 1 < Z.length; j++) for (let i = 0; i + 1 < X.length; i++) { const o = j * X.length + i; ix.push(o, o + 1, o + X.length + 1, o, o + X.length + 1, o + X.length); } geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(a), 3)); geo.setIndex(ix); } else { const n = 160, a = [2, 0, -29]; for (let i = 0; i <= n; i++) { const t = i / n * Math.PI * 2; a.push(2 + 48 * Math.cos(t), 0, -29 - 34 * Math.sin(t)); } const ix = []; for (let i = 1; i <= n; i++) ix.push(0, i, i + 1); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(a), 3)); geo.setIndex(ix); }
+  const geo = new THREE.BufferGeometry(); if (REPRESA) { const X = [-1000, -260, -70, -18, 18, 70, 260, 1000], Z = [7, -9, -30, -90, -260, -1100], a = [], ix = []; for (const z of Z) for (const x of X) a.push(x, 0, z); for (let j = 0; j + 1 < Z.length; j++) for (let i = 0; i + 1 < X.length; i++) { const o = j * X.length + i; ix.push(o, o + 1, o + X.length + 1, o, o + X.length + 1, o + X.length); } geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(a), 3)); geo.setIndex(ix); } else { const n = 160, a = [0, 0, -31]; for (let i = 0; i <= n; i++) { const t = i / n * Math.PI * 2, c = Math.cos(t), s = Math.sin(t); let q = 20; while (q < 70 && margemCasa(q * c, -31 - q * s) < 1.5 || margemCasa((q + 9) * c, -31 - (q + 9) * s) < 1.5) q += 1; a.push((q + 1) * c, 0, -31 - (q + 1) * s); } const ix = []; for (let i = 1; i <= n; i++) ix.push(0, i, i + 1); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(a), 3)); geo.setIndex(ix); }
   const COMUM = `vec2 mapa(vec2 p){return vec2((p.x-(${MAPA[0]}.))/${MAPA[1] - MAPA[0]}.,(${MAPA[3]}.+p.y)/${MAPA[3] - MAPA[2]}.);}`;
   const mat = new THREE.ShaderMaterial({ transparent: true, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, depthWrite: true, toneMapped: false, uniforms: W,
     vertexShader: 'varying vec3 vW;void main(){vW=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
@@ -55,7 +53,7 @@ export function criarAgua({ renderer: r, scene, Q = {} }) {
       float sg=sqrt(vr*.5);vec2 vh=normalize(V.xz);vec3 N2=normalize(vec3(-s.x-vh.x*sg,1.,-s.y-vh.y*sg)),R2=reflect(-V,N2);R2.y=max(R2.y,.004);vec2 bl=proj(vW+R2*t)-u1;
       float ln=length(bl*uPR);bl*=min(1.,uPR.y*.16/max(ln,.001));ln=min(ln,uPR.y*.16);float lo=log2(max(ln*.62,1.));
       vec3 rf=rfl(u1,lo)*.30+(rfl(u1+bl*.62,lo)+rfl(u1-bl*.62,lo))*.23+(rfl(u1+bl*1.35,lo)+rfl(u1-bl*1.35,lo))*.12;
-      float Fv=min(1.,F*mix(2.6,1.5,smoothstep(4.,22.,D)));${REPRESA ? '{float lr=dot(rf,vec3(.3,.5,.2)),az=max(smoothstep(.02,.34,(rf.b-rf.r)/(rf.b+.001)),smoothstep(.40,.85,lr));rf=mix(rf,min(lr,1.2)*mix(vec3(.42,.52,.38),vec3(.25,.33,.24),smoothstep(12.,60.,D)),az*.92);}' : ''}vec3 co=rf*Fv; /* lago2: o céu refletido escurece, a mata refletida fica */ /* natureza: espelho mais forte */
+      float Fv=min(1.,F*mix(2.6,1.5,smoothstep(4.,22.,D)));${REPRESA ? '{float lr=dot(rf,vec3(.3,.5,.2)),az=max(smoothstep(.02,.34,(rf.b-rf.r)/(rf.b+.001)),smoothstep(.40,.85,lr));rf=mix(rf,min(lr,1.2)*mix(vec3(.42,.52,.38),vec3(.25,.33,.24),smoothstep(12.,60.,D)),az*.92);}' : ''}${REPRESA ? '' : 'rf*=1.-(.36+.34*smoothstep(-3.,-.2,of))*smoothstep(17.,8.,distance(vW.xz,vec2(19.5,-3.)));'}vec3 co=rf*Fv; /* lago2: o céu refletido escurece, a mata refletida fica */ /* natureza: espelho mais forte */
       // faísca do sol, só no rumo dele
       // cada camada de onda fina entra só até onde cabe no ponto da tela; o que não cabe vira largura do brilho. Assim ele fecha em faixa macia ao longe, sem risco nem arco
       vec3 Hs=normalize(V+uSol);vec2 sf=s;float s2=vr*.2+.00006;
@@ -69,7 +67,7 @@ export function criarAgua({ renderer: r, scene, Q = {} }) {
       float Lm=clamp(dot(luz,vec3(.3,.5,.2)),0.,1.),ru=clamp(-dot(s,uSol.xz)*6.5,-.38,.6)*luz.r;co+=(1.-F)*uAgua*(max(luz-Lm,vec3(0.))*.8+max(ru,0.));Lm*=1.+min(ru,0.);float al=1.-(1.-F)*Lm;
       if(uLpO>.01)co+=(1.-F)*lampada(vW,N)*vec3(.034,.040,.020); // tempo: lâmpada na água barrenta
       // espuma: respingo e linha fina na beira
-      vec2 e1=texture2D(tE,p*.55+s*.12).rg,e2=texture2D(tE,p.yx*.17+vec2(.003,-.004)*uT).rg;float bei=smoothstep(-.22,-.05,of+(e2.g-.5)*.30)*smoothstep(.10,-.02,of)*(.22+.34*smoothstep(.45,.80,e2.r))${REPRESA ? '*.35' : ''};
+      vec2 e1=texture2D(tE,p*.55+s*.12).rg,e2=texture2D(tE,p.yx*.17+vec2(.003,-.004)*uT).rg;float bei=smoothstep(-.22,-.05,of+(e2.g-.5)*.30)*smoothstep(.10,-.02,of)*(.22+.34*smoothstep(.45,.80,e2.r))*${REPRESA ? '.35' : '.30'};
       float de=clamp(max(mk.b,bei),0.,1.3),cob=de*1.22-.16+(e2.g-.5)*.95*min(1.,de*2.+.2),fo=smoothstep(-.06,.46,cob-e1.r)*.78*smoothstep(.02,.16,de);
       co=mix(co,vec3(.74,.74,.64)*uBr*luz*(1.05-.5*e1.r),fo);al=mix(al,1.,fo);
       chuvaCor(co,al,gt,D,raj); // chuva.js: água fosca e clara, mancha de rajada, coroas
@@ -79,7 +77,7 @@ export function criarAgua({ renderer: r, scene, Q = {} }) {
   const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; m.renderOrder = -20; scene.add(m); L.malha = m;
   // fundo onde a luz já não chega: só a cor da água
   const f = new THREE.Mesh(new THREE.PlaneGeometry(...(REPRESA ? [2400, 2400] : [900, 900])), new THREE.ShaderMaterial({ toneMapped: false, uniforms: { uAgua: G.uAgua }, vertexShader: 'void main(){gl_Position=projectionMatrix*viewMatrix*vec4(position.x,-1.9,position.y,1.);}', fragmentShader: 'uniform vec3 uAgua;void main(){gl_FragColor=vec4(uAgua,1.);}', side: THREE.DoubleSide })); f.frustumCulled = false; f.layers.set(1); f.renderOrder = 40; scene.add(f); L.fundo = f;
-  Promise.all([imagem('img/longe_onda.webp'), imagem(arq('img/longe_beira.webp')), imagem(arq('img/longe_luz.webp')).catch(() => null)]).then(([o, b, l]) => {
+  Promise.all([imagem('img/longe_onda.webp'), imagem(arq('img/longe_beira.webp')), REPRESA ? imagem(arq('img/longe_luz.webp')).catch(() => null) : null]).then(([o, b, l]) => {
     W.tO.value = prepara(r, 512, 512, 'uniform sampler2D c;void main(){vec2 s=vec2(texture2D(c,vec2(u.x,u.y*.5)).r,texture2D(c,vec2(u.x,.5+u.y*.5)).r),d=(s-.5)*6.4;gl_FragColor=vec4(s,min(dot(d,d)/20.48,1.),1.);}', { c: val(o) }, { rep: 1, aniso: 4 }); o.dispose(); W.tB.value = b; if (l) W.tL.value = l;
     // espuma miúda: grumos e bolhinhas, calculada uma vez
     W.tE.value = prepara(r, 512, 512, `float h(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}float ce(vec2 p,float n){p*=n;vec2 i=floor(p),f=fract(p);float a=9.,b=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y),c=mod(i+g,n),o=vec2(h(c+n),h(c+n*1.7+3.3));float d=length(g+o-f);if(d<a){b=a;a=d;}else b=min(b,d);}return b-a;}
@@ -97,7 +95,7 @@ export function criarAgua({ renderer: r, scene, Q = {} }) {
       float es=0.;if(vB.x>0.){float R=vB.x*(.45+.55*(1.-exp(-t*2.2)));float ir=texture2D(tO,q*.12+vB.xy).r*.55+texture2D(tO,q.yx*.31).g*.45;r+=(ir-.5)*R*1.5;es=(smoothstep(R*1.1,R*.2,r)*exp(-t*1.1)+exp(-pow((r-R)/(.10+.22*R),2.))*exp(-t*.5)*.75)*vB.y;}gl_FragColor=vec4(s,es,0.);}` })); mA.frustumCulled = false; cenaM.add(mA);
   // contato dos paus: marola miúda parada em volta e a água um pouco mais escura encostada
   const pg = new THREE.InstancedBufferGeometry(); pg.setAttribute('position', qd.getAttribute('position')); pg.setIndex(qd.index); const pa = new THREE.InstancedBufferAttribute(new Float32Array(32 * 3), 3); pg.setAttribute('a', pa); pg.instanceCount = 0;
-  L.postes = l => { l.slice(0, 32).forEach((q, i) => pa.setXYZ(i, ...q)); pg.instanceCount = Math.min(32, l.length); pa.needsUpdate = true; }; L.postes(REPRESA ? PAUS_R : PAUS);
+  L.postes = l => { l.slice(0, 32).forEach((q, i) => pa.setXYZ(i, ...q)); pg.instanceCount = Math.min(32, l.length); pa.needsUpdate = true; }; L.postes(PAUS_R);
   const mP = new THREE.Mesh(pg, new THREE.ShaderMaterial({ ...soma, uniforms: { uT: G.uT }, vertexShader: 'attribute vec3 a;varying vec2 q;varying vec2 v;void main(){q=position.xz*(a.z+.55);v=vec2(a.z,a.x*3.+a.y);gl_Position=projectionMatrix*viewMatrix*vec4(a.x+q.x,0.,a.y+q.y,1.);}',
     fragmentShader: 'varying vec2 q,v;uniform float uT;void main(){float r=length(q),e=max(r-v.x,0.),g=exp(-e*7.);vec2 d=q/max(r,.01);float s=(sin(e*58.-uT*5.3+v.y)*.6+sin(e*34.-uT*3.6+v.y*2.+d.x*2.)*.5)*.028*g*smoothstep(.55,.2,e);s+=exp(-e*e*900.)*.22;gl_FragColor=vec4(d*s,0.,g*.35);}' })); mP.frustumCulled = false; cenaM.add(mP);
   // rastro em V de peixe correndo rente à flor da água
@@ -118,7 +116,7 @@ export function criarAgua({ renderer: r, scene, Q = {} }) {
   L.cenaM = cenaM; // ceva: os anéis miúdos da ração entram aqui
   L.atualizar = (dt, t) => { montaRastro(t); };
   // ---------- desenha o reflexo e as marcas (chamar antes do quadro) ----------
-  const v = new THREE.PerspectiveCamera(); v.matrixAutoUpdate = false; v.matrixWorldAutoUpdate = false; v.layers.set(0); const pl = new THREE.Vector4(), q4 = new THREE.Vector4(), tam = new THREE.Vector2(), fr = new THREE.Frustum(), mx = new THREE.Matrix4(), cx = REPRESA ? new THREE.Box3(new THREE.Vector3(-900, -.1, -1000), new THREE.Vector3(900, .1, 4)) : new THREE.Box3(new THREE.Vector3(-43, -.1, -60), new THREE.Vector3(47, .1, 1)), an3 = new THREE.Vector3(); L.escala = .55; L.pulou = false;
+  const v = new THREE.PerspectiveCamera(); v.matrixAutoUpdate = false; v.matrixWorldAutoUpdate = false; v.layers.set(0); const pl = new THREE.Vector4(), q4 = new THREE.Vector4(), tam = new THREE.Vector2(), fr = new THREE.Frustum(), mx = new THREE.Matrix4(), cx = REPRESA ? new THREE.Box3(new THREE.Vector3(-900, -.1, -1000), new THREE.Vector3(900, .1, 4)) : new THREE.Box3(new THREE.Vector3(-52, -.1, -65), new THREE.Vector3(55, .1, 1.5)), an3 = new THREE.Vector3(); L.escala = .55; L.pulou = false;
   L.refletir = cam => {
     cam.updateMatrixWorld(); fr.setFromProjectionMatrix(mx.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); L.pulou = !fr.intersectsBox(cx); m.visible = f.visible = !L.pulou; if (L.pulou) return;
     r.getDrawingBufferSize(tam); const es = L.escala * (Q.N && Q.N.revela ? 1 : Math.min(1, Math.sqrt(1.7e6 / (tam.x * tam.y)))) /* o espelho é sempre borrado: acima de 1,7 milhão de pontos na tela ele não precisa crescer junto; na foto em alta, cresce */, w = Math.max(8, Math.round(tam.x * es)), h = Math.max(8, Math.round(tam.y * es)); if (refl.width !== w || refl.height !== h) { refl.setSize(w, h); marca.setSize(tam.x >> 1, tam.y >> 1); } W.uTela.value.set(1 / tam.x, 1 / tam.y); W.uPR.value.set(w, h);

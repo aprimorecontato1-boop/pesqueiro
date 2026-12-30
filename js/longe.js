@@ -4,7 +4,7 @@ import * as THREE from './three.module.js';
 import { bin } from './pacote.js';
 import { G, NEVOA, RAJ } from './glob.js';
 import { criarClima } from './clima.js';
-import { REPRESA, arq } from './lago.js'; import { beiraLisa } from './terreno_represa.js';
+import { REPRESA, arq } from './lago.js'; import { beiraLisa } from './terreno_represa.js'; import { margem as beiraCasa } from './terreno_casa.js';
 import { CEU, uniformesCeu, criarEstrelas } from './ceu.js'; import { semAuto } from './tempoluz.js'; // tempo
 import { criarMata } from './mata.js'; // natureza
 const val = v => ({ value: v }), json = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u); return r.json(); };
@@ -18,7 +18,7 @@ export function prepara(r, w, h, fs, un, op = {}) {
 }
 // luz do dia fechado sobre a mata já fotografada com sol (achata o contraste e esfria a cor) e o ar entre a câmera e a mata, que só pesa depois de uns 30 m
 // o reflexo de uma caixa (a, b) vista de e pode cair dentro do lago? Na dúvida, sim. fo: folga em metros
-const beira = REPRESA ? beiraLisa : (x, z) => { const u = (x - 2) / 43, v = (-z - 29) / 29, r = Math.hypot(u, v) + 1e-6, t = Math.atan2(v, u); return (r - 1 - .045 * Math.sin(2 * t + .8) - .03 * Math.sin(3 * t + 2.1) - .018 * Math.sin(5 * t + .4) - .010 * Math.sin(9 * t + 1.7)) / Math.hypot(u / 43 / r, v / 29 / r); };
+const beira = REPRESA ? beiraLisa : beiraCasa;
 export const refleteNoLago = (ax, ay, az, bx, by, bz, ex, ey, ez, fo = 1) => { const dx = (ax + bx) / 2 - ex, dz = (az + bz) / 2 - ez, d = Math.hypot(dx, dz), R = Math.hypot(bx - ax, bz - az) / 2; if (by < .05 || d < R + 2) return true; const p0 = (d - R) * ey / (ey + by * 1.3 + .5), p1 = (d + R) * ey / (ey + Math.max(ay, 0) * .7); for (let i = 0; i <= 6; i++) { const p = p0 + (p1 - p0) * i / 6; if (beira(ex + dx / d * p, ez + dz / d * p) < fo + R / d * p + (p1 - p0) / 12) return true; } return false; };
 const AR = 'uniform vec3 uFogC,uSol,uSolC;uniform float uFogD,uT,uBr,uFech,uArD,uSolV;uniform vec3 uTomS,uTomA;' + NEVOA + `vec3 ar(vec3 c,float d,vec3 w,float ne,float nu){float ks=uFech,li=smoothstep(.025,.20,dot(c,vec3(.25,.65,.1)));vec3 dw=(w-cameraPosition)/d;float su=max(dot(dw,uSol),0.),tr=smoothstep(-.35,.75,dot(normalize(dw.xz),normalize(uSol.xz)));
 // sol atrás da mata: ela mostra o lado da sombra; atrás de nós, ela recebe o sol de frente
@@ -29,14 +29,15 @@ const CL = { uT: G.uT, uSol: G.uSol, uSolC: G.uSolC, uBr: G.uBr, uFech: G.uFech,
 const DES = `uniform float uDes;vec4 pega(sampler2D t,vec2 u,vec2 px){if(uDes<.01||cameraPosition.y<0.){vec4 a=texture2D(t,u,-.4);return vec4(a.rgb*a.rgb*a.a,a.a);}vec4 s=vec4(0.);float r=uDes*3.,b=uDes*1.9;for(int i=0;i<9;i++){float k=float(i),q=sqrt((k+.5)/9.)*r,g=k*2.39996;vec4 a=texture2D(t,u+vec2(cos(g),sin(g))*q*px,b);s+=vec4(a.rgb*a.rgb*a.a,a.a);}return s/9.;}`;
 export async function criarLonge({ renderer: r, scene, cam }) {
   const g = new THREE.Group(); scene.add(g); const L = { grupo: g, desfoco: val(0) };
-  const [M, B, C, cb, iceu, ienv, idet] = await Promise.all([json(arq('dados/longe_i.json')), bin(arq('dados/longe.json')), json(arq('dados/longe_ceu_i.json')), bin(arq('dados/longe_ceu.json')), imagem(arq('img/longe_ceu.webp')), imagem(arq('img/longe_env.webp')), imagem('img/longe_det.webp')]);
-  // ---------- mata ----------
+  const [M, B, C, cb, iceu, ienv, idet] = await Promise.all([REPRESA ? json(arq('dados/longe_i.json')) : { esc: .7 }, REPRESA ? bin(arq('dados/longe.json')) : null, json(arq('dados/longe_ceu_i.json')), bin(arq('dados/longe_ceu.json')), imagem(arq('img/longe_ceu.webp')), imagem(arq('img/longe_env.webp')), REPRESA ? imagem('img/longe_det.webp') : null]);
+  // ---------- mata (no lago da cabana, js/mata.js; o chão de longe é o mesmo de perto) ----------
+  const cortes = [];
+  if (!REPRESA) { L.mata = [await criarMata({ r, imagem, prepara, desfoco: L.desfoco })]; g.add(L.mata[0]); scene.onBeforeRender = (_, s, c) => { if (!c.isPerspectiveCamera) return; L.mata[0].userData.antes(c); if (L.antes) L.antes(c); }; } else {
   let o = 0; const pega = (T, n) => { const a = new T(B, o, n); o += n * T.BYTES_PER_ELEMENT; return a; };
   const vp = pega(Int16Array, M.nv * 3), vu = pega(Uint16Array, M.nv * 2), vs = pega(Uint16Array, M.nv), cp = pega(Int16Array, M.cv * 3), cu = pega(Uint16Array, M.cv * 2); if (o % 4) o += 4 - o % 4; const ix = pega(Uint32Array, M.ni), cx = pega(Uint32Array, M.ci);
-  const mataM = REPRESA ? null : criarMata({ r, imagem, prepara, desfoco: L.desfoco }); // natureza: a mata antiga saiu (longe_m0a, longe_m0c); de longe.json fica só o chão
   const geo = { boundingSphere: new THREE.Sphere(new THREE.Vector3(0, 0, -20), 200) };
   // corte pelo que a câmera enxerga: o cenário é dividido em quadrados de 11 m e a lista de desenho é remontada, na mesma ordem, só quando ela vira o bastante
-  const cortes = [], corte = (P, I, i0, n, lado, q, solto) => { const cel = new Map(), nq = n / lado, dono = new Int32Array(nq); for (let j = 0; j < nq; j++) { let x = 0, z = 0; for (let k = 0; k < lado; k++) { const v = I[i0 + j * lado + k] * 3; x += P[v]; z += P[v + 2]; } const c = Math.floor(x / lado / q / 11 + 50) * 128 + Math.floor(z / lado / q / 11 + 50); let g = cel.get(c); if (!g) { cel.set(c, g = { id: cel.size, a: [1e9, 1e9, 1e9], b: [-1e9, -1e9, -1e9] }); } dono[j] = g.id; for (let k = 0; k < lado; k++) { const v = I[i0 + j * lado + k] * 3; for (let e = 0; e < 3; e++) { const w = P[v + e] / q; if (w < g.a[e]) g.a[e] = w; if (w > g.b[e]) g.b[e] = w; } } }
+  const corte = (P, I, i0, n, lado, q, solto) => { const cel = new Map(), nq = n / lado, dono = new Int32Array(nq); for (let j = 0; j < nq; j++) { let x = 0, z = 0; for (let k = 0; k < lado; k++) { const v = I[i0 + j * lado + k] * 3; x += P[v]; z += P[v + 2]; } const c = Math.floor(x / lado / q / 11 + 50) * 128 + Math.floor(z / lado / q / 11 + 50); let g = cel.get(c); if (!g) { cel.set(c, g = { id: cel.size, a: [1e9, 1e9, 1e9], b: [-1e9, -1e9, -1e9] }); } dono[j] = g.id; for (let k = 0; k < lado; k++) { const v = I[i0 + j * lado + k] * 3; for (let e = 0; e < 3; e++) { const w = P[v + e] / q; if (w < g.a[e]) g.a[e] = w; if (w > g.b[e]) g.b[e] = w; } } }
     let F = I.slice(i0, i0 + n); if (solto) { const o = Array.from(dono.keys()).sort((a, b) => dono[a] - dono[b] || a - b), D = dono.slice(), T = F.slice(); o.forEach((j, k) => { dono[k] = D[j]; for (let e = 0; e < lado; e++) F[k * lado + e] = T[j * lado + e]; }); }
     const tr = []; for (let j = 0; j < nq; j++) { const u = tr[tr.length - 1]; if (u && u[0] === dono[j]) u[2] += lado; else tr.push([dono[j], j * lado, lado]); }
     const ce = [...cel.values()].map(g => { const s = new THREE.Box3(new THREE.Vector3(...g.a), new THREE.Vector3(...g.b)).getBoundingSphere(new THREE.Sphere()); return [s.center.x, s.center.y, s.center.z, s.radius + .4, ...g.a, ...g.b]; });
@@ -44,7 +45,7 @@ export async function criarLonge({ renderer: r, scene, cam }) {
     const C = { F, tr, ce, quer: new Uint8Array(ce.length), geo: null, v: [n, n].map(n => { const at = new THREE.BufferAttribute(new Uint32Array(n), 1); at.usage = THREE.DynamicDrawUsage; return { at, tem: new Uint8Array(ce.length), vazio: true, n: 0 }; }) }; C.at = C.v[0].at; cortes.push(C); return C; };
   const ve = (C, V, m, h, fo) => { const co = Math.cos(h), si = Math.sin(h), { ce, quer } = C; let falta = 0, n = 0; for (let i = 0; i < ce.length; i++) { const c = ce[i], x = c[0] - m[12], y = c[1] - m[13], z = c[2] - m[14], f = -(x * m[8] + y * m[9] + z * m[10]), d = Math.abs(x * m[0] + y * m[1] + z * m[2]), s = f > -c[3] && d * co - f * si < c[3] && (!fo || refleteNoLago(c[4], c[5], c[6], c[7], c[8], c[9], m[12], -m[13], m[14], fo)) ? 1 : 0; quer[i] = s; n += s; if (s && !V.tem[i]) falta = 1; } return falta; };
   scene.onBeforeRender = (_, s, c) => { if (!c.isPerspectiveCamera) return; if (L.antes) L.antes(c); /* lago2 */ const m = c.matrixWorld.elements, h = Math.atan(1 / c.projectionMatrix.elements[0]); const es = m[13] < 0 ? 1 : 0; for (const C of cortes) { const V = C.v[es]; if (ve(C, V, m, h * 1.12, es) || V.vazio) { ve(C, V, m, Math.min(h * 1.25 + .12, 1.5), es * 3); V.tem.set(C.quer); V.vazio = false; let o = 0; const A = V.at.array; for (const [k, i, n] of C.tr) if (V.tem[k]) { for (let j = i, e = i + n; j < e; j++) A[o++] = C.F[j]; } V.at.clearUpdateRanges(); V.at.addUpdateRange(0, o); V.at.needsUpdate = true; V.n = o; } C.geo.setIndex(V.at); C.geo.setDrawRange(0, V.n); } };
-  if (REPRESA) await (await import('./relevo_represa.js')).criarRelevo({ r, g, L, M, CL, AR, DES, imagem, prepara, corte, vp, vu, vs, ix }); /* lago2 */ else { L.mata = [await mataM]; g.add(L.mata[0]); }
+  await (await import('./relevo_represa.js')).criarRelevo({ r, g, L, M, CL, AR, DES, imagem, prepara, corte, vp, vu, vs, ix }); /* lago2 */
   // ---------- chão longe ----------
   const ctex = []; for (let i = 0; i < M.pch.length; i++) { const c = await imagem(arq(`img/longe_c${i}c.webp`)); ctex.push(prepara(r, ...M.pch[i], 'uniform sampler2D c;void main(){gl_FragColor=vec4(texture2D(c,u).rgb,1.);}', { c: val(c) }, { aniso: 4 })); c.dispose(); }
   const det = prepara(r, 512, 512, 'uniform sampler2D c;void main(){gl_FragColor=vec4(texture2D(c,u).rgb,1.);}', { c: val(idet) }, { rep: 1, aniso: 4 }); idet.dispose(); let ci = 0;
@@ -53,7 +54,8 @@ export async function criarLonge({ renderer: r, scene, cam }) {
     const m = new THREE.Mesh(e, new THREE.ShaderMaterial({ side: THREE.DoubleSide, toneMapped: false, uniforms: { ...CL, tC: val(ctex[i]), tD: val(det), uFogC: G.uFogC, uFogD: G.uFogD, uAgua: G.uAgua, uTurva: G.uTurva, uDes: L.desfoco, uPx: val(new THREE.Vector2(1 / M.pch[i][0], 1 / M.pch[i][1])) },
       vertexShader: `varying vec2 vU;varying vec3 vW;varying float vNu;uniform float uT,uNub;uniform sampler2D tNev;${RAJ}void main(){vW=position/200.;vNu=nuvem(vW.xz);vU=uv;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`,
       fragmentShader: `varying vec2 vU;varying vec3 vW;varying float vNu;uniform sampler2D tC,tD;uniform vec3 uAgua;uniform float uTurva;uniform vec2 uPx;${AR}${DES}void main(){float d=distance(vW,cameraPosition);vec3 t;if(d>26.)t=pega(tC,vU,uPx).rgb;else{t=texture2D(tC,vU).rgb;t*=t;}t*=${M.esc.toFixed(3)};float e=texture2D(tD,vW.xz*.42).r+texture2D(tD,vW.zx*.13).r-1.;t*=clamp(1.+e*1.5*(1.-.85*uDes),.25,2.2);t=ar(t,d,vW,uNevoa>.004?nevoa(vW):0.,vNu);if(vW.y<0.){float w=-vW.y*(1.+d/max(cameraPosition.y-vW.y,.1));vec3 a=exp(-w*uTurva*vec3(1.15,.95,1.7));t=t*a+uAgua*(1.-a);}gl_FragColor=vec4(t,1.);}` })); m.frustumCulled = false; g.add(m); L.chao = m; });
-  if (REPRESA) await (await import('./longe_represa.js')).criarFaixa({ renderer: r, grupo: g, M, L, CL, AR }); // lago2: a outra margem, longe
+  await (await import('./longe_represa.js')).criarFaixa({ renderer: r, grupo: g, M, L, CL, AR }); // lago2: a outra margem, longe
+  }
   L.meio = { CL, AR, esc: M.esc }; // lago2: luz do dia para as margens de verdade (meio_represa.js)
   // ---------- céu ----------
   const baixo = new THREE.DataTexture(new Uint16Array(cb), C.w0, C.h0, THREE.RGBAFormat, THREE.HalfFloatType); baixo.minFilter = baixo.magFilter = THREE.LinearFilter; baixo.wrapS = THREE.RepeatWrapping; baixo.needsUpdate = true; iceu.wrapS = THREE.RepeatWrapping;
