@@ -9,6 +9,7 @@
      .pecas, .troca(nome, malha)   roupas trocáveis pelo nome (ver "peças trocáveis")
    Peças: carne2.js (carne e juntas), corpovivo.js, cabecanova.js, pele_mat.js, fios.js, olhos.js; o boné (bone.js) só com #bone.
    Malhas e imagens: gente/novo/ (feitas por monta.py; 60 MB de imagem aberta). */
+import { criaAcessorios, ler } from './acessorios.js';
 import { sombraLeve, pequeno } from './sombraleve.js';
 import * as THREE from './three.module.js';
 import { fx, clamp, damp, lerp, G } from './glob.js';
@@ -100,8 +101,8 @@ export async function criarPescadorNovo({ parado = 'parada' } = {}) {
   // cabeça, cabelo com barba e cílios, olhos. O boné, só se pedirem
   const cab = await criaCabeca({ THREE, fx, bin, base: B, ps, material: ({ cor, vert }) => { const m = materialPele({ THREE, fx, cor, relevo: t.pele_relevo, vert, comAo: true }), f = m.onBeforeCompile; m.vertexColors = m.alphaHash = true; /* barra do pescoço some no peito; ligado já aqui para compilar na abertura, não no primeiro desenho */ m.onBeforeCompile = (s, r) => { f.call(m, s, r); s.uniforms.uMolhaP = uMolha; }; return m; } }); poe(cab.malha, cab.malha.customDepthMaterial);
   const fios = await criaFios({ THREE, fx, bin, base: B, esq: ps.esq, U: cab.U }), olhos = await criaOlhos({ THREE, fx, bin, base: B, esq: ps.esq, U: cab.U, fio: fios.U.tFio.value }); poe(fios.malha, fios.malha.customDepthMaterial); poe(olhos.malha); fios.malha.name = 'cabelo'; if (CORPO5) fios.U.uNuca.value = 1; olhos.malha.name = 'olhos';
-  if (comBone) { const { criaBone } = await import('./bone.js'), b = await criaBone({ THREE, fx, bin, base: B, esq: ps.esq, fios }); poe(b.malha, new THREE.MeshDepthMaterial({ side: dup })); b.poe(true); b.malha.name = 'bone'; }
-  cab.aoMirar = (x, y) => olhos.mira(x, y); ps.pisca = cab.pisca; ps.mira = cab.mira; ps.sorri = cab.sorri; ps.semBone = !comBone;
+  { const q = ler(), A = ps.vestir = criaAcessorios({ THREE, fx, bin, base: B, esq: ps.esq, fios, poe, dup }), usa = async q => { await A.usa(q); ps.semBone = !(A.tem && /bone|chapeu/.test(A.tem.cabeca)); }; ps.semBone = true; if (comBone) q.cabeca = 'bone'; if (q.cabeca !== 'nada' || q.oculos !== 'nada' || q.rosto !== 'nada') await usa(q); addEventListener('roupa', e => usa(e.detail)); }
+  cab.aoMirar = (x, y) => olhos.mira(x, y); ps.pisca = cab.pisca; ps.mira = cab.mira; ps.sorri = cab.sorri;
   // toda pose que vai para os ossos vai também para a carne, venha de onde vier (corpo, caiaque, ceva)
   /* quanto cada dobra pede, pelo ângulo das juntas; o pano chega um pouco depois do corpo */
   const s2 = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, alvoD = [0, 0, 0, 0, 0, 0, 0, 0, 0], valeD = alvoD.slice(), bal = { p: new V3(), v: new V3(), x: new V3(), w: new V3(), a: new V3(), u: new V3(), novo: 1 }; let vivoD = 0;
@@ -124,7 +125,7 @@ export async function criarPescadorNovo({ parado = 'parada' } = {}) {
      ps.novo.pecas: { camisa, calca, cinto, botas, cabelo, bone }; cada uma { mostra(sim) }.
      ps.novo.troca('camisa', malha)   tira a de fábrica e veste outra (SkinnedMesh nos ossos de gente.js, com aCor como o colete)
      ps.novo.troca('camisa')          volta a de fábrica */
-  const pecas = ps.novo.pecas = {}; for (const n of nomes) pecas[n] = { mostra: sim => mostra(n, sim) }; pecas.cabelo = { mostra: sim => { fios.malha.visible = sim; } }; pecas.bone = { mostra: sim => { ps.corpo.traverse(x => { if (x.name === 'bone') x.visible = sim; }); } };
+  const pecas = ps.novo.pecas = {}; for (const n of nomes) pecas[n] = { mostra: sim => mostra(n, sim) }; pecas.cabelo = { mostra: sim => { fios.malha.visible = sim; } }; pecas.bone = { mostra: sim => { ps.corpo.traverse(x => { if (/^(bone|chapeu|lenco)$/.test(x.name)) x.visible = sim; }); } };
   ps.novo.troca = (nome, malha) => { const q = pecas[nome]; if (q.nova) { q.nova.removeFromParent(); q.nova = null; } q.mostra(!malha); if (malha) { q.nova = malha; ps.novo.veste(malha); } };
 
   /* ---------- camada de movimento ---------- */
