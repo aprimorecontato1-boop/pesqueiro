@@ -2,6 +2,7 @@
 import { VARAS, LINHAS, CARRETEIS, LIDERES, CONJUNTOS, ISCAS, IDEAL, iscasDaCasa, monta, conselho, atividade, CLASSES } from './equipe.js';
 import { nomeAgora } from './tempoluz.js'; // tempo
 import { criarBancada } from './bancada.js'; // bancada: a tralha em fotos
+import { criarClasses } from './classes.js'; // classes de equipamento
 import { NOMES } from './diario.js';
 import { criaVestir } from './vestir.js';
 import { ESPECIES } from './briga.js';
@@ -46,6 +47,7 @@ export function criarTela({ raiz, diario, iscas, LAGOS, lagoAtual, lugar = {}, a
     const f2 = corpo.querySelector('.c-fila'); if (f2) { const on = f2.querySelector('.on'); f2.scrollLeft = x; const m = on && x + on.getBoundingClientRect().left - f2.getBoundingClientRect().left - (f2.clientWidth - on.offsetWidth) / 2; if (rola && on) f2.scrollLeft = m; if (!rola && on) f2.scrollTo({ left: m, behavior: 'smooth' }); } diz(); topo(); };
   const guarda = () => { CJ[S.conj] = { ...CJ[S.conj], ...copia() }; return diario.escolha({ carretel: S.carretel, lider: S.lider, conj: S.conj, conjuntos: CJ.map(({ nome, ...q }) => q), vara: S.vara, linha: S.linha, isca: S.isca, ajuste: S.ajuste, lago: S.lago, clima: S.clima, tempo2: 1 }); };
   const BA = criarBancada({ el, S, lugar, varas, lista, dado, chave, jeito, m, CJ, espera: !!estilo('espera'), nomeIsca: (v, i) => ((estilo(doVara(v)) || iscas.estilos[0]).iscas.find(q => q.id === i) || {}).nome || '', chaveDe: q => doVara(q.vara) + '_' + q.isca, muda: () => { pinta(); guarda(); }, som });
+  const isDe = q => { const L = (estilo(doVara(q.vara)) || iscas.estilos[0]).iscas; return L.find(i => i.id === q.isca) || L[0]; }, KL = criarClasses({ el, S, especieDe: q => alvo(isDe(q)), pesoDe: q => (ISCAS[doVara(q.vara) + '_' + isDe(q).id] || {}).peso, usa: q => { Object.assign(S, q, { ajuste: 0, antesL: '' }); arruma(); BA.abre('vara'); pinta(1); guarda(); } });
   const O = { el, S, BA, aba: a => { if (a === 'isca') { BA.abre('isca'); a = 'varas'; } if (!TELA[a]) return; S.aba = a; pinta(1); },
     carretel: c => { if (!CARRETEIS.some(q => q.id === c)) return; S.carretel = c; pinta(); guarda(); }, lider: l => { if (!LIDERES.some(q => q.id === l)) return; S.lider = l; pinta(); guarda(); },
     conjunto: i => { const q = CJ[i]; if (!q || i === S.conj) return; guarda(); S.conj = i; Object.assign(S, { vara: varas.some(v => v.id === q.vara) ? q.vara : 'media', carretel: q.carretel, linha: q.linha, lider: q.lider, isca: q.isca, ajuste: +q.ajuste || 0, antesL: '' }); arruma(); pinta(1); guarda(); },
@@ -60,7 +62,7 @@ export function criarTela({ raiz, diario, iscas, LAGOS, lagoAtual, lugar = {}, a
   const outro = () => S.lago !== lagoAtual, botao = () => { ir.querySelector('span').textContent = viva === 2 && !pronto ? `Chegando no lago ${Math.round(carga * 100)}%` : 'Ir pescar'; ir.classList.toggle('espera', viva === 2 && !pronto); };
   const vai = () => { guarda(); if (!outro() && !pronto) { viva = 2; botao(); return; } aoIr(O.escolha(), outro()); };
   O.jogar = () => vai(); // botão Jogar da abertura: entra com a última tralha usada
-  el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; som(); if (b.classList.contains('c-tv')) { O.tv(aoTV()); return; } if (VE.toque(d)) { pinta(); return; } if (BA.toque(b, d, O)) return; if (d.aba) O.aba(d.aba); else if (d.vara) O.vara(d.vara); else if (d.isca) O.isca(d.isca); else if (d.linha) O.linha(d.linha); else if (d.lago) O.lago(d.lago); else if (d.tempo) O.tempo(d.tempo); else if (d.aj) { S.ajuste = +d.aj; pinta(); guarda(); } else if (b === ir) vai(); });
+  el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; som(); if (b.classList.contains('c-tv')) { O.tv(aoTV()); return; } if (KL.toque(d)) return; if (VE.toque(d)) { pinta(); return; } if (BA.toque(b, d, O)) return; if (d.aba) O.aba(d.aba); else if (d.vara) O.vara(d.vara); else if (d.isca) O.isca(d.isca); else if (d.linha) O.linha(d.linha); else if (d.lago) O.lago(d.lago); else if (d.tempo) O.tempo(d.tempo); else if (d.aj) { S.ajuste = +d.aj; pinta(); guarda(); } else if (b === ir) vai(); });
   for (const n of ['touchstart', 'touchmove']) corpo.addEventListener(n, e => e.stopPropagation(), { passive: true });
   const ch = $('.c-cheia'); if (document.fullscreenEnabled) { ch.hidden = false; ch.addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); }); }
   return O;

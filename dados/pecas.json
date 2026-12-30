@@ -4,8 +4,8 @@
  "varas": [
   {"id": "leve", "nome": "Vara leve", "forca": "14 libras", "comp": "1,80 m", "isca": "5 a 14 g", "fio": "0,25 a 0,35", "max": 6.4, "rec": 1.45, "curso": 1.05, "lance": 1, "frase": "Arremessa isca leve longe. Matrinxã é com ela."},
   {"id": "media", "nome": "Vara média", "forca": "25 libras", "comp": "1,90 m", "isca": "10 a 28 g", "fio": "0,35 a 0,45", "max": 11.3, "rec": 1.45, "curso": 1.15, "lance": 1, "frase": "Recolhe rápido. Boa para dourado na artificial."},
-  {"id": "pesada", "nome": "Vara pesada", "forca": "30 libras", "comp": "2,10 m", "isca": "15 a 60 g", "fio": "0,45 a 0,60", "max": 13.6, "rec": 1.25, "curso": 1.2, "lance": 0.92, "frase": "Força para segurar tambaqui e tambacu."},
-  {"id": "extra", "nome": "Vara extrapesada", "forca": "80 libras", "comp": "2,00 m", "isca": "60 a 200 g", "fio": "0,70 a 0,90", "max": 36.2, "rec": 1.05, "curso": 1.3, "lance": 0.8, "frase": "Para pirarucu. Pesada demais para o resto."},
+  {"id": "pesada", "nome": "Vara média forte", "forca": "30 libras", "comp": "2,10 m", "isca": "15 a 60 g", "fio": "0,45 a 0,60", "max": 13.6, "rec": 1.25, "curso": 1.2, "lance": 0.92, "frase": "Força para segurar tambaqui e tambacu."},
+  {"id": "extra", "nome": "Vara pesada", "forca": "80 libras", "comp": "2,00 m", "isca": "60 a 200 g", "fio": "0,70 a 0,90", "max": 36.2, "rec": 1.05, "curso": 1.3, "lance": 0.8, "frase": "Para pirarucu. Pesada demais para o resto."},
   {"id": "fundo", "nome": "Vara de espera", "forca": "60 libras", "comp": "2,10 m", "isca": "60 a 150 g", "fio": "0,70 a 0,90", "max": 27.2, "rec": 1.15, "curso": 1.2, "lance": 0.85, "frase": "Fica armada no suporte enquanto você anda, senta e ceva."},
   {"id": "mao", "nome": "Vara de mão", "forca": "4,5 metros", "comp": "4,50 m", "isca": "isca pequena", "fio": "linha amarrada na ponta", "max": 5.2, "rec": 1.3, "curso": 1, "lance": 1, "frase": "Sem carretel. Tilápia e piau na beirada."}
  ],
