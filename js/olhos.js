@@ -28,6 +28,7 @@ diffuseColor.rgb=c;gNl=normalize(mix(nc,normalize(nc+vec3(0.,.9,.0)),pi_));gNi=n
       .replace('#include <normal_fragment_begin>', 'float faceDirection=1.;vec3 normal=normalize(vGi*gNl);vec3 nonPerturbedNormal=normal;gNi=normalize(vGi*gNi);')
       .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>
 void RE_Olho(const in IncidentLight L,const in vec3 gp,const in vec3 gn,const in vec3 gv,const in vec3 gc,const in PhysicalMaterial mt,inout ReflectedLight r){float a=dot(gNi,L.direction);vec3 w=mix(vec3(.35,.22,.18),vec3(.3),gIr);r.directDiffuse+=clamp((a+w)/(1.+w),0.,1.)*L.color*BRDF_Lambert(mt.diffuseColor)*gSo;float s=clamp(dot(gn,L.direction),0.,1.);r.directSpecular+=min(s*L.color*BRDF_GGX(L.direction,gv,gn,mt),vec3(3.))*gRef;}
+#define LUZ_PASSA
 #undef RE_Direct
 #define RE_Direct RE_Olho`)
       .replace('#include <aomap_fragment>', `reflectedLight.indirectDiffuse*=gSo;reflectedLight.indirectSpecular*=gRef*gSo*.8;

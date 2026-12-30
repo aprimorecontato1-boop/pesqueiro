@@ -24,6 +24,7 @@ float a=dot(gn,L.direction),b=dot(gLisa,L.direction);vec3 nl=mix(vec3(a),vec3(b)
 vec3 dd=d*L.color*BRDF_Lambert(mt.diffuseColor);r.directDiffuse+=dd/(1.+max(dot(dd,vec3(.3,.5,.2))-.45,0.)*.9);float s=clamp(a,0.,1.);
 if(s>0.){PhysicalMaterial o=mt;vec3 e=BRDF_GGX(L.direction,gv,gn,mt)*.62;o.roughness=max(mt.roughness*.55,.2);e+=BRDF_GGX(L.direction,gv,gn,o)*.17*uOleo*(1.-smoothstep(.55,.67,mt.roughness));e*=s*L.color;r.directSpecular+=e/(1.+e*1.6);if(gS>.004){o.roughness=.37;vec3 g=BRDF_GGX(L.direction,gv,gGota,o)*clamp(dot(gGota,L.direction),0.,1.)*smoothstep(0.,.15,s)*L.color*gS*(uSuor.y*4.+uMolhaP*2.);r.directSpecular+=g/(1.+g*.8);}}
 ${pelo ? `// pelo fino contra a luz: um véu dourado na beirada\n{float fz=clamp((gRel.a-.35)*1.54,0.,1.),nv=1.-clamp(dot(gLisa,gv),0.,1.);r.directDiffuse+=L.color*fz*nv*nv*nv*(.22+.78*clamp(.35-dot(gv,L.direction),0.,1.))*smoothstep(-.45,.15,b)*vec3(.115,.078,.044);}` : ''}}
+#define LUZ_PASSA
 #undef RE_Direct
 #define RE_Direct RE_Pele`)
       .replace('#include <aomap_fragment>', `reflectedLight.indirectDiffuse*=vec3(1.10,.985,.87); // na sombra a pele fica quente, não cinza: a luz do céu volta tingida de sangue

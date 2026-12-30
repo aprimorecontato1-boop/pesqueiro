@@ -34,6 +34,7 @@ void RE_Fio(const in IncidentLight L,const in vec3 gp,const in vec3 gn,const in 
 float nl=dot(gn,L.direction),tl=dot(gTg,L.direction),d=clamp(nl*.72+.28,0.,1.)*mix(1.,sqrt(max(1.-tl*tl,0.)),.5);r.directDiffuse+=d*L.color*mix(.72,1.,gPelo)*BRDF_Lambert(mt.diffuseColor)*gRz;
 vec3 H=normalize(L.direction+gv);float k=smoothstep(-.15,.35,nl)*(1.-.92*gPelo);float t1=dot(normalize(gTg+gn*(.10+.22*(gBr-.5))),H),t2=dot(normalize(gTg-gn*(.16-.2*(gBr-.5))),H);float s1=pow(max(1.-t1*t1,0.),110.),s2=pow(max(1.-t2*t2,0.),26.);
 float kt=smoothstep(.55,.95,length(vTg));vec3 e=L.color*k*kt*gRz*(s1*.0032*vec3(1.,.86,.72)+s2*mt.diffuseColor*vec3(.16,.13,.11))*(.15+1.5*gBr*gBr);r.directSpecular+=e/(1.+e*9.);}
+#define LUZ_PASSA
 #undef RE_Direct
 #define RE_Direct RE_Fio`)
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectSpecular*=.30*gRz*(.3+.9*gBr)*(1.-.7*gPelo);reflectedLight.indirectDiffuse*=gRz;'); }, 'fiosPescador');

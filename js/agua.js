@@ -67,9 +67,9 @@ export function criarAgua({ renderer: r, scene, Q = {} }) {
       float Lm=clamp(dot(luz,vec3(.3,.5,.2)),0.,1.),ru=clamp(-dot(s,uSol.xz)*6.5,-.38,.6)*luz.r;co+=(1.-F)*uAgua*(max(luz-Lm,vec3(0.))*.8+max(ru,0.));Lm*=1.+min(ru,0.);float al=1.-(1.-F)*Lm;
       if(uLpO>.01)co+=(1.-F)*lampada(vW,N)*vec3(.034,.040,.020); // tempo: lâmpada na água barrenta
       // espuma: respingo e linha fina na beira
-      vec2 e1=texture2D(tE,p*.55+s*.12).rg,e2=texture2D(tE,p.yx*.17+vec2(.003,-.004)*uT).rg;float bei=smoothstep(-.22,-.05,of+(e2.g-.5)*.30)*smoothstep(.10,-.02,of)*(.22+.34*smoothstep(.45,.80,e2.r))*${REPRESA ? '.35' : '.30'};
+      if(of>-.38||mk.b>.015){vec2 e1=texture2D(tE,p*.55+s*.12).rg,e2=texture2D(tE,p.yx*.17+vec2(.003,-.004)*uT).rg;float bei=smoothstep(-.22,-.05,of+(e2.g-.5)*.30)*smoothstep(.10,-.02,of)*(.22+.34*smoothstep(.45,.80,e2.r))*${REPRESA ? '.35' : '.30'};
       float de=clamp(max(mk.b,bei),0.,1.3),cob=de*1.22-.16+(e2.g-.5)*.95*min(1.,de*2.+.2),fo=smoothstep(-.06,.46,cob-e1.r)*.78*smoothstep(.02,.16,de);
-      co=mix(co,vec3(.74,.74,.64)*uBr*luz*(1.05-.5*e1.r),fo);al=mix(al,1.,fo);
+      co=mix(co,vec3(.74,.74,.64)*uBr*luz*(1.05-.5*e1.r),fo);al=mix(al,1.,fo);} // sem beira nem respingo a conta dava zero
       chuvaCor(co,al,gt,D,raj); // chuva.js: água fosca e clara, mancha de rajada, coroas
       // ar e névoa por cima da água
       float na=1.-exp(-max(D-22.,0.)*max(uFogD-.0007,uArD*.28)*1.4);if(na>.002){co=mix(co,uFogC,na);al=mix(al,1.,na);}if(uNevoa>.004){na=nevoa(vW);co=mix(co,nevoaC(-V),na);al=mix(al,1.,na);}

@@ -23,6 +23,7 @@ export function pintaChao(s, { U, TX, LUZCHAO, MOLHA }) {
   Object.assign(s.uniforms, { uArD: G.uArD, tMasc: U.tMasc, tSol: U.tSol, tAmb: U.tAmb, tGr: val(TX.grama), tTe: val(TX.terra), tLm: val(TX.lama), tFo: val(TX.folha), nT: val(TX.nT), nL: val(TX.nL) });
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvN=normal;');
   s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vN;uniform float uArD;uniform sampler2D tMasc,tGr,tTe,tLm,tFo,nT,nL;' + LUZCHAO + MOLHA + TOM).replace('#include <map_fragment>', `
+/*fundo*/if(vGW.y<-.40&&cameraPosition.y>0.){float w=distance(cameraPosition,vGW)*(-vGW.y)/max(cameraPosition.y-vGW.y,.001)-vGW.y;if(exp(-w*uTurva*.95)<.001){gl_FragColor=vec4(uAgua,1.);return;}}/*fim*/ // fundo do lago que a água barrenta já escondeu por inteiro: pinta direto a cor da água, a mesma que sairia no fim da conta (glob.js)
 vec2 p=vec2(vGW.x,-vGW.z),lu=luzUV(vGW.xz);vec3 m=texture2D(tMasc,lu).rgb,LU=vec3(.3,.6,.1);float D=distance(cameraPosition,vGW);
 vec4 r1=texture2D(tNev,p*.053+.53),r2=texture2D(tNev,p*.21+.17);float q=(r2.g-.5)*.62+(r1.b-.5)*.34;
 // grama: duas leituras de tamanho e rumo diferentes, trocadas por manchas irregulares; a mais clara vence na borda
