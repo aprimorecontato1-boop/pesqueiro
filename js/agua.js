@@ -1,4 +1,5 @@
 // O lago: reflexo de verdade (o cenário desenhado de novo, de cabeça para baixo e menor), água verde turva, vento em manchas, anéis, rastro de peixe, espuma e 
+import { ler as roupaAtual } from './acessorios.js'; // óculos polarizado
 import * as THREE from './three.module.js';
 import { G, LAMPADAS, SOMBRA, NEVOA, RAJ, SOLV, clamp } from './glob.js';
 import { imagem, prepara } from './longe.js';
@@ -17,13 +18,14 @@ export function criarAgua({ renderer: r, scene, Q = {} }) {
   // sombra do piso na água, centro e tamanho da mata que reflete (lago2)
   const PISO = `float pi=0.;${DEQUES.map(([a, b, c, d]) => `{vec2 q=smoothstep(vec2(.35),vec2(-.35),abs(p-vec2(${((a + b) / 2).toFixed(3)},${((c + d) / 2).toFixed(3)}))-vec2(${((b - a) / 2).toFixed(3)},${((d - c) / 2).toFixed(3)}));pi=max(pi,q.x*q.y);}`).join('')}luz=mix(vec3(.80)*(1.-.72*pi),luz,1.-uFech);` , EL = REPRESA ? 'const vec2 EL=vec2(240.,330.);vec2 eq=(p-vec2(2.,-4.))/EL' : 'const vec2 EL=vec2(57.,40.);vec2 eq=(p-vec2(0.,-31.))/EL';
   const W = { tR: val(refl.texture), tZ: val(refl.depthTexture), tM: val(marca.texture), tO: val(meio), tE: val(meio), tL: val(branco), tB: val(meio), mR: val(new THREE.Matrix4()), mRi: val(new THREE.Matrix4()), uTela: val(new THREE.Vector2(1, 1)), uPR: val(new THREE.Vector2(1, 1)), uHz: val(1), uT: G.uT, uVento: G.uVento, uAgua: G.uAgua, uSol: G.uSol, uSolC: G.uSolC, uFogC: G.uFogC, uFogD: G.uFogD, uBr: G.uBr, uFech: G.uFech, uArD: G.uArD, uNub: G.uNub, uSolV: G.uSolV, tSs: G.tSs, mSs: G.mSs, uSsP: G.uSsP, uNv: G.uNv, uNvC: G.uNvC, tNev: G.tNev, uNevoa: G.uNevoa, uChuva: G.uChuva, uLp: G.uLp, uLpC: G.uLpC, uLpO: G.uLpO, uLpK: G.uLpK, uNoite: G.uNoite || val(0), tSb: G.tSb, mSb: G.mSb, uSbP: G.uSbP, uSbL: G.uSbL };
+  W.uPol = val(0); { const us = q => { W.uPol.value = q.oculos === 'nada' ? 0 : .8; }; us(roupaAtual()); addEventListener('roupa', e => us(e.detail)); }
   L.W = W; L.refl = refl; L.marca = marca;
   Object.assign(W, uniformesChuva()); // chuva.js
   const geo = new THREE.BufferGeometry(); if (REPRESA) { const X = [-1000, -260, -70, -18, 18, 70, 260, 1000], Z = [7, -9, -30, -90, -260, -1100], a = [], ix = []; for (const z of Z) for (const x of X) a.push(x, 0, z); for (let j = 0; j + 1 < Z.length; j++) for (let i = 0; i + 1 < X.length; i++) { const o = j * X.length + i; ix.push(o, o + 1, o + X.length + 1, o, o + X.length + 1, o + X.length); } geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(a), 3)); geo.setIndex(ix); } else { const n = 160, a = [0, 0, -31]; for (let i = 0; i <= n; i++) { const t = i / n * Math.PI * 2, c = Math.cos(t), s = Math.sin(t); let q = 20; while (q < 70 && margemCasa(q * c, -31 - q * s) < 1.5 || margemCasa((q + 9) * c, -31 - (q + 9) * s) < 1.5) q += 1; a.push((q + 1) * c, 0, -31 - (q + 1) * s); } const ix = []; for (let i = 1; i <= n; i++) ix.push(0, i, i + 1); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(a), 3)); geo.setIndex(ix); }
   const COMUM = `vec2 mapa(vec2 p){return vec2((p.x-(${MAPA[0]}.))/${MAPA[1] - MAPA[0]}.,(${MAPA[3]}.+p.y)/${MAPA[3] - MAPA[2]}.);}`;
   const mat = new THREE.ShaderMaterial({ transparent: true, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, depthWrite: true, toneMapped: false, uniforms: W,
     vertexShader: 'varying vec3 vW;void main(){vW=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);' + (REPRESA ? '' : 'if(abs(gl_Position.w)<.003)gl_Position.w=-.003;') + '}', /* canto da água bem no plano da câmera rasgava o lago numa pirâmide */
-    fragmentShader: `varying vec3 vW;uniform sampler2D tR,tM,tO,tL,tB,tE;uniform highp sampler2D tZ;uniform mat4 mR,mRi;uniform vec2 uTela,uPR;uniform float uHz;uniform float uT,uVento;uniform vec3 uAgua,uSol,uSolC,uFogC;uniform float uFogD,uBr,uFech,uArD,uNub,uNoite;${SOMBRA}${NEVOA}${RAJ}${SOLV}${LAMPADAS}${COMUM}
+    fragmentShader: `varying vec3 vW;uniform sampler2D tR,tM,tO,tL,tB,tE;uniform highp sampler2D tZ;uniform mat4 mR,mRi;uniform vec2 uTela,uPR;uniform float uHz,uPol;uniform float uT,uVento;uniform vec3 uAgua,uSol,uSolC,uFogC;uniform float uFogD,uBr,uFech,uArD,uNub,uNoite;${SOMBRA}${NEVOA}${RAJ}${SOLV}${LAMPADAS}${COMUM}
     float hh(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
     ${AGUA_CHUVA}
     vec2 proj(vec3 h){vec4 q=mR*vec4(h,1.);return q.xy/max(q.w,.01)*.5+.5;}
@@ -44,7 +46,7 @@ export function criarAgua({ renderer: r, scene, Q = {} }) {
       float calma=clamp(1.-mk.a,0.,1.);s=s*calma+mk.xy/(1.+length(mk.xy)*1.3);
       float gt=chuvaAgua(p,D,V,raj,s,vr); // chuva.js: anéis de pingo, chuvisco ao longe, aspereza
       vec3 N=normalize(vec3(-s.x,1.,-s.y));float nv=clamp(dot(N,V),.0,1.);
-      float ci=max(nv,sqrt(vr)*.5+.004),ct=sqrt(1.-(1.-ci*ci)*.5653),f1=(ci-1.33*ct)/(ci+1.33*ct),f2=(1.33*ci-ct)/(1.33*ci+ct),F=(f1*f1+f2*f2)*.5;
+      float ci=max(nv,sqrt(vr)*.5+.004),ct=sqrt(1.-(1.-ci*ci)*.5653),f1=(ci-1.33*ct)/(ci+1.33*ct),f2=(1.33*ci-ct)/(1.33*ci+ct),F=mix((f1*f1+f2*f2)*.5,f2*f2,uPol); /* óculos polarizado: a lente corta a parte deitada do reflexo (f1). Sem óculos uPol é 0 e a conta é a de sempre */
       // reflexo: acha a que distância está o que reflete e desvia o raio pela inclinação da onda
       vec3 R=reflect(-V,N);R.y=max(R.y,.004);${EL},eu=R.xz/EL;float eA=dot(eu,eu)+1e-6,eB=dot(eq,eu),t=clamp((-eB+sqrt(max(eB*eB-eA*(dot(eq,eq)-1.),0.)))/eA,3.,90.);${REPRESA ? 't=max(t,90.*smoothstep(50.,130.,D));' : ''}
       vec2 u0=proj(vW);float z0=texture2D(tZ,clamp(u0,.001,.999)).r;
