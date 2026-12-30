@@ -34,8 +34,8 @@ vec3 cartao(vec3 P,vec3 Y,vec3 V,float a,float b,float h){float L=length(Y);vec3
 y=normalize(y+x*a+n*b);x=normalize(x-y*dot(x,y));int q=gl_VertexID&3;return (x*((q==1||q==2)?.5:-.5)+y*(q>1?1.:0.))*L*smoothstep(.22,.60,s);}
 float sorte(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*4375.85);}
 `;
-import { formasRio, CASCAS, LIMS } from '/pesqueiro/rio/e7/js/formas_rio.js';
-Object.assign(CASCA, CASCAS); Object.assign(LIM, LIMS);
+import { formasRio, CASCAS, LIMS } from '/pesqueiro/rio/e8/js/formas_rio.js';
+Object.assign(CASCA, CASCAS); Object.assign(LIM, LIMS); for (const n in LIM) LIM[n] = [LIM[n][0] * 1.35, LIM[n][1] * (n.startsWith('moita') ? 1.6 : 2)]; /* rio estreito: a margem está sempre a 20 ou 35 m, então ali a árvore é malha, não imagem */
 // CH: metros acima da água de hoje até onde a cheia sobe (marca reta em todas as árvores)
 export async function criarVerde({ renderer: r, grupo, chao, verde, leve, tipos }) {
   const tl = new THREE.TextureLoader(), an = Math.min(4, r.capabilities.getMaxAnisotropy()), tex = (n, cor, rep, a = 1) => tl.loadAsync(`lagocasa/img/verde_${n}.webp`).then(t => { t.colorSpace = cor ? THREE.SRGBColorSpace : THREE.NoColorSpace; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = a; t.premultiplyAlpha = false; r.initTexture && r.initTexture(t); return t; });

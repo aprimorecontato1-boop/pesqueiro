@@ -1,6 +1,6 @@
 // Caiaque de teste: anda com as setas (ou W A S D) ou arrastando o dedo na metade de baixo da tela; na metade de cima o dedo só olha em volta.
 // Bate de leve na margem e nos troncos: escorrega de lado e perde velocidade.
-import * as T from '/pesqueiro/rio/e7/js/terreno_rio.js';
+import * as T from '/pesqueiro/rio/e8/js/terreno_rio.js';
 export function criarEixo() { const E = T.CAB.eixo, p = T.CAB.eixo_passo, fim = (E.length - 1) * p, f = s => { s = Math.min(fim, Math.max(0, s)); const i = Math.min(E.length - 2, s / p | 0), k = s / p - i, a = E[i], b = E[i + 1]; return { x: a[0] + (b[0] - a[0]) * k, z: a[1] + (b[1] - a[1]) * k, g: Math.atan2(b[0] - a[0], b[1] - a[1]) }; }; f.fim = fim; return f; }
 const MEIO = 1.75, LARG = .42; // meio comprimento e meia largura do casco
 export function criarCaiaque({ cv, cam, V, verde, barco, ligado }) {

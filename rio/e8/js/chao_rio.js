@@ -1,7 +1,7 @@
 // Chão do rio: barranco, praia de areia, folhiço da mata e fundo, em quadros grandes; perto da câmera a malha é mais fina.
 import * as THREE from '/pesqueiro/js/three.module.js';
 import { fx } from '/pesqueiro/js/glob.js';
-import * as T from '/pesqueiro/rio/e7/js/terreno_rio.js';
+import * as T from '/pesqueiro/rio/e8/js/terreno_rio.js';
 const val = v => ({ value: v }), S = (a, b, x) => { let t = (x - a) / (b - a); t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); };
 export const ATE = 34; // metros de chão para dentro da mata
 export function materialChao(tex) {

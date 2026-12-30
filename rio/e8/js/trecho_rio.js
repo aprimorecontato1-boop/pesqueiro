@@ -2,9 +2,9 @@
 import * as T from './terreno_rio.js';
 export const COMUM = 0, IGAPO = 1, BARRANCO = 2, JAUARI = 3, PAUS = 4, NOMES = ['comum', 'igapó', 'barranco alto', 'jauarizal', 'paus caídos'];
 // [até que metro do rio, margem esquerda de quem desce, margem direita]
-const LISTA = [[330, 3, 1], [720, 2, 1], [1080, 1, 4], [1480, 4, 2], [1850, 1, 3], [2160, 2, 1], [2480, 3, 4], [3120, 0, 0], [3480, 2, 3], [3860, 1, 2], [4240, 4, 1], [4620, 3, 2], [4980, 1, 4], [5330, 0, 3], [5720, 2, 1], [6100, 1, 3], [9e9, 4, 2]];
+const LISTA = [[330, 3, 1], [720, 2, 1], [1080, 1, 4], [1480, 4, 2], [1850, 1, 3], [2160, 2, 1], [2480, 3, 4], [3120, 0, 0], [3480, 2, 3], [3860, 1, 2], [4240, 4, 1], [4620, 3, 2], [4980, 1, 4], [5330, 0, 3], [5720, 2, 1], [6100, 1, 3], [9e9, 4, 2]].map(t => [t[0] * T.ESC, t[1], t[2]]);
 // bocas: metro do rio, lado (1 = esquerda de quem desce; na página, vira positivo), comprimento, meia largura na boca, quanto torce lá dentro. Entram retas uns 125 m, para do meio do rio se ver o fundo escuro
-const BOCAS = [[560, 1, 185, 19, .5], [1700, -1, 195, 18, -.5], [3660, 1, 195, 19, .55], [4430, -1, 190, 18, .4], [5900, 1, 180, 18, -.45]];
+const BOCAS = [[560, 1, 120, 8.5, .5], [1700, -1, 125, 8, -.5], [3660, 1, 125, 8.5, .55], [4430, -1, 120, 8, .4], [5900, 1, 115, 8, -.45]].map(b => [b[0] * T.ESC, ...b.slice(1)]);
 let E, P;
 const perto = (x, z, k0) => { let m = 1e18, q = 0, a = 0, b = E.length; if (k0 >= 0) { a = Math.max(0, k0 - 8); b = Math.min(E.length, k0 + 9); } for (let k = a; k < b; k++) { const d = (E[k][0] - x) ** 2 + (E[k][1] - z) ** 2; if (d < m) { m = d; q = k; } } return q; };
 const casa = new Map(), base = (x, z) => { const i = Math.floor(x / 64), j = Math.floor(z / 64), c = i * 4096 + j; let k = casa.get(c); if (k === undefined) { k = perto(i * 64 + 32, j * 64 + 32, -1); casa.set(c, k); } return k; };
@@ -27,5 +27,5 @@ export const marcas = () => { const L = []; T.BOCAS.forEach((B, n) => { const [a
   poe('galho', 9, n & 1 ? 1 : -1, -1.2, 4.6, Math.atan2(uz, -ux) + 1.2); poe('jauari', 20, n & 1 ? -1 : 1, .3, 1.15, n); }); return L; };
 /** chamar depois de T.carregar */
 export function criarTrechos() { E = T.CAB.eixo; P = T.CAB.eixo_passo; casa.clear(); const L = [];
-  for (const [s, l, comp, w, to] of BOCAS) { const k = Math.round(s / P), e = E[k], a = E[k - 1], b = E[k + 1], g = Math.atan2(b[0] - a[0], b[1] - a[1]) + l * Math.PI / 2; let x = e[0], z = e[1], n = 0; while (T.satelite(x, z) < -7 && n++ < 400) { x += Math.sin(g) * .5; z += Math.cos(g) * .5; } const B = [[x, z, w]]; for (let i = 1; i <= 6; i++) { const h = g + to * [0, 0, 0, 0, 0, 1.1, 1.8][i]; x += Math.sin(h) * comp / 6; z += Math.cos(h) * comp / 6; B.push([x, z, [0, 10.5, 8.2, 7.2, 6.4, 5.5, 4.5][i]]); } B.s = s; B.lado = l; L.push(B); }
+  for (const [s, l, comp, w, to] of BOCAS) { const k = Math.round(s / P), e = E[k], a = E[k - 1], b = E[k + 1], g = Math.atan2(b[0] - a[0], b[1] - a[1]) + l * Math.PI / 2; let x = e[0], z = e[1], n = 0; while (T.satelite(x, z) < -7 && n++ < 400) { x += Math.sin(g) * .5; z += Math.cos(g) * .5; } const B = [[x, z, w]]; for (let i = 1; i <= 6; i++) { const h = g + to * [0, 0, 0, 0, 0, 1.1, 1.8][i]; x += Math.sin(h) * comp / 6; z += Math.cos(h) * comp / 6; B.push([x, z, [0, 6.2, 5.4, 4.9, 4.5, 4, 3.4][i]]); } B.s = s; B.lado = l; L.push(B); }
   T.poeBocas(L); T.poeAlto(alto); return L; }

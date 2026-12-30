@@ -1,7 +1,7 @@
 // Folha seca e graveto de verdade na areia: linha que a água largou e alguns soltos. Duas malhas repetidas, sem textura de folha (a forma sai da conta).
 import * as THREE from '/pesqueiro/js/three.module.js';
 import { fx } from '/pesqueiro/js/glob.js';
-import * as T from '/pesqueiro/rio/e7/js/terreno_rio.js';
+import * as T from '/pesqueiro/rio/e8/js/terreno_rio.js';
 const H = (i, j, s) => { let n = Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(s, 2246822519 | 0) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return (n ^ (n >>> 16)) >>> 0; };
 export const CASA = 16;
 /** folhas e gravetos de uma casa de 16 m; para de tempos em tempos para não travar o quadro */

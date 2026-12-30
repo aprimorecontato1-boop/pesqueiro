@@ -1,7 +1,7 @@
 // O rio em pedaços: monta e solta chão, mata, parede e linha da beira em volta do caiaque, em fatias de poucos milésimos por quadro.
 // Tudo sai do lugar (sorteio pela posição): passar de novo pelo mesmo ponto mostra a mesma mata.
 import * as THREE from '/pesqueiro/js/three.module.js';
-import * as T from '/pesqueiro/rio/e7/js/terreno_rio.js';
+import * as T from '/pesqueiro/rio/e8/js/terreno_rio.js';
 import { materialChao, materialParede, ATE } from './chao_rio.js';
 import { zona, naBoca, marcas, IGAPO, BARRANCO, JAUARI, PAUS } from './trecho_rio.js';
 import { criarCisco, geraCisco, CASA } from './cisco_rio.js';
@@ -39,6 +39,9 @@ export function criarMundo({ grupo, tex, verde, renderer: r, beira }) {
     // pé do barranco: moita debruçada e samambaia
     { const s = 1.9, g = grade(s); for (let k = 0; k < g.length; k += 2) { if (!(++n & 31)) yield; const i = g[k], j = g[k + 1], a = H(i, j, 23), b = H(i, j, 24); if (a >= .38 && a < .66) continue; const x = (i + (H(i, j, 21) - .5)) * s, z = (j + (H(i, j, 22) - .5)) * s, d0 = T.beiraLisa(x, z); if (d0 < -4 || d0 > 6 || T.praia(x, z) > .15) continue; const d = T.margem(x, z); if (d < -.2 || d > 3.2 || zona(x, z) === BARRANCO && H(i, j, 25) < .8) continue;
       if (a < .38) poe(mi, ['samam', x, z, b * 6.283, .7 + .9 * b, 0, 38], d); else poe(a > .86 ? L : mi, [b < .5 ? 'moita1' : 'moita2', x, z, b * 40, .55 + .75 * b, 0, a > .86 ? 0 : MIUDO], d); } }
+    // saia da mata: folhagem fechada debruçada sobre a água, com janelas escuras entre uma e outra (igapó de água preta na seca)
+    { const s = 2.3, g = grade(s); for (let k = 0; k < g.length; k += 2) { if (!(++n & 31)) yield; const i = g[k], j = g[k + 1], a = H(i, j, 41), b = H(i, j, 42), x = (i + (H(i, j, 43) - .5) * .9) * s, z = (j + (H(i, j, 44) - .5) * .9) * s, d0 = T.beiraLisa(x, z); if (d0 < -5 || d0 > 6 || T.praia(x, z) > .12 || naBoca(x, z)) continue; const d = T.margem(x, z); if (d < -1.5 || d > 2.2) continue; const zo = zona(x, z), jan = T.ruido(x * .085, z * .085, 77); if (jan < (zo === BARRANCO ? .52 : .27) || a > .86) continue;
+      const alto = .42 + .55 * T.ruido(x * .05, z * .05, 79) + .22 * b; if (a < .40) L.push(['cortina', x, z, b * 40, alto, 0]); else if (a < .66) L.push(['moita1', x, z, b * 40, 1.0 + .7 * b, 0]); else L.push(['moita2', x, z, b * 40, 1.0 + .8 * b, 0]); } }
     // na areia, poucos troncos que a cheia largou
     for (let j = Z / 16; j < Z / 16 + 4; j++) for (let i = X / 16; i < X / 16 + 4; i++) { if (H(i, j, 13) >= .16) continue; const x = (i + H(i, j, 11)) * 16, z = (j + H(i, j, 12)) * 16, d = T.margem(x, z); if (T.praia(x, z) > .8 && d > 1.5 && d < 20) L.push(['galho', x, z, H(i, j, 14) * 6.283, 1.1 + 1.5 * H(i, j, 15), 0]); }
     yield; for (const q of L) { c.V.push(verde.faz(q)); if (!(++n & 15)) yield; } for (const q of mi) { c.mi.push(verde.faz(q)); if (!(++n & 15)) yield; }

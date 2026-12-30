@@ -6,14 +6,17 @@ const h = (i, j, s) => { let n = Math.imul(i, 374761393) + Math.imul(j, 66826526
 export const ruido = (x, y, s = 0) => { const i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); const a = h(i, j, s), b = h(i, j + 1, s); return (a + (h(i + 1, j, s) - a) * f) * (1 - g) + (b + (h(i + 1, j + 1, s) - b) * f) * g; };
 export const fbm = (x, y, s = 0, o = 4) => { let a = .5, r = 0, p = 1; for (let k = 0; k < o; k++) { r += a * ruido(x * p + k * 17.3, y * p - k * 9.1, s + k); a *= .5; p *= 2; } return r / (1 - .5 ** o); };
 
+/** o mapa real encolhido por igual: curvas, ilha e praias iguais, rio de uns 65 m em vez de 155 (arremesso alcança a margem) */
+export const ESC = .42;
 export let CAB = null;
 let DIR, BL, PROF, PRAIA, X0, Z0, IC, T, NBX, NBZ, GW, GH, IG, GRADE = null;
-const LUT = new Float32Array(256); for (let v = -127; v <= 127; v++) { const a = Math.abs(v); LUT[v + 128] = Math.sign(v) * (a <= 64 ? a / 4 : 16 + 2 * (a - 64)); }
+const LUT = new Float32Array(256); for (let v = -127; v <= 127; v++) { const a = Math.abs(v); LUT[v + 128] = ESC * Math.sign(v) * (a <= 64 ? a / 4 : 16 + 2 * (a - 64)); }
 const LONGE = LUT[255];
 
 /** cab = dados/rio_grade.json; bytes = dados/rio_grade.bin (ArrayBuffer ou Uint8Array) */
 export function carregar(cab, bytes) {
   const u = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes), ab = u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength);
+  cab = { ...cab, x0: cab.x0 * ESC, z0: cab.z0 * ESC, casa: cab.casa * ESC, g: { ...cab.g, casa: cab.g.casa * ESC }, eixo: cab.eixo.map(p => [p[0] * ESC, p[1] * ESC, ...p.slice(2)]), eixo_passo: cab.eixo_passo * ESC };
   CAB = cab; X0 = cab.x0; Z0 = cab.z0; IC = 1 / cab.casa; T = cab.bloco; NBX = cab.nbx; NBZ = cab.nbz; GW = cab.g.w; GH = cab.g.h; IG = 1 / cab.g.casa;
   let o = 0; DIR = new Int16Array(ab, o, NBX * NBZ); o += NBX * NBZ * 2;
   const n = cab.blocos * (T + 1) * (T + 1); BL = new Int8Array(ab, o, n); o += n;

@@ -3,12 +3,13 @@ import * as THREE from '/pesqueiro/js/three.module.js';
 import { G, fx, TEMPO, mudaClima, passaClima } from '/pesqueiro/js/glob.js';
 import { criarNucleo } from '/pesqueiro/js/nucleo.js';
 import { malhasBarco, materialBarco } from '/pesqueiro/js/barcomalha.js';
-import * as T from '/pesqueiro/rio/e7/js/terreno_rio.js';
+import * as T from '/pesqueiro/rio/e8/js/terreno_rio.js';
 import { criarLonge } from './ceu_rio.js';
 import { criarVerde } from './verde_rio.js';
 import { criarAgua } from './agua_rio.js';
 import { criarMundo, TIPOS } from './mundo_rio.js';
 import { criarTrechos } from './trecho_rio.js';
+import { criarAcampamento } from './acampamento_rio.js';
 import { criarVida } from './vida_rio.js';
 import { criarCaiaque, criarEixo } from './caiaque_rio.js';
 const val = v => ({ value: v }), op = new URLSearchParams(location.search), txt = document.getElementById('e');
@@ -17,7 +18,7 @@ export const VISTAS = window.VISTAS = {};
 export async function abre() {
   const cv = document.getElementById('c'), N = await criarNucleo(cv, { celular: true, dpr: +op.get('dpr') || Math.min(2, devicePixelRatio || 1) }), r = N.r, scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, .08, 2600); cam.layers.enable(1);
   const [cab, bin] = await Promise.all([fetch('/pesqueiro/rio/e2/dados/rio_grade.json').then(q => q.json()), fetch('/pesqueiro/rio/e2/dados/rio_grade.bin').then(q => q.arrayBuffer())]); T.carregar(cab, bin); const bocas = criarTrechos();
-  poeVistas(); const nome = op.get('v') || 'remar', eixo = criarEixo(); if (nome === 'remar') { const e = op.has('s') ? eixo(+op.get('s')) : { x: -75.98, z: 112.1, g: 3.366 }, g = e.g + (+op.get('vira') || 0); { const l = +op.get('lado') || 0; e.x += Math.cos(e.g) * l; e.z -= Math.sin(e.g) * l; } VISTAS.remar = [e.x, .98, e.z, e.x + Math.sin(g) * 70, -1.5, e.z + Math.cos(g) * 70, 64, VISTAS.meio[7], 0, [e.x, e.z, g]]; } const V = VISTAS[nome];
+  poeVistas(); const nome = op.get('v') || 'remar', eixo = criarEixo(); if (nome === 'remar') { const e = op.has('s') ? eixo(+op.get('s')) : eixo(460), g = e.g + (op.has('s') ? 0 : .55) + (+op.get('vira') || 0); { const l = +op.get('lado') || 0; e.x += Math.cos(e.g) * l; e.z -= Math.sin(e.g) * l; } VISTAS.remar = [e.x, .98, e.z, e.x + Math.sin(g) * 70, -1.5, e.z + Math.cos(g) * 70, 64, VISTAS.meio[7], 0, [e.x, e.z, g]]; } const V = VISTAS[nome];
   // hora: meio da tarde, sol alto e meio de lado, água cor de chá
   Object.assign(TEMPO.sol, { tv: [.0230, .0078, .0018], tu: 2.3, d: V[7], gi: V[8] || 0, ar: .00075, fd: .00035, nu: .30, v: .75, ms: 5 });
   const ceu = await criarLonge({ renderer: r, scene, cam }); mudaClima('sol', true); passaClima(1); G.uSol.value.set(...V[7]).normalize(); G.uSolV.value = 1;
@@ -27,6 +28,7 @@ export async function abre() {
   // ---------- plantas: o mesmo material de folha de perto.js ----------
   const RECORTE = 'float recorte(float a,vec2 uv,vec2 tam){vec2 x=dFdx(uv)*tam,y=dFdy(uv)*tam;float l=.5*log2(max(max(dot(x,x),dot(y,y)),1.));float n=clamp((a-.42)/max(fwidth(a),.001)+.5,0.,1.);a=mix(n,min(1.,a*(1.22+.12*l)),smoothstep(.2,1.5,l));if(a<(uPasse>.5?.5:.06))discard;return a;}\n';
   const mv = (un, vs, vsP, fsP, fs, key) => fx(new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, alphaToCoverage: true }), s => { Object.assign(s.uniforms, un); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + vsP).replace('#include <begin_vertex>', vs); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + RECORTE + fsP).replace('#include <map_fragment>', fs); }, key);
+  const camp = criarAcampamento({ grupo, eixo }); window.CAMP = camp;
   const SOMB = 46, verde = await criarVerde({ renderer: r, grupo, chao: { altura0: T.altura }, verde: mv, leve: false, tipos: TIPOS });
   // ---------- água ----------
   const beira = new THREE.DataTexture(new Uint8Array(1024 * 1024), 1024, 1024, THREE.RedFormat); beira.wrapS = beira.wrapT = THREE.RepeatWrapping; beira.minFilter = beira.magFilter = THREE.LinearFilter; beira.needsUpdate = true; r.initTexture(beira);
@@ -69,4 +71,5 @@ function poeVistas() {
   VISTAS.dentro = [-149, 1.1, 148, -152, 1.6, 128, 64, s, 0, null]; // só para medir: caiaque dentro do igapó
   VISTAS.igapo = [-133, 1.15, 151, -150, 2.4, 128, 62, s, 0, null];
   VISTAS.praia = [13.2, 1.62, 105, 17.6, -.75, 91, 66, s, 0, null];
+  { const k = T.ESC; for (const n in VISTAS) { const v = VISTAS[n], x = v[0], z = v[2]; v[0] *= k; v[2] *= k; v[3] += v[0] - x; v[5] += v[2] - z; if (v[9]) v[9] = [v[9][0] * k, v[9][1] * k, v[9][2]]; } }
 }
