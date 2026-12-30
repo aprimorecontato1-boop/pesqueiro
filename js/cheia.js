@@ -9,5 +9,7 @@
   let u = 0; const poe = () => { if (digita()) return; const a = alto(); if (a === u) return; u = a; raiz.style.setProperty('--alto', a + 'px'); raiz.classList.toggle('cheia', a !== real()); };
   Object.defineProperty(window, 'innerHeight', { configurable: true, get: () => u || real() });
   poe(); addEventListener('resize', poe, true); addEventListener('orientationchange', () => { for (const t of [60, 300, 800]) setTimeout(() => { const a = u; poe(); if (u !== a) dispatchEvent(new Event('resize')); }, t); });
+  // ao virar o celular, o iPhone às vezes entrega largura e altura em momentos diferentes e não avisa de novo: confere sempre, custa quase nada
+  setInterval(() => { const a = u; poe(); if (u !== a) dispatchEvent(new Event('resize')); }, 500);
   addEventListener('pageshow', () => setTimeout(() => { const a = u; poe(); if (u !== a) dispatchEvent(new Event('resize')); }, 200));
 })();

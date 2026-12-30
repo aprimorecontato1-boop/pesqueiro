@@ -185,7 +185,7 @@ mgC=co*vF.x;mgK=y>0.?1.-vF.x*(.20*umi+.05*mol):1.;mgE=y>0.?am*.318*fr*.22*mol*vF
     if (so > .08 && R() < .1 + .24 * so) { pedra(...em(ra(-.3, .2), ra(-.2, .2)), ra(.24, .52), true); for (let k = 0, n = 2 + R() * 4 | 0; k < n; k++) pedra(...em(ra(-.35, .5), ra(-.65, .65)), ra(.07, .17)); }
     else if (R() < .24 + .22 * so) pedra(...em(ra(-.25, .42), ra(-.2, .2)), R() < .25 ? ra(.13, .24) : ra(.05, .13)); }
   // dois tocos velhos na margem, entre os pontos de pesca, e um dentro d'água no canto
-  for (const [x, d, Lm, ry, af] of REPRESA ? BEIRA.tocos : [[-9.95, .92, .84, 1.2, .1], [10.85, .9, .74, 4.1, .12], [-19.2, -.1, .9, 2.6, .3]]) { const [sx, sz] = naBeira(x, d), it = solido('toco0', sx, sz, Lm, { afunda: af, ry, tom: tomM(), grande: true });
+  for (const [x, d, Lm, ry, af] of REPRESA ? BEIRA.tocos : [[-9.95, .92, .84, 1.2, .1], [10.85, .9, .74, 4.1, .12], [-19.2, -.1, .9, 2.6, .3]]) { if (!REPRESA) { tomM(); continue; } const [sx, sz] = naBeira(x, d), it = solido('toco0', sx, sz, Lm, { afunda: af, ry, tom: tomM(), grande: true });
     bolha(sx, sz, Lm * .62, Lm * .62, 0, .6); bolha(sx, sz, Lm * .36, Lm * .36, 0, .55, 2, it.fora); if (Math.hypot(sx - CEN[0], sz - CEN[1]) < 17.5) meus.push([sx, sz, Lm * .33, it.y + it.ay]); }
   // galhos secos: debaixo das árvores e na linha onde a água larga o que traz
   const galho = (x, z, n) => { if (obst(x, z, .25) || naLaje(x, z, .2) || noPier(x, z) || frente(x, z) < 1.1 || alt(x, z) < .01) return; const Lm = n === 2 ? ra(.8, 1.2) : n ? ra(.5, 1.) : ra(.32, .7), ry = ra(0, TAU); solido('galho' + n, x, z, Lm, { afunda: .12, ry, tom: tomM() }); bolha(x, z, Lm * .5, .07 + Lm * .06, Math.PI / 2 - ry, .42); };

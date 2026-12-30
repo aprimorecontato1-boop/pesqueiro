@@ -48,6 +48,7 @@ export function criarRemada(ps) {
   };
 
   // remo e corpo a partir das oito medidas
+  const u1 = new V3(), u2 = new V3(), u3 = new V3(), u4 = new V3();
   function corpo(P, dt, i) {
     const yw = P[0] * G, pt = P[1] * G, [hx, hy, hz] = MED.quadril; R.eixo.set(Math.cos(pt) * Math.cos(yw), -Math.sin(pt), Math.cos(pt) * Math.sin(yw)); R.C.set(P[2], P[3], hz + P[4]);
     // face da pá virada para trás, sempre em ângulo reto com o cano; no colo ela deita
@@ -60,8 +61,9 @@ export function criarRemada(ps) {
       // ombro vai junto: sobe com a mão alta, avança com a mão longe
       const lo = ps.o('peito').clone().invert(), d = t2.copy(pega).sub(om).applyQuaternion(lo), sob = clamp((d.y + .20) * .75, -.05, .30), fr = clamp((d.z - .26) * 1.15, -.10, .36); q.setFromAxisAngle(Z, k * sob); q2.setFromAxisAngle(Y, -k * fr); ps.o('clav' + s).copy(ps.o('peito')).multiply(q2).multiply(q); ps.poe('braco' + s);
       if (!m.r) m.r = new V3(0, 0, 1); let polo = t3.set(k * lerp(.60, 1.35, clamp(d.y * 2.6 + .75, 0, 1)), -1, -.42).applyQuaternion(ps.o('peito')).clone();
+      { /* mecanica75: o cotovelo roda em volta da linha ombro-mão até o antebraço cruzar o cabo com o punho menos torto */ const S9 = ps.p[ps.i['braco' + s]], la = ps['lb' + s], lb = ps['la' + s]; u1.subVectors(pega, S9); let L = u1.length() - .05; u1.normalize(); L = clamp(L, .12, (la + lb) * .995); const ca = clamp((la * la + L * L - lb * lb) / (2 * la * L), -1, 1), sa = Math.sqrt(1 - ca * ca); u2.copy(polo).addScaledVector(u1, -polo.dot(u1)).normalize(); if (volta === 0) { let me = 1e9, ms = 0; for (let j = -4; j <= 4; j++) { const sw = j * .25; u3.copy(u2).applyAxisAngle(u1, sw).multiplyScalar(sa * la).addScaledVector(u1, ca * la); u4.copy(u1).multiplyScalar(L).sub(u3).normalize(); const w9 = Math.asin(clamp(Math.abs(u4.dot(R.eixo)), 0, 1)), cr = Math.max(0, -k * u3.x / la - .05), al = Math.max(0, u3.y / la - .25), c9 = w9 * w9 * (1 + 2 * w9) + .16 * sw * sw + 3 * cr * cr + 3 * al * al; if (c9 < me) { me = c9; ms = sw; } } m.sw = m.sw === undefined ? ms : damp(m.sw, ms, 9, dt); } polo.copy(u2.applyAxisAngle(u1, m.sw)); }
       for (let v = 0; v < 3; v++) { // punho: a mão fica na linha do antebraço, um pouco dobrada para trás
-        const an = v ? t1.subVectors(ps.p[ps.i['mao' + s]], ps.p[ps.i['ante' + s]]) : t1.subVectors(pega, ps.p[ps.i['braco' + s]]).add(t2.set(0, .10, 0)); an.normalize(); const des = clamp(an.dot(R.eixo), -.44, .44) * .85; an.addScaledVector(R.eixo, -an.dot(R.eixo)).normalize();
+        const an = v ? t1.subVectors(ps.p[ps.i['mao' + s]], ps.p[ps.i['ante' + s]]) : t1.subVectors(pega, ps.p[ps.i['braco' + s]]).add(t2.set(0, .10, 0)); an.normalize(); const des = clamp(an.dot(R.eixo), -.66, .66) * .85; an.addScaledVector(R.eixo, -an.dot(R.eixo)).normalize();
         const n = t2.crossVectors(R.eixo, an).normalize(); m.f.copy(an).multiplyScalar(Math.cos(.20)).addScaledVector(n, -Math.sin(.20)).normalize(); m.n.crossVectors(R.eixo, m.f).normalize(); m.f.addScaledVector(R.eixo, des).normalize(); m.p.copy(pega).addScaledVector(m.f, -.082).addScaledVector(m.n, -.040);
         ps.alcanca('braco' + s, 'ante' + s, 'mao' + s, m.p.clone(), polo, ps['lb' + s], ps['la' + s], ps.polo['cot' + s]); }
       ps.mao(s, m.f, m.n); ps.poe('mao' + s); ps.dedosDe(s, i.solta && i.solta[s] ? 1 - i.solta[s] : .93); const pm = ps.p[ps.i['mao' + s]]; m.erro = t1.copy(pm).addScaledVector(m.f, .082).addScaledVector(m.n, .040).distanceTo(pega); if (m.erro > er) puxa.copy(t1).sub(pega); er = Math.max(er, m.erro); m.pega = pega; } if (er < .0008) break; R.C.addScaledVector(puxa, 1.08); }

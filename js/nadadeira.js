@@ -1,0 +1,38 @@
+/* Nadadeira que cede à mão: a que está no caminho deita e some debaixo dela; peitoral e pélvica sobem rente ao flanco e, se nem assim couber, deitam também.
+   Vale para qualquer espécie: cada raio sabe onde nasce (aRaiz) e a conta olha onde a mão está de verdade.
+     GLSL            a parte da placa de vídeo, usada por espinha.js
+     cede(peixe, mãos, dt)   mãos = [{ a, b, r }] cápsulas no mundo (mm de folga já no raio); lista vazia = tudo volta ao lugar
+     NB faixas ao longo do corpo, em cima e embaixo; a última posição guarda peitoral esq., dir., pélvica esq., dir. */
+import { Vector3 as V3, Vector4 } from './three.module.js';
+export const NB = 32, novos = () => ({ uNad: { value: Array.from({ length: NB / 2 + 1 }, () => new Vector4()) }, uNadOn: { value: 0 } });
+export const GLSL = `uniform vec4 uNad[${NB / 2 + 1}];uniform float uNadOn;float _dk;
+vec3 deita(vec3 q){_dk=0.;
+#ifdef COM_RAIZ
+if(uNadOn<.5||aRaiz.x<=0.)return q;float g=0.;vec3 o=q-aRaiz.xyz;
+if(aRaiz.w!=0.){vec4 v=uNad[${NB / 2}];float a=abs(aRaiz.w)>.7?(aRaiz.w>0.?v.x:v.y):(aRaiz.w>0.?v.z:v.w);g=min(a,1.3);_dk=clamp((a-1.5)*2.5,0.,1.);}
+else{float f=clamp(aRaiz.x,0.,.9999)*${NB - 1}.;int i=int(f);f-=float(i);int b=aRaiz.y>0.?0:${NB};int j=b+i;_dk=mix(uNad[j/4][j%4],uNad[(j+1)/4][(j+1)%4],f);}
+float l=length(o.xy);if(g>0.){float c=cos(g),s=sin(g);o=vec3(c*o.x-s*o.y,s*o.x+c*o.y,o.z+sign(aRaiz.z)*s*.22*l);}
+q=mix(aRaiz.xyz+o,vec3(aRaiz.x+l*.5,sign(aRaiz.y)*max(0.,abs(aRaiz.y)*.70-l*.4),aRaiz.z*.55),_dk);
+#endif
+return q;}`;
+const cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, NP = 5, RA = new WeakMap(), w = new V3(), e = new V3();
+/** a mesma conta da placa de vídeo, para medir: q entra e sai */
+export const deitaCPU = (U, r, q) => { if (!U.uNadOn.value || r[0] <= 0) return 0; const N = U.uNad.value, X = 'xyzw'; let k, g = 0, ox = q[0] - r[0], oy = q[1] - r[1], oz = q[2] - r[2]; if (r[3]) { const v = N[NB / 2], a = Math.abs(r[3]) > .7 ? (r[3] > 0 ? v.x : v.y) : (r[3] > 0 ? v.z : v.w); g = Math.min(a, 1.3); k = cl((a - 1.5) * 2.5); } else { const f = cl(r[0], 0, .9999) * (NB - 1), i = Math.floor(f), j = (r[1] > 0 ? 0 : NB) + i; k = N[j >> 2][X[j & 3]] * (1 - f + i) + N[j + 1 >> 2][X[j + 1 & 3]] * (f - i); }
+  const l = Math.hypot(ox, oy); if (g > 0) { const c = Math.cos(g), s = Math.sin(g), x = c * ox - s * oy; oy = s * ox + c * oy; ox = x; oz += Math.sign(r[2]) * s * .22 * l; } q[0] = r[0] + ox + (l * .5 - ox) * k; q[1] = r[1] + oy + (Math.sign(r[1]) * Math.max(0, Math.abs(r[1]) * .70 - l * .4) - r[1] - oy) * k; q[2] = r[2] + oz + (r[2] * .55 - r[2] - oz) * k; return k; };
+const raios = p => { let R = RA.get(p); if (R) return R; R = { meio: [], par: [[], [], [], []], alvo: new Float32Array(NB * 2 + 4), vale: new Float32Array(NB * 2 + 4) }; RA.set(p, R); let g = null; p.grupo.traverse(o => { if (o.isMesh && o.geometry.groups[1] && o.geometry.attributes.aRaiz) g ||= o.geometry; }); if (!g) return R;
+  const A = g.attributes, ix = g.index.array, q = g.groups[1], por = new Map(); for (let i = q.start; i < q.start + q.count; i++) { const v = ix[i], z = A.aRaiz, x = z.getX(v); if (x <= 0) continue; const k = [x.toFixed(4), z.getY(v) > 0, z.getW(v)].join(), l = Math.hypot(A.position.getX(v) - x, A.position.getY(v) - z.getY(v)), o = por.get(k); if (!o || l > o.l) por.set(k, { l, r: [x, z.getY(v), z.getZ(v), z.getW(v)], p: [A.position.getX(v), A.position.getY(v), A.position.getZ(v)] }); }
+  const visto = new Set(); for (let i = q.start; i < q.start + q.count; i++) { const v = ix[i], W0 = A.aRaiz.getW(v); if (!W0 || visto.has(v)) continue; visto.add(v); const f = Math.abs(W0) > .7 ? (W0 > 0 ? 0 : 1) : W0 > 0 ? 2 : 3; R.par[f].push({ r: [A.aRaiz.getX(v), A.aRaiz.getY(v), A.aRaiz.getZ(v), W0], p: [A.position.getX(v), A.position.getY(v), A.position.getZ(v)], f: A.aFlex ? A.aFlex.getX(v) ** 2 : 0 }); } // pares: todos os pontos
+  for (let f = 0; f < 4; f++) { const L = R.par[f], n = Math.ceil(L.length / 90); R.par[f] = L.filter((_, i) => i % n === 0); }
+  for (const o of por.values()) if (o.l > .004 && !o.r[3]) R.meio.push(o); return R; };
+const longe = (P, M) => { let m = 9; for (const c of M) { const bx = c.b.x - c.a.x, by = c.b.y - c.a.y, bz = c.b.z - c.a.z, t = cl(((P.x - c.a.x) * bx + (P.y - c.a.y) * by + (P.z - c.a.z) * bz) / (bx * bx + by * by + bz * bz + 1e-9)), d = Math.hypot(P.x - c.a.x - bx * t, P.y - c.a.y - by * t, P.z - c.a.z - bz * t) - c.r; if (d < m) m = d; } return m; };
+export function cede(p, M, dt) { const U = p.uniforms; if (!U || !U.uNad) return; const R = raios(p), T = R.alvo, W = R.vale; if (!M.length && !U.uNadOn.value) return; const C = p.padrao, H = p.casca, q = [0, 0, 0], Pt = U.uPt.value;
+  const mundo = q => { const E = H.eixo(cl(q[0], 0, 1.25)); return w.copy(E.p).addScaledVector(E.u, q[1] * C).addScaledVector(E.l, q[2] * C); };
+  /* a busca é a parte cara: refaz umas 15 vezes por segundo; entre uma e outra só a nadadeira desliza até o alvo */
+  R.falta = M.length ? (R.falta || 0) - dt : 0; if (M.length && H && R.falta > 0); else if (M.length && H) { R.falta = .066; T.fill(0, 0, NB * 2);
+    /* cada raio acha o menor quanto-deita que passa livre da mão; vizinhos sobem juntos para a borda não rasgar, e confere de novo */
+    const u4 = [0, 0, 0], vale = (o, k) => { const l = Math.hypot(o.p[0] - o.r[0], o.p[1] - o.r[1]); for (let i = 1; i <= NP; i++) { const u = i / NP, lu = l * u; u4[0] = o.p[0] * u + o.r[0] * (1 - u); u4[1] = o.p[1] * u + o.r[1] * (1 - u); u4[2] = 0; q[0] = u4[0] + (o.r[0] + lu * .5 - u4[0]) * k; q[1] = u4[1] + (Math.sign(o.r[1]) * Math.max(0, Math.abs(o.r[1]) * .7 - lu * .4) - u4[1]) * k; q[2] = 0; if (longe(mundo(q), M) < .004) return false; } return true; };
+    for (let volta = 0; volta < 6; volta++) { let mudou = false; for (const o of R.meio) { const f = cl(o.r[0], 0, .9999) * (NB - 1), i = Math.floor(f), j = (o.r[1] > 0 ? 0 : NB) + i, k = T[j] * (1 - f + i) + T[j + 1] * (f - i); if (k > .98 || vale(o, k)) continue; const v = k + .25; T[j] = Math.min(1, Math.max(T[j], v)); T[j + 1] = Math.min(1, Math.max(T[j + 1], v)); mudou = true; }
+      for (const b of [0, NB]) for (let i = 0; i < NB; i++) { const m = Math.max(i ? T[b + i - 1] : 0, i < NB - 1 ? T[b + i + 1] : 0) - .45; if (T[b + i] < m) T[b + i] = m; } if (!mudou) break; }
+    for (let f = 0; f < 4; f++) { const L = R.par[f], j = NB * 2 + f; if (!L.length) continue; const an = f < 2 ? (f ? Pt.y : Pt.x) : Pt.w, c = Math.cos(an), s = Math.sin(an), sg = f % 2 ? -1 : 1, livre = (g, folga) => { const cg = Math.cos(g), sn = Math.sin(g); for (const o of L) { const a0 = o.p[0] - o.r[0], a2 = o.p[2] - o.r[2], x = c * a0 - s * sg * a2 * .4, z = a2 + sg * s * a0, a1 = o.p[1] - o.r[1] + Pt.z * (f < 2 ? 1 : .4) * Math.hypot(x, z), l = Math.hypot(x, a1); q[0] = o.r[0] + cg * x - sn * a1; q[1] = o.r[1] + sn * x + cg * a1; q[2] = o.r[2] + z + Math.sign(o.r[2]) * sn * .22 * l; if (o.f) { const E = cl(q[0] / 1.3) * 15.999, i = Math.floor(E); q[2] += o.f * (U.uLa.value[i].w * (1 - E + i) + U.uLa.value[i + 1].w * (E - i)); } if (longe(mundo(q), M) < folga) return false; } return true; };
+      const at = T[j]; if (at <= 1.3 && livre(at, f < 2 ? .012 : .006) && (at === 0 || !livre(Math.max(0, at - .2), .021))) continue; let v = 1.95; if (f < 2) for (let g = 0; g <= 1.3; g += .2) if (livre(g, .016)) { v = g; break; } T[j] = v; } } else T.fill(0);
+  let on = 0; for (let i = 0; i < W.length; i++) { W[i] += (T[i] - W[i]) * (1 - Math.exp(-dt * (T[i] > W[i] ? 30 : 8))); if (Math.abs(T[i] - W[i]) < .004) W[i] = T[i]; if (W[i]) on = 1; } U.uNad.value.forEach((v, i) => v.set(W[i * 4], W[i * 4 + 1], W[i * 4 + 2], W[i * 4 + 3])); U.uNadOn.value = on; }

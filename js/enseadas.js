@@ -66,7 +66,7 @@ float fr=pow(1.-max(dot(n,V),0.),5.);diffuseColor.rgb=(c+.003)*E*.3183*(1.-.18*u
 
   // ---------- junta por enseada ----------
   const centros = GALHADAS.map(g => { const p = VITORIAS.filter(v => Math.hypot(v[0] - g[2], v[1] - g[3]) < 17); return [p.reduce((a, v) => a + v[0], 0) / p.length, p.reduce((a, v) => a + v[1], 0) / p.length]; }), dona = v => { let m = 0, d = 1e9; centros.forEach((c, i) => { const e = Math.hypot(v[0] - c[0], v[1] - c[1]); if (e < d) { d = e; m = i; } }); return m; };
-  const api = { grupo, malhas: [], perto: 17, atualizar() {} }, cp = new THREE.Vector3();
+  const api = { grupo, malhas: [], perto: 13, atualizar() {} }, cp = new THREE.Vector3();
   centros.forEach((c, i) => { M = { P: [], N: [], C: [], E: [], I: [], L: [] }; for (const v of VITORIAS) if (dona(v) === i) { vitoria(...v); if (R() < .28) flor(v[0] + v[2] * .9, v[1] + v[2] * .8, ra(.10, .15)); } for (const v of AGUAPES) if (dona(v) === i) mancha(...v); for (const v of TABOAS) if (dona(v) === i) touceira(...v); galhada(...GALHADAS[i]);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(M.P), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(M.N), 4, true)); g.setAttribute('aC', new THREE.BufferAttribute(new Uint8Array(M.C), 4, true)); g.setAttribute('aE', new THREE.BufferAttribute(new Uint8Array(M.E), 4, true));
     const ni = M.I.length, nl = M.L.length, T = M.P.length / 3 > 65535 ? Uint32Array : Uint16Array, ix = new T(ni + nl); ix.set(M.I); ix.set(M.L, ni); g.setIndex(new THREE.BufferAttribute(ix, 1)); g.computeBoundingSphere();
