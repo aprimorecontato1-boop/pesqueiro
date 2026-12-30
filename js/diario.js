@@ -28,8 +28,8 @@ export function criarDiario() {
   O.pegou = p => {
     vira(); const n0 = O.nivel().n, q = { especie: p.especie, kg: +p.kg.toFixed(2), cm: p.cm, classe: p.classe, clima: p.clima, lago: p.lago, isca: p.isca, h: Date.now() }; D.dia.push(q); if (D.dia.length > 200) D.dia.shift(); D.total++;
     const ch = p.lago + ':' + p.especie, velho = D.rec[ch], recorde = !velho || q.kg > velho.kg; if (recorde) D.rec[ch] = { ...q, vezes: (velho ? num(velho.vezes) : 0) + 1, classes: velho && velho.classes || {} }; else velho.vezes = num(velho.vezes) + 1; const c = D.rec[ch].classes; c[p.classe] = num(c[p.classe]) + 1;
-    let xp = pontos(p.especie, p.kg) + (recorde && velho ? 10 : 0); const novos = []; deHoje().forEach(([t, alvo, f], i) => { D.feito[i] += num(f(q, D)); if (D.feito[i] >= alvo && !D.ganhou[i]) { D.ganhou[i] = 1; xp += 40; novos.push(t); } });
-    D.xp += xp; salva(); const n1 = O.nivel(); return { recorde: recorde && !!velho, primeiro: !velho, xp, desafios: novos, subiu: n1.n > n0 ? n1 : null };
+    const base = Math.round(pontos(p.especie, p.kg) * (p.vale || 1)); let xp = base + (recorde && velho ? 10 : 0); const novos = []; deHoje().forEach(([t, alvo, f], i) => { D.feito[i] += num(f(q, D)); if (D.feito[i] >= alvo && !D.ganhou[i]) { D.ganhou[i] = 1; xp += 40; novos.push(t); } });
+    D.xp += xp; salva(); const n1 = O.nivel(); return { recorde: recorde && !!velho, primeiro: !velho, xp, base, desafios: novos, subiu: n1.n > n0 ? n1 : null };
   };
   O.sambura = () => { vira(); const l = D.dia; return { lista: l.slice().reverse(), n: l.length, soma: l.reduce((a, p) => a + p.kg, 0), maior: l.reduce((a, p) => !a || p.kg > a.kg ? p : a, null) }; };
   O.recordes = lago => Object.entries(D.rec).filter(([k]) => !lago || k.startsWith(lago + ':')).map(([k, r]) => ({ especie: r.especie, nome: NOMES[r.especie] || '', kg: num(r.kg), classe: ORD.includes(r.classe) ? r.classe : 'comum', lago: k.split(':')[0], data: r.h, vezes: num(r.vezes, 1), classes: r.classes || {} })).filter(r => r.nome).sort((a, b) => b.kg - a.kg);
