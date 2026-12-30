@@ -26,6 +26,8 @@ export function monta(idVara, idLinha, especie, mais = {}) {
   const nota = falta >= .97 ? (falta > 1.7 ? 'forte' : 'bom') : falta >= .55 ? 'risco' : 'fraco';
   return { vara: v.id, linha: l.id, carretel: c.id, lider: ld.id, max, rec: mao ? s.rec : v.rec, curso: mao ? s.curso : v.curso * (l.estica || 1), seca: mao ? 0 : l.tipo ? 1 : 0, raspa: mao ? 1 : l.raspa || 1, lance, espera, elo, folga: falta, nota, especie, forcas: mao ? [] : [['vara', 'Vara', v.max], ['freio', 'Freio', freio], ['linha', 'Linha', l.max], ...(ld.max ? [['lider', 'Líder', ld.max]] : [])] };
 }
+/** vara e linha certas para o peixe que a isca chama: conjunto fechado. Só encurta um pouco a espera, nunca muda a briga */
+export const fechado = (q, especie) => { const i = IDEAL[especie]; return !!i && q.vara !== 'mao' && q.vara === i[0] && q.linha === i[1]; };
 export const COR = { bom: 'verde', forte: 'amarelo', risco: 'amarelo', fraco: 'vermelho' };
 /** uma frase curta, do jeito que um amigo falaria */
 export function conselho(m) {

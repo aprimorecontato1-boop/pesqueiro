@@ -1,0 +1,7 @@
+/* Fichas dos peixes: mesmas cores, letras e cantos da cabana */
+.f-n{float:right;font:500 15px/1.4 Barlow,sans-serif;color:#d2d0c0}.f-gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-bottom:18px}
+#cabana .f-gr button{position:relative;padding:8px 6px 9px;border-radius:6px;background:linear-gradient(#3a4034,#23281f);display:flex;flex-direction:column;align-items:center;gap:6px;min-height:92px;color:#f3f1e8}
+.f-gr img{width:100%;aspect-ratio:2/1;object-fit:contain}.f-gr b{font:600 15px/1.1 Barlow,sans-serif;text-align:center}.f-gr span{display:flex;gap:4px}.f-gr i{width:14px;height:4px;border-radius:2px;background:rgba(243,241,232,.2)}.f-gr i.on{background:var(--ouro)}
+.f-esc img{filter:brightness(0);opacity:.55}.f-foto{border-radius:6px;background:radial-gradient(ellipse at 50% 45%,#6d7462,#2a3026 75%);display:grid;place-items:center;padding:14px}.f-foto img{width:100%;max-height:38vh;object-fit:contain}
+.f-ficha h2{margin:0;font:600 34px/1.05 var(--cond)}.f-rec{margin:4px 0 16px;font:400 16px/1.3 Barlow,sans-serif;color:#e3e1d4}#cabana .f-tr{color:#a9ab9b;font-weight:400}#cabana .f-pe{grid-template-columns:1fr}
+@media (orientation:landscape) and (max-height:560px){.f-ficha h2{font-size:28px}.f-foto img{max-height:56vh}}

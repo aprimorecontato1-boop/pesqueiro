@@ -1,0 +1,18 @@
+// Fichas dos peixes no caderno: cada peixe se revela pescando. Tudo o que a ficha diz sai das mesmas contas da pesca (iscas.json, equipe.js), nunca de número inventado.
+import { IDEAL, vara, linha, atividade } from './equipe.js'; import { ESPECIES } from './briga.js'; import { NOMES } from './diario.js'; import { classeDaVara } from './classes.js';
+export const ABRE = [1, 3, 5]; // quantos peixes abrem a isca, a hora e a tralha
+const TP = [['sol', 'Dia de sol'], ['tarde', 'Fim de tarde'], ['nevoa', 'Névoa'], ['garoa', 'Garoa'], ['chuva', 'Chuva'], ['temporal', 'Temporal']];
+export const vezes = (diario, e) => diario.recordes().filter(r => r.especie === e).reduce((a, r) => a + r.vezes, 0);
+/** as iscas que mais chamam este peixe, da mais certa para a menos */
+export function iscasDe(iscas, e, max = 3) { const m = {}; for (const s of iscas.estilos) for (const i of s.iscas) { const q = i.quem || { [i.especie]: 1 }, t = Object.values(q).reduce((a, v) => a + v, 0), p = (q[e] || 0) / t; if (p >= .1 && p > (m[i.nome] || 0)) m[i.nome] = p; } return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, max).map(x => x[0]); }
+const junta = l => l.map((s, i) => i ? s.toLowerCase() : s).join(', ').replace(/, ([^,]*)$/, ' e $1'), kg = v => v.toFixed(v < .995 ? 2 : 1).replace('.', ',');
+export function criarFichas({ el, diario, iscas, peixes }) {
+  const cx = document.createElement('div'); cx.className = 'b-classe f-ficha'; cx.hidden = true; cx.setAttribute('role', 'dialog'); el.append(cx); let volta = null;
+  const lista = () => peixes().sort((a, b) => ESPECIES[a].tipico - ESPECIES[b].tipico);
+  const abre = e => { const n = vezes(diario, e), r = diario.recordes().filter(q => q.especie === e)[0], a = TP.map(([t, nome]) => [nome, atividade(e, t)]).sort((x, y) => y[1] - x[1]), V = IDEAL[e], c = classeDaVara(V[0]); cx.setAttribute('aria-label', n ? NOMES[e] : 'Peixe ainda não pescado');
+    const li = (i, t, txt) => n >= ABRE[i] ? `<dt>${t}</dt><dd>${txt}</dd>` : `<dt class="f-tr">${t}</dt><dd class="f-tr">Pegue mais ${ABRE[i] - n}</dd>`;
+    cx.innerHTML = `<div class="k-meio"><div class="f-foto${n ? '' : ' f-esc'}"><img src="img/ficha/${e}.webp" alt=""></div><div class="k-dados"><h2>${n ? NOMES[e] : 'Ainda não pescado'}</h2><p class="f-rec">${n ? `${n} ${n === 1 ? 'pescado' : 'pescados'}. Seu maior: ${kg(r.kg)} kg.` : 'Pegue o primeiro para abrir a ficha.'}</p>
+<dl>${li(0, 'Isca', junta(iscasDe(iscas, e)) + '.')}${li(1, 'Come bem', junta([a[0][0], a[1][0]]) + '.')}${li(1, 'Come mal', a[5][0] + '.')}${li(2, 'Tralha', V[0] === 'mao' ? 'Vara de mão.' : `${vara(V[0]).nome} e linha ${linha(V[1]).nome}.`)}${li(2, 'Classe', c.nome + '.')}</dl></div></div><div class="k-pe f-pe"><button class="k-usa" data-fi="x">Voltar</button></div>`; cx.hidden = false; cx.querySelector('button').focus({ preventScroll: true }); };
+  return { tela: () => { const L = lista(), t = L.filter(e => vezes(diario, e)).length; return `<h3>Peixes do lago <small class="f-n">${t} de ${L.length}</small></h3><div class="f-gr">${L.map(e => { const n = vezes(diario, e), q = ABRE.filter(v => n >= v).length; return `<button data-fi="${e}" class="${n ? '' : 'f-esc'}" aria-label="${n ? NOMES[e] + ', ' + q + ' de 3 partes abertas' : 'Peixe ainda não pescado'}"><img src="img/ficha/${e}.webp" alt="" loading="lazy" draggable="false"><b>${n ? NOMES[e] : '?'}</b><span>${ABRE.map((_, i) => `<i class="${i < q ? 'on' : ''}"></i>`).join('')}</span></button>`; }).join('')}</div>`; },
+    toque: d => { if (!d.fi) return false; if (d.fi === 'x') { cx.hidden = true; volta && volta.isConnected && volta.focus({ preventScroll: true }); } else { volta = el.querySelector(`[data-fi="${d.fi}"]`); abre(d.fi); } return true; } };
+}

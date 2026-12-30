@@ -1,8 +1,8 @@
 // Tela da cabana: monta a tralha, escolhe o lago e o tempo, mostra o caderno. O desenho 3D fica em cabana.js; se ele faltar, a tela funciona sobre a foto da abertura.
-import { VARAS, LINHAS, CARRETEIS, LIDERES, CONJUNTOS, ISCAS, IDEAL, iscasDaCasa, monta, conselho, atividade, CLASSES } from './equipe.js';
+import { fechado, VARAS, LINHAS, CARRETEIS, LIDERES, CONJUNTOS, ISCAS, IDEAL, iscasDaCasa, monta, conselho, atividade, CLASSES } from './equipe.js';
 import { nomeAgora } from './tempoluz.js'; // tempo
 import { criarBancada } from './bancada.js'; // bancada: a tralha em fotos
-import { criarClasses } from './classes.js'; // classes de equipamento
+import { criarFichas } from './ficha.js'; import { criarClasses } from './classes.js'; // classes de equipamento
 import { NOMES } from './diario.js';
 import { criaVestir } from './vestir.js';
 import { ESPECIES } from './briga.js';
@@ -33,15 +33,15 @@ export function criarTela({ raiz, diario, iscas, LAGOS, lagoAtual, lugar = {}, a
   const $ = s => el.querySelector(s), corpo = $('.c-corpo'), ir = $('.c-ir'); let pronto = 0, carga = 0, viva = 0;
   const cartao = (tipo, id, on, tit, sub, txt) => `<button class="c-op${on ? ' on' : ''}" data-${tipo}="${id}" aria-pressed="${!!on}"><b>${esc(tit)}</b>${sub ? `<em>${esc(sub)}</em>` : ''}${txt ? `<small>${esc(txt)}</small>` : ''}</button>`;
   let regua = null; // chicote
-  const VE = criaVestir({ el, corpo });
+  const VE = criaVestir({ el, corpo }), FI = criarFichas({ el, diario, iscas, peixes: () => peixesDo(S.lago) });
   const TELA = {
     pescador: () => VE.tela(),
     varas: () => BA.prateleira(),
     lago: () => `<div class="c-duas c-lagos">${lagos.map(l => cartao('lago', l, l === S.lago, LAGOS[l].nome, '', LAGOS[l].frase)).join('')}</div><h3>Tempo</h3><div class="c-seg c-tempos">${TEMPOS.filter(t => S.lago !== 'represa' || t[0] !== 'noite' && t[0] !== 'solchuva').map(t => `<button data-tempo="${t[0]}" aria-pressed="${t[0] === S.clima}">${t[1]}</button>`).join('')}</div><h3>Quem está comendo agora</h3><ul class="c-ativ">${peixesDo(S.lago).map(p => [p, atividade(p, nomeAgora(S.clima, S.lago))]).sort((a, b) => b[1] - a[1]).map(([p, v]) => `<li><span>${NOMES[p]}</span><i><u style="width:${Math.round(v * 100)}%"></u></i></li>`).join('')}</ul>`,
-    caderno: () => { const n = diario.nivel(), s = diario.sambura(), r = diario.recordes(), ds = diario.desafios(); return `<h3>Desafios de hoje</h3><ul class="c-des">${ds.map(d => `<li class="${d.pronto ? 'ok' : ''}"><span>${esc(d.texto)}</span><b>${d.pronto ? 'Feito' : `${Math.floor(d.feito)} de ${d.alvo}`}</b></li>`).join('')}</ul>
+    caderno: () => { const n = diario.nivel(), s = diario.sambura(), r = diario.recordes(), ds = diario.desafios(); return FI.tela() + `<h3>Desafios de hoje</h3><ul class="c-des">${ds.map(d => `<li class="${d.pronto ? 'ok' : ''}"><span>${esc(d.texto)}</span><b>${d.pronto ? 'Feito' : `${Math.floor(d.feito)} de ${d.alvo}`}</b></li>`).join('')}</ul>
 <h3>Hoje</h3><p class="c-nota">${s.n ? `${s.n} ${s.n === 1 ? 'peixe' : 'peixes'}, ${n1(s.soma)} kg no total. O maior: ${NOMES[s.maior.especie]} de ${n1(s.maior.kg)} kg.` : 'Nenhum peixe ainda.'}</p>
 <h3>Recordes</h3>${r.length ? `<ul class="c-rec">${r.map(q => `<li><span>${q.nome}<small>${CLASSES[q.classe].nome}${LAGOS[q.lago] ? ', ' + esc(LAGOS[q.lago].nome) : ''}</small></span><b>${n1(q.kg)} kg</b></li>`).join('')}</ul>` : '<p class="c-nota">O primeiro peixe que você tirar entra aqui.</p>'}`; } };
-  const diz = () => { const q = m(), c = { bom: 'v', forte: 'a', risco: 'a', fraco: 'r' }[q.nota]; $('.c-diz i').className = c; $('.c-diz span').textContent = S.vara === 'fundo' ? dado().frase || conselho(q) : conselho(q); BA.forcas(q); };
+  const diz = () => { const q = m(), c = { bom: 'v', forte: 'a', risco: 'a', fraco: 'r' }[q.nota]; $('.c-diz i').className = c; $('.c-diz span').textContent = S.vara === 'fundo' ? dado().frase || conselho(q) : conselho(q); if (fechado(S, q.especie)) $('.c-diz span').textContent = `Conjunto fechado para ${NOMES[q.especie].toLowerCase()}: ele vem 5% antes.`; BA.forcas(q); };
   const topo = () => { const n = diario.nivel(); $('.c-nv b').textContent = n.titulo; $('.c-nv span').textContent = 'Nível ' + n.n; $('.c-nv u').style.width = Math.round(n.parte * 100) + '%'; };
   const pinta = (rola = 0) => { BA.mostra(S.aba === 'varas'); VE.mostra(S.aba === 'pescador'); const y = corpo.scrollTop, f = corpo.querySelector('.c-fila'), x = f ? f.scrollLeft : 0; corpo.innerHTML = TELA[S.aba](); { const c = corpo.querySelector('.c-chi'); if (c) { const k = doVara(S.vara) + '_' + dado().id; if (!regua) regua = criarRegua(c, k); else { c.append(regua.el); regua.chave(k); } } } /* chicote */ corpo.scrollTop = rola ? 0 : y; for (const b of el.querySelectorAll('[data-aba]')) { const on = b.dataset.aba === S.aba; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); }
     const f2 = corpo.querySelector('.c-fila'); if (f2) { const on = f2.querySelector('.on'); f2.scrollLeft = x; const m = on && x + on.getBoundingClientRect().left - f2.getBoundingClientRect().left - (f2.clientWidth - on.offsetWidth) / 2; if (rola && on) f2.scrollLeft = m; if (!rola && on) f2.scrollTo({ left: m, behavior: 'smooth' }); } diz(); topo(); };
@@ -62,7 +62,7 @@ export function criarTela({ raiz, diario, iscas, LAGOS, lagoAtual, lugar = {}, a
   const outro = () => S.lago !== lagoAtual, botao = () => { ir.querySelector('span').textContent = viva === 2 && !pronto ? `Chegando no lago ${Math.round(carga * 100)}%` : 'Ir pescar'; ir.classList.toggle('espera', viva === 2 && !pronto); };
   const vai = () => { guarda(); if (!outro() && !pronto) { viva = 2; botao(); return; } aoIr(O.escolha(), outro()); };
   O.jogar = () => vai(); // botão Jogar da abertura: entra com a última tralha usada
-  el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; som(); if (b.classList.contains('c-tv')) { O.tv(aoTV()); return; } if (KL.toque(d)) return; if (VE.toque(d)) { pinta(); return; } if (BA.toque(b, d, O)) return; if (d.aba) O.aba(d.aba); else if (d.vara) O.vara(d.vara); else if (d.isca) O.isca(d.isca); else if (d.linha) O.linha(d.linha); else if (d.lago) O.lago(d.lago); else if (d.tempo) O.tempo(d.tempo); else if (d.aj) { S.ajuste = +d.aj; pinta(); guarda(); } else if (b === ir) vai(); });
+  el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; som(); if (b.classList.contains('c-tv')) { O.tv(aoTV()); return; } if (KL.toque(d) || FI.toque(d)) return; if (VE.toque(d)) { pinta(); return; } if (BA.toque(b, d, O)) return; if (d.aba) O.aba(d.aba); else if (d.vara) O.vara(d.vara); else if (d.isca) O.isca(d.isca); else if (d.linha) O.linha(d.linha); else if (d.lago) O.lago(d.lago); else if (d.tempo) O.tempo(d.tempo); else if (d.aj) { S.ajuste = +d.aj; pinta(); guarda(); } else if (b === ir) vai(); });
   for (const n of ['touchstart', 'touchmove']) corpo.addEventListener(n, e => e.stopPropagation(), { passive: true });
   const ch = $('.c-cheia'); if (document.fullscreenEnabled) { ch.hidden = false; ch.addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); }); }
   return O;
