@@ -10,3 +10,7 @@
 #cabana .r-cor[aria-pressed=true]{box-shadow:inset 0 0 0 2.5px var(--ouro)}
 .r-sem i{background:linear-gradient(to top right,transparent 47%,#d9d8ca 47%,#d9d8ca 53%,transparent 53%)!important}
 @media (orientation:landscape){#cabana.vestir .c-corpo{padding:6px 14px}#cabana.vestir .c-corpo h3{margin:8px 0 5px}.r-c1{margin-top:5px;min-height:42px}#cabana .r-cor{width:42px;height:42px}#cabana .c-seg.r-cab button{min-height:38px}}
+#cabana.vestir .r-pal img{object-position:50% 30%}#cabana.vestir header>:first-child{visibility:hidden}
+.r-pag{margin-bottom:12px}#cabana .r-pag button{min-height:44px}
+#cabana .r-cor[data-veste=camisa] i,#cabana .r-cor[data-veste=calca] i{filter:brightness(1.4)}
+#cabana.vestir .r-pal img{transition:object-position .35s}#cabana.vestir .r-pal.baixo img[data-u*='/i_']{object-position:50% 88%}
