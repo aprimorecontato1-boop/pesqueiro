@@ -11,7 +11,7 @@ export function criarAgua({ renderer: r, scene, Q = {} }) {
   const L = {}, NA = 24, NR = 2, NE = 40, T = () => G.uT.value;
   const branco = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); branco.needsUpdate = true; const meio = new THREE.DataTexture(new Uint8Array([128, 128, 0, 255]), 1, 1); meio.needsUpdate = true;
   // ---------- alvo do reflexo e alvo das marcas na água (anéis, rastro, espuma) ----------
-  const refl = new THREE.WebGLRenderTarget(4, 4, { type: HF, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter }); refl.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType); refl.scissorTest = true;
+  const refl = new THREE.WebGLRenderTarget(4, 4, { type: HF, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter }); refl.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType); refl.scissorTest = true; refl.texture.name = 'reflexo';
   const marca = new THREE.WebGLRenderTarget(4, 4, { type: HF, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false });
   const MAPA = REPRESA ? [-172, 140, -28, 200] : [-68, 68, -24, 84];
   // sombra do piso na água, centro e tamanho da mata que reflete (lago2)

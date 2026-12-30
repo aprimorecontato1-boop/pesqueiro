@@ -1,2 +1,2 @@
 // dia e hora da última atualização (horário de Brasília); trocado a cada subida
-export const VERSAO = '30/12/2026 às 10:03';
+export const VERSAO = '30/12/2026 às 10:52';
