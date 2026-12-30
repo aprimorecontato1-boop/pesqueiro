@@ -1,0 +1,18 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>Rio (teste)</title><base href="/pesqueiro/">
+<script type="importmap">{"imports":{"/pesqueiro/js/glob.js":"/pesqueiro/rio/e3/js/glob_rio.js"}}</script>
+<style>html,body{margin:0;height:100%;background:#1a1510;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none}canvas{width:100%;height:100%;display:block}#e{display:none}
+#p,#d{position:fixed;left:0;right:0;font:600 16px/1.35 system-ui,sans-serif;color:#f4f0e6;text-shadow:0 1px 4px #000;pointer-events:none;padding:0 16px}#p{top:calc(12px + env(safe-area-inset-top))}#d{bottom:calc(70px + env(safe-area-inset-bottom));text-align:center}
+#b{position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:10px}#b a,#b button{flex:1;font:600 16px system-ui,sans-serif;color:#1c1a12;background:#e9c65a;border:0;border-radius:8px;padding:13px 8px;text-align:center;text-decoration:none}#b a{background:#2b3028;color:#f4f0e6}small{font-weight:400;opacity:.8;font-size:12px}</style>
+<canvas id="c"></canvas><div id="e"></div><div id="p">Abrindo o rio…</div><div id="d"></div><div id="b"><a href="/pesqueiro/">Voltar ao jogo</a><button hidden>Copiar resultado</button></div>
+<script type="module">
+const $ = i => document.getElementById(i), P = $('p'), D = $('d'), B = document.querySelector('#b button'), t0 = performance.now();
+const falha = e => { window.ERRO = e.stack || String(e); P.textContent = 'Não abriu: ' + String(e.message || e).slice(0, 160); B.hidden = false; }; let abriu = 0;
+import('/pesqueiro/rio/e5/js/cena_rio.js').then(m => m.abre()).catch(falha);
+// mede os quadros por segundo de verdade, em janelas de 1 segundo; o primeiro trecho não conta
+let ant = 0, ini = 0, n = 0, pior = 0, somaT = 0, somaN = 0, menor = 999, trava = 0;
+const quadro = t => { requestAnimationFrame(quadro); if (!window.PRONTO) return; if (!abriu) { abriu = Math.round((t - t0) / 1000); ini = t; ant = t; B.hidden = false; D.textContent = 'Dedo embaixo: remar. Dedo em cima: olhar.'; setTimeout(() => D.textContent = '', 9000); return; } const dt = t - ant; ant = t; if (dt > 1500) { ini = t; n = 0; pior = 0; return; } /* saiu da página */ n++; pior = Math.max(pior, dt);
+  if (t - ini >= 1000) { const f = n * 1000 / (t - ini); if (t - t0 > abriu * 1000 + 4000) { somaT += t - ini; somaN += n; menor = Math.min(menor, f); if (pior > 100) trava++; } P.innerHTML = `${Math.round(f)} quadros por segundo<br><small>média ${somaT ? Math.round(somaN * 1000 / somaT) : '...'}, pior segundo ${menor < 999 ? Math.round(menor) : '...'}, travadas ${trava}. Teste do rio, ainda fora do jogo. Contains modified Copernicus Sentinel data 2024.</small>`; ini = t; n = 0; pior = 0; } };
+requestAnimationFrame(quadro);
+B.onclick = async () => { const c = document.createElement('canvas').getContext('webgl'), x = c && c.getExtension('WEBGL_debug_renderer_info'), T = `RIO: média ${somaT ? Math.round(somaN * 1000 / somaT) : 0}, pior ${Math.round(menor)}, travadas ${trava}, medido ${Math.round(somaT / 1000)} s, abriu em ${abriu} s, tela ${innerWidth}x${innerHeight} x${devicePixelRatio}, ${x ? c.getParameter(x.UNMASKED_RENDERER_WEBGL) : ''}, ${navigator.userAgent}${window.ERRO ? ' ERRO ' + window.ERRO.slice(0, 300) : ''}`; try { await navigator.clipboard.writeText(T); B.textContent = 'Copiado'; } catch (e) { prompt('Copie:', T); } setTimeout(() => B.textContent = 'Copiar resultado', 2000); };
+</script></html>
