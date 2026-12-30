@@ -51,6 +51,8 @@ export const TABOAS = [
 export const GALHADAS = [
   [-44.78, -62.47, -38.01, -59.05], [49.26, -25.75, 42.35, -25.86], [46.6, -57.97, 43.31, -57.38]
 ];
+/** touceiras na linha d'água dos dois lados da frente da cabana [x, z, raio, altura, quantas folhas]; o meio (x 16 a 19,7) fica livre para pescar e para o caiaque chegar */
+export const FRENTE = [[11.9, -3.42, .42, .72, 2.4], [12.55, -3.8, .22, .55, 2.2], [15.05, -4.45, .34, .60, 2.4], [20.55, -4.95, .46, .74, 2.4], [21.1, -5.4, .24, .55, 2.2], [23.3, -5.75, .36, .66, 2.2]];
 /** onde o casco do caiaque bate [x, z, raio] */
 export const BATE = [
   [-46.57, -59.5, 0.69], [-40.45, -58.19, 0.72], [-43.84, -59.67, 0.77], [-45.84, -57.88, 0.49], [-45.01, -56.75, 0.71], [-42.27, -59.39, 0.49], [-45.18, -59.48, 0.49], [-38.92, -57.16, 0.49],

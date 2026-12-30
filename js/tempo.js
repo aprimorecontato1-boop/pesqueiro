@@ -1,7 +1,7 @@
 // Hora e tempo de verdade: onde estão o sol e a lua agora e como está o clima, tudo só com conta (sem desenho, sem internet, sem pedir localização).
 // Mesma data e hora dão sempre o mesmo tempo: quem sai e volta encontra a chuva onde ela estaria.
 const R = Math.PI / 180, cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); }, DIA = 864e5;
-export const LUGAR = { lat: -22, oeste: 0 }; // interior de São Paulo. oeste: graus que o oeste fica à direita de quem olha do píer para o lago
+export const LUGAR = { lat: -22, oeste: -80 }; // interior de São Paulo. oeste: graus que o oeste fica à direita de quem olha do píer para o lago
 // longitude pelo fuso do aparelho (horário de verão não conta): no Brasil dá 45° oeste
 const fusoLon = d => { const y = d.getFullYear(), z = Math.max(new Date(y, 0, 1).getTimezoneOffset(), new Date(y, 6, 1).getTimezoneOffset()); return -z / 4; };
 const sideral = (dias, lon) => (280.46061837 + 360.98564736629 * dias + lon) * R;

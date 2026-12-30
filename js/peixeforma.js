@@ -6,6 +6,13 @@ import { proporcao, FAIXA, gordura } from './tamanho.js'; // redondos: do filhot
 const guarda = new Map(), tl = new THREE.TextureLoader();
 // na placa de vídeo ficam só as duas últimas espécies: dispose solta a cópia da placa e o three.js reenvia sozinho se ela voltar a aparecer
 const ordem = []; function alivia(id) { const k = ordem.indexOf(id); if (k >= 0) ordem.splice(k, 1); ordem.push(id); while (ordem.length > 2) { const v = guarda.get(ordem.shift()); v && v.then(f => { for (const t of [f.cor, f.nor, f.met]) t.dispose(); }, () => {}); } }
+/** as três fotos do peixe na placa de vídeo: sobem uma de cada vez enquanto a isca espera (antes subiam juntas, no quadro em que ele aparecia) e saem depois que ele foi embora */
+let tPl = 0, tLv = 0, abrindo = 0; /* abrir o arquivo é o que mais pesa (9 partes em 10 do tempo): isso é feito fora do quadro, e só a foto já aberta sobe */
+const sobe = async (r, t) => { abrindo = 1; let m = null; const i = t.image; try { m = await createImageBitmap(await (await fetch(i.currentSrc || i.src)).blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); } catch (e) { m = null; } try { if (!naPlaca(r, t)) { if (m && m.width === i.width && m.height === i.height) t.image = m; r.initTexture(t); } } finally { t.image = i; m && m.close && m.close(); abrindo = 0; } };
+const naPlaca = (r, t) => t && r.properties && r.properties.get(t).__webglTexture !== undefined; export function placaDoPeixe(renderer, dt, quer, id) {
+  if (quer) { tLv = 0; if ((tPl -= dt) > 0 || abrindo) return; tPl = .35; const v = guarda.get(id === 'carpa' && ordem[ordem.length - 1] === 'carpa_espelho' ? 'carpa_espelho' : id); if (!v) return; v.then(f => { for (const t of [f.met, f.nor, f.cor]) if (!naPlaca(renderer, t)) { if (!abrindo) sobe(renderer, t); return; } }, () => {}); return; }
+  if (tLv < 6 && (tLv += dt) >= 6) for (const v of guarda.values()) v.then(f => { /* todas, não só as duas últimas: o peixe da vez pode já ter saído da lista */ if (tLv >= 6) for (const t of [f.cor, f.nor, f.met]) if (naPlaca(renderer, t)) t.dispose(); }, () => {});
+}
 export async function carregarForma(id, base = '') {
   if (guarda.has(id)) { alivia(id); return guarda.get(id); }
   const p = (async () => {
