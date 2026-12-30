@@ -2,10 +2,10 @@
 // As cores aprovadas da tabela são as âncoras: sol a 31° = 'sol', a 20° = 'tarde', céu fechado = 'chuva', manhã fria = 'nevoa'. O resto do dia sai delas.
 import * as THREE from './three.module.js';
 import { G, TEMPO, auto, tempo, clamp, lerp, sstep } from './glob.js'; import { semNoite, tempoFixo } from './lagos.js'; // lago2
-import { criarTempo, rumo, LUGAR } from './tempo.js';
+import { criarTempo, rumo, LUGAR } from './tempo.js'; import { REPRESA } from './lago.js';
 const val = v => ({ value: v }), v3 = (a = 0, b = a, c = a) => val(new THREE.Vector3(a, b, c));
 // valores a mais, só do tempo automático. uAuto: quanto do céu novo aparece. uEnvT: tinta da luz do ambiente. uNuA e uNuS: nuvem na sombra e no sol. uTeto2: teto de chuva (quanto, vindo ou indo, abertura junto do sol, clarão)
-Object.assign(G, { uAuto: val(0), uNuA: v3(.42, .47, .56), uNuS: v3(.42, .38, .33), uTeto2: val(new THREE.Vector4()), uTeC: v3(1), uArco: val(0), uNoite: val(0), uRaio: val(new THREE.Vector4()), uGotaS: v3(0), uLuaD: v3(0, -1, 0), uLuaL: v3(0, 0, 1), uCeuK: val(1), uLuaC: val(0), mEst: val(new THREE.Matrix3()), uSolR: v3(0, 1, 0), uSolCor: v3(1), uCob: val(.2) });
+Object.assign(G, { uAuto: val(0), uNuA: v3(.42, .47, .56), uNuS: v3(.42, .38, .33), uTeto2: val(new THREE.Vector4()), uTeC: v3(1), uArco: val(0), uNoite: val(0), uMataF: val(.10), uRaio: val(new THREE.Vector4()), uGotaS: v3(0), uLuaD: v3(0, -1, 0), uLuaL: v3(0, 0, 1), uCeuK: val(1), uLuaC: val(0), mEst: val(new THREE.Matrix3()), uSolR: v3(0, 1, 0), uSolCor: v3(1), uCob: val(.2) });
 const T = criarTempo(); export const relogio = T;
 const mis = (a, b, k) => Array.isArray(a) ? a.map((v, i) => v + (b[i] - v) * k) : a + (b - a) * k, vz = (a, k) => a.map((v, i) => v * (Array.isArray(k) ? k[i] : k)), mais = (a, b) => a.map((v, i) => v + b[i]);
 // o que a tabela não tem: et = tinta do ambiente, na/ns = nuvem na sombra/no sol, ck = força do céu calculado
@@ -51,6 +51,9 @@ auto.registro = dt => {
   // luar: fraco, azulado, com sombra de verdade
   if (fL > 0) { const l = fL * lerp(1, .12, nu); r.s = mais(r.s, vz([.062, .080, .118], l)); for (const n of ['am', 'ta', 'ts', 'mt', 'ce', 'et', 'fc']) r[n] = vz(r[n], 1 + .30 * l); }
   const fr = raio(dt, c.raio) * (T.vezes > 4 ? .5 : 1); if (fr > .003) { const k = fr * lerp(.9, .35, qd); for (const n of ['am', 'ta', 'ts', 'mt', 'fc', 'ce', 'et']) r[n] = mais(r[n], vz([.62, .68, .85], k * (n === 'ce' ? 1.2 : n === 'fc' ? .35 : .8))); }
+  let mf = .10; if (!REPRESA) { // lago da cabana (dono): de manhã o sol nasce atrás da mata e a cabana fica na sombra, então o céu claro ilumina mais; a pino, um pouco; de noite só a mata de longe clareia
+    const x = rumo(Math.max(c.sol.el, 0), c.sol.az)[0], mn = sstep(.25, .75, x) * sstep(3, 12, el) * (1 - sstep(48, 68, el)), pi = .30 * sstep(50, 75, el), k = Math.max(mn, pi) * (1 - F) * (1 - .8 * N);
+    if (k > 0) { r.am = vz(r.am, 1 + 1.25 * k); r.mt = vz(r.mt, 1 + 1.1 * k); r.ta = vz(r.ta, 1 + .6 * k); } r.mt = vz(r.mt, 1 + 1.85 * frio); mf = .10 + .55 * k + .10 * frio; } G.uMataF.value = L.mf = mf;
   r.mt = vz(r.mt, 1 / Math.max(r.b, .1)); r.tv = vz(r.tv, 1 / Math.max(r.b, .1)); if (qd > .97 && F < .01 && N < .01) { /* céu limpo de dia: igual à tabela */ }
   // de onde vem a luz: o sol e, de noite, a lua. Nunca rente ao chão (a sombra seria infinita)
   const as = usaLua ? lua : c.sol, d = rumo(Math.max(as.el, 3.6), as.az); r.d = d; r.gi = -((as.az - 270 + LUGAR.oeste) + 113) / 360; r.nome = c.nome; L.d = d; L.el = el; L.registro = r;
@@ -64,7 +67,7 @@ auto.registro = dt => {
   L.noite = c.noite; L.F = F; L.V = V; return r;
 };
 /** com o tempo manual: devolve aos poucos os valores a mais ao neutro */
-export const semAuto = dt => { if (auto.on || kA <= 0 && G.uTeto2.value.w === 0) return; kA = Math.max(0, kA - dt / 1.2); G.uAuto.value = kA; const r = L.registro; if (r) G.uEnvT.value.set(...mis([1, 1, 1], r.et, kA)); G.uGotaS.value.multiplyScalar(kA); G.uNoite.value *= kA; if (kA <= 0) { auto.c = null; G.uTeto2.value.w = 0; } };
+export const semAuto = dt => { if (auto.on || kA <= 0 && G.uTeto2.value.w === 0) return; kA = Math.max(0, kA - dt / 1.2); G.uAuto.value = kA; const r = L.registro; G.uMataF.value = .10 + ((L.mf || .10) - .10) * kA; if (r) G.uEnvT.value.set(...mis([1, 1, 1], r.et, kA)); G.uGotaS.value.multiplyScalar(kA); G.uNoite.value *= kA; if (kA <= 0) { auto.c = null; G.uTeto2.value.w = 0; } };
 /** relâmpago também no temporal escolhido na mão */
 export const raioManual = (dt, tx) => { if (!auto.on) { const f = raio(dt, sstep(.75, 1, tx)); G.uTeto2.value.w = f; return f; } return 0; };
 /** um dos seis nomes que o resto do jogo conhece, para qualquer escolha do botão */
