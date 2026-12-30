@@ -38,8 +38,8 @@ export function criarRemada(ps) {
     // para de remar só com a pá fora da água: termina a remada que começou
     const dentro = R.pas.L.dentro || R.pas.R.dentro, solta = !quer && dentro && R.remando > .3 ? 0 : 1; let tot = 0; for (const k in W) { W[k] = damp(W[k], w[k], w[k] > W[k] ? 5.5 * solta : 4.5 * solta, dt); tot += W[k]; }
     R.remando = damp(R.remando, quer || !solta ? 1 : 0, 5, dt);
-    // ritmo: 24 a 42 voltas por minuto; no começo a água pesa e a pá anda mais devagar
-    const alvo = quer ? lerp(.40, .72, forca) * (1 + .22 * so) * (1 + .05 * Math.sin(t * .7)) : solta ? 0 : .42; R.ritmo = damp(R.ritmo, alvo, quer ? 3 : 6, dt); R.fase = (R.fase + dt * R.ritmo * PER * R.sentido * (1 - .38 * R.carga) + PER) % PER;
+    // ritmo: 30 a 50 pas por minuto, como no video; no começo a água pesa e a pá anda mais devagar
+    const alvo = quer ? lerp(.29, .50, forca) * (1 + .22 * so) * (1 + .05 * Math.sin(t * .7)) : solta ? 0 : .42; R.ritmo = damp(R.ritmo, alvo, quer ? 3 : 6, dt); R.fase = (R.fase + dt * R.ritmo * PER * R.sentido * (1 - .38 * R.carga) + PER) % PER;
     le(T_RETA, R.fase, a); le(T_ESQ, R.fase, b); le(T_DIR, R.fase, c); const resp = Math.sin(t * 1.5) * .003;
     for (let k = 0; k < NV; k++) P[k] = (a[k] * W.reta + b[k] * W.esq + c[k] * W.dir + PARADO[k] * W.par + COLO[k] * W.colo) / tot;
     // uma remada nunca é igual à outra
@@ -83,7 +83,7 @@ export function criarRemada(ps) {
   // as pás: onde estão, a que velocidade, quanto entraram na água; e a força que fazem
   function pas(dt, i) { const u = i.vel || 0; R.forcas.length = 0; let car = 0; for (const s of 'LR') { const k = s === 'L' ? 1 : -1, p = R.pas[s]; p.p.copy(R.C).addScaledVector(R.eixo, k * (MED.meia - MED.pa)); if (pr) p.ant.copy(p.p); p.v.subVectors(p.p, p.ant).multiplyScalar(dt > 0 ? 1 / dt : 0); p.ant.copy(p.p);
       const rol = i.rola || 0, y = p.p.y - p.p.x * rol * -1, inc = Math.abs(R.eixo.y); p.funda = clamp((MED.pa * inc + .06 - y) / (2 * MED.pa * inc + .06), 0, 1); const d = p.funda > .22; p.entrou = d && !p.dentro; p.saiu = !d && p.dentro; p.dentro = d; p.solta = d ? 0 : p.solta + dt;
-      if (d) { const rel = u + p.v.z, F = clamp(-rel * Math.abs(rel) * 330, -120, 120) * p.funda * sstep(0, .25, R.remando); R.forcas.push([F, p.p.x]); car = Math.max(car, Math.abs(F) / 120); } }
+      if (d) { const rel = u + p.v.z * 1.44 /* menos remadas, cada uma empurra mais: o caiaque anda igual */, F = clamp(-rel * Math.abs(rel) * 330, -120, 120) * p.funda * sstep(0, .25, R.remando); R.forcas.push([F, p.p.x]); car = Math.max(car, Math.abs(F) / 120); } }
     R.carga = damp(R.carga, car, 9, dt); R.peso = [-P[7] * .0045 - P[2] * .10 * R.remando, P[6] * G * .20]; pr = false; }
   R.pose = P; return R;
 }
