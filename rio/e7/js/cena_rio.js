@@ -3,18 +3,20 @@ import * as THREE from '/pesqueiro/js/three.module.js';
 import { G, fx, TEMPO, mudaClima, passaClima } from '/pesqueiro/js/glob.js';
 import { criarNucleo } from '/pesqueiro/js/nucleo.js';
 import { malhasBarco, materialBarco } from '/pesqueiro/js/barcomalha.js';
-import * as T from '/pesqueiro/rio/e2/js/terreno_rio.js';
+import * as T from '/pesqueiro/rio/e7/js/terreno_rio.js';
 import { criarLonge } from './ceu_rio.js';
 import { criarVerde } from './verde_rio.js';
 import { criarAgua } from './agua_rio.js';
 import { criarMundo, TIPOS } from './mundo_rio.js';
+import { criarTrechos } from './trecho_rio.js';
+import { criarVida } from './vida_rio.js';
 import { criarCaiaque, criarEixo } from './caiaque_rio.js';
 const val = v => ({ value: v }), op = new URLSearchParams(location.search), txt = document.getElementById('e');
 // as três vistas: [x, y, z, olha para x, y, z, abertura]
 export const VISTAS = window.VISTAS = {};
 export async function abre() {
   const cv = document.getElementById('c'), N = await criarNucleo(cv, { celular: true, dpr: +op.get('dpr') || Math.min(2, devicePixelRatio || 1) }), r = N.r, scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, .08, 2600); cam.layers.enable(1);
-  const [cab, bin] = await Promise.all([fetch('/pesqueiro/rio/e2/dados/rio_grade.json').then(q => q.json()), fetch('/pesqueiro/rio/e2/dados/rio_grade.bin').then(q => q.arrayBuffer())]); T.carregar(cab, bin);
+  const [cab, bin] = await Promise.all([fetch('/pesqueiro/rio/e2/dados/rio_grade.json').then(q => q.json()), fetch('/pesqueiro/rio/e2/dados/rio_grade.bin').then(q => q.arrayBuffer())]); T.carregar(cab, bin); const bocas = criarTrechos();
   poeVistas(); const nome = op.get('v') || 'remar', eixo = criarEixo(); if (nome === 'remar') { const e = op.has('s') ? eixo(+op.get('s')) : { x: -75.98, z: 112.1, g: 3.366 }, g = e.g + (+op.get('vira') || 0); { const l = +op.get('lado') || 0; e.x += Math.cos(e.g) * l; e.z -= Math.sin(e.g) * l; } VISTAS.remar = [e.x, .98, e.z, e.x + Math.sin(g) * 70, -1.5, e.z + Math.cos(g) * 70, 64, VISTAS.meio[7], 0, [e.x, e.z, g]]; } const V = VISTAS[nome];
   // hora: meio da tarde, sol alto e meio de lado, água cor de chá
   Object.assign(TEMPO.sol, { tv: [.0230, .0078, .0018], tu: 2.3, d: V[7], gi: V[8] || 0, ar: .00075, fd: .00035, nu: .30, v: .75, ms: 5 });
@@ -53,9 +55,10 @@ export async function abre() {
   // ---------- andar ----------
   const nav = criarCaiaque({ cv, cam, V, verde, barco: window.BARCO, ligado: nome === 'remar' });
   /** um passo do mundo sem desenhar: remada, montagem, sombra e plantas */
-  const passo = (dt, ms = 3) => { nav.anda(dt); mundo.passo(cam.position.x, cam.position.z, ms); };
+  const vida = criarVida({ grupo, agua, eixo, verde });
+  const passo = (dt, ms = 3) => { nav.anda(dt); vida.passo(dt, cam.position.x, cam.position.z, nav.g); mundo.passo(cam.position.x, cam.position.z, ms); };
   const vaiPara = s => { const e = eixo(s); nav.poe(e.x, e.z, e.g); mundo.tudo(e.x, e.z); sombra(true); };
-  window.RIO = { N, cam, scene, G, T, quadro, por, mem, geo, V, verde, agua, mundo, nav, passo, vaiPara, eixo, sombra, r }; quadro(.016); quadro(.016); quadro(.016); mundo.zera();
+  window.RIO = { vida, bocas, N, cam, scene, G, T, quadro, por, mem, geo, V, verde, agua, mundo, nav, passo, vaiPara, eixo, sombra, r }; vida.passo(.016, V[0], V[2], nav.g); quadro(.016); quadro(.016); quadro(.016); mundo.zera();
   window.MEDE = () => ({ vista: nome, desenhos: N.conta.des, triangulos: N.conta.tri, plantas: verde.arvores.length, longe: verde.todos, fundo: verde.fundo, parede: mundo.S.parede, imagens: mem(), malhasMB: geo(), montaMs: +tMonta.toFixed(0), tela: [N.w, N.h] });
   txt.textContent = ''; window.PRONTO = 1;
   if (!op.has('parado')) { let u = performance.now(), q = 0; const an = x => { const dt = Math.min(.05, (x - u) / 1000); u = x; passo(dt); sombra(); quadro(dt); if (!(++q % 30)) txt.textContent = nav.texto(); requestAnimationFrame(an); }; requestAnimationFrame(an); }

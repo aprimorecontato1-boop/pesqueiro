@@ -20,13 +20,20 @@ export function carregar(cab, bytes) {
   PROF = new Uint8Array(ab, o, GW * GH); o += GW * GH; PRAIA = new Uint8Array(ab, o, GW * GH);
 }
 // distância lisa da grade (sem o ruído da linha)
-const dist = (x, z) => {
+const dist0 = (x, z) => {
   const u = (x - X0) * IC, v = (z - Z0) * IC; if (!(u >= 0 && v >= 0 && u < NBX * T && v < NBZ * T)) return LONGE;
   const i = u | 0, j = v | 0, bi = i / T | 0, bj = j / T | 0, b = DIR[bj * NBX + bi]; if (b < 0) return LONGE;
   const k = b * (T + 1) * (T + 1) + (j - bj * T) * (T + 1) + i - bi * T, f = u - i, g = v - j;
   const a = LUT[BL[k] + 128], c = LUT[BL[k + T + 1] + 128], p = a + (LUT[BL[k + 1] + 128] - a) * f;
   return p + (c + (LUT[BL[k + T + 2] + 128] - c) * f - p) * g;
 };
+// bocas de igarapé: braços estreitos que entram na mata (desenho nosso, não vem do satélite). Cada uma: pontos [x, z, meia largura]
+export const BOCAS = []; const CX = [];
+export const poeBocas = L => { BOCAS.length = CX.length = 0; for (const b of L) { BOCAS.push(b); CX.push([Math.min(...b.map(p => p[0])) - 150, Math.max(...b.map(p => p[0])) + 150, Math.min(...b.map(p => p[1])) - 150, Math.max(...b.map(p => p[1])) + 150]); } };
+const dist = (x, z) => { let d = dist0(x, z); for (let i = 0; i < CX.length; i++) { const c = CX[i]; if (x < c[0] || x > c[1] || z < c[2] || z > c[3]) continue; const B = BOCAS[i]; for (let k = 0; k + 1 < B.length; k++) { const a = B[k], b = B[k + 1], ux = b[0] - a[0], uz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * ux + (z - a[1]) * uz) / (ux * ux + uz * uz))), q = Math.hypot(x - a[0] - ux * t, z - a[1] - uz * t) - a[2] - (b[2] - a[2]) * t; /* junta macia: a boca abre em funil */ const h = Math.max(0, 9 - Math.abs(d - q)) / 9; d = Math.min(d, q) - h * h * 2.25; } } return d; };
+export const satelite = dist0;
+/** quanto o barranco cresce aqui, em metros (trecho_rio.js) */
+let ALTO = null; export const poeAlto = f => { ALTO = f; };
 const grossa = (A, x, z) => { let u = (x - X0) * IG, v = (z - Z0) * IG; u = u < 0 ? 0 : u > GW - 1.001 ? GW - 1.001 : u; v = v < 0 ? 0 : v > GH - 1.001 ? GH - 1.001 : v;
   const i = u | 0, j = v | 0, k = j * GW + i, f = u - i, g = v - j, p = A[k] + (A[k + 1] - A[k]) * f; return p + (A[k + GW] + (A[k + GW + 1] - A[k + GW]) * f - p) * g; };
 /** 1 nas três praias, 0 no resto */
@@ -49,7 +56,7 @@ export const altura = (x, z) => {
     if (p > 0) rasa = .035 * (e < 22 ? e : 22) + (H - .77) * S(16, 72, e);
     return -(barr + (rasa - barr) * p) - .02 - (ruido(x * .3, z * .3, 31) - .5) * .25 * S(2, 10, e); }
   let barr = 0, rasa = 0;
-  if (p < 1) { const B = .5 + 1.5 * S(.2, .8, ruido(x * .018, z * .018, 43)); barr = B * S(0, 2.4, d); }
+  if (p < 1) { const B = .5 + 1.5 * S(.2, .8, ruido(x * .018, z * .018, 43)); barr = B * S(0, 2.4, d); if (ALTO && d < 60) { const a = ALTO(x, z); if (a > 0) barr += a * (.62 * S(.1, 2.6, d) + .38 * S(2, 6.5, d)); } }
   if (p > 0) rasa = .032 * (d < 26 ? d : 26) + .4 * S(24, 34, d);
   return barr + (rasa - barr) * p - .02 + (fbm(x * .06, z * .06, 6, 2) - .5) * .7 * S(3, 14, d);
 };

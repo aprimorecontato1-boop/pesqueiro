@@ -1,7 +1,7 @@
 // Folha seca e graveto de verdade na areia: linha que a água largou e alguns soltos. Duas malhas repetidas, sem textura de folha (a forma sai da conta).
 import * as THREE from '/pesqueiro/js/three.module.js';
 import { fx } from '/pesqueiro/js/glob.js';
-import * as T from '/pesqueiro/rio/e2/js/terreno_rio.js';
+import * as T from '/pesqueiro/rio/e7/js/terreno_rio.js';
 const H = (i, j, s) => { let n = Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(s, 2246822519 | 0) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return (n ^ (n >>> 16)) >>> 0; };
 export const CASA = 16;
 /** folhas e gravetos de uma casa de 16 m; para de tempos em tempos para não travar o quadro */
@@ -23,6 +23,6 @@ export function criarCisco({ grupo, max = 3000 }) {
   const P = [], I = [], U = []; for (let i = 0; i <= 4; i++) for (let j = 0; j < 3; j++) { const f = i / 4, a = j * 2.094, r = .022 * (1 - .65 * f); P.push(f * 2 - 1, .02 + Math.cos(a) * r + .05 * Math.sin(f * 4), .12 * Math.sin(f * 5) + Math.sin(a) * r); U.push(f, j / 3); } for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { const a = i * 3 + j, b = i * 3 + (j + 1) % 3; I.push(a, b, a + 3, b, b + 3, a + 3); }
   const h = new THREE.BufferGeometry(); h.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); h.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(U), 2)); h.setIndex(I); h.computeVertexNormals();
   const oG = poe(h, base('diffuseColor.rgb=vColor.rgb;', 'graveto'));
-  const enche = (o, L) => { let n = 0; for (const l of L) for (const q of l) { if (n >= max) break; o.instanceMatrix.array.set(q[0], n * 16); o.instanceColor.array.set([q[1], q[2], q[3]], n * 3); n++; } o.count = n; o.visible = n > 0; if (n) for (const a of [o.instanceMatrix, o.instanceColor]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; } return n; };
-  return { poe: L => [enche(oF, L.map(q => q.F)), enche(oG, L.map(q => q.G))] };
+  const enche = (o, L, max) => { let n = 0; for (const l of L) for (const q of l) { if (n >= max) break; o.instanceMatrix.array.set(q[0], n * 16); o.instanceColor.array.set([q[1], q[2], q[3]], n * 3); n++; } o.count = n; o.visible = n > 0; if (n) for (const a of [o.instanceMatrix, o.instanceColor]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; } return n; };
+  return { poe: L => [enche(oF, L.map(q => q.F), 2200), enche(oG, L.map(q => q.G), 420)] };
 }

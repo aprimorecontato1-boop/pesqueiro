@@ -19,7 +19,7 @@ export function formasRio(E, D) {
     fecha('jauari', F, { s: 1 }); }
   // copa larga e chata; emergente de fuste comprido; vara fina de igapó
   fecha('larga', copia('sombra', ([x, y, z]) => [[x * (1 + .45 * li(2, 7, y)), y * .78 + 1.6 * li(0, 4, y), z * (1 + .30 * li(2, 7, y))], 1.12]), {});
-  fecha('emerg', copia('angico', ([x, y, z], t) => { const g = t && y < 6 ? 1.5 : 1.12 + .3 * li(5, 9, y); return [[x * g, y < 0 ? y : y * .72 + 8.2 * li(0, 5.5, y), z * g], 1.25]; }), {});
+  fecha('emerg', copia('angico', ([x, y, z], t) => { const g = t && y < 5 ? 1.35 : 1.02 + .16 * li(5, 8, y) - .30 * li(8.2, 10.5, y); return [[x * g, y < 0 ? y : y * 1.02 + 4.6 * li(0, 4.5, y), z * g], 1.35]; }), {});
   fecha('alta', copia('jovem', ([x, y, z], t) => { const g = t && y < 3 ? 1.15 : .92; return [[x * g + .5 * li(1, 7, y), y * 1.25 + 2.6 * li(0, 2.6, y), z * g], 1.05]; }), {});
   // cipó: fios que descem da copa até perto da água e folha agarrada neles
   const cipos = (F, n, topo, raio) => { for (let i = 0; i < n; i++) { const a = R() * TAU, d = raio * (.45 + .55 * R()), H = topo * (.8 + .25 * R()), x = Math.cos(a) * d, z = Math.sin(a) * d, ba = .5 + 2.0 * R(), C = [0, .33, .66, 1].map(f => [x * (1 - .18 * Math.sin(f * 3)), ba + (H - ba) * f, z * (1 - .18 * Math.sin(f * 3)) + .25 * Math.sin(f * 5 + i)]); tubo(F, C, .016, .022, 3, false, 2); if (i % 2) for (let k = 0; k < 5; k++) { const f = (k + R()) / 5, y = ba + (H - ba) * f; ramo(F, [x, y + .4, z], [(R() - .5) * .7, -.95 - .3 * R(), (R() - .5) * .7], .55 + .2 * f, k & 1 ? 2 : 3, k & 1); } } };
