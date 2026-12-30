@@ -50,7 +50,7 @@ export function criarCamera({ cam, perto }) {
     if (dt <= 0) dt = 1e-4; t += dt; if (primeira) C.comeca(e.pos, e.rumo); const pe = e.pos, M = e.modo; if (antesI) antesI--; if (M !== antes) antes2 = antes; antes = M; rap = Math.max(0, rap - dt / 1.1); const por = cam.aspect < .8; C.livre += dt;
     puxa(px, pe.x, 13, dt); puxa(pz, pe.z, 13, dt); puxa(py, pe.y, 7, dt);
     if (M !== 'briga') om.t = 0; let dist = 3.05, lado = .40, alto = 1.56, fov = 56, wy = 16, wp = 14, wf = 4, pit = C.pitch;
-    if (M === 'livre') { // andando para a frente, a câmera volta devagar para as costas
+    if (M === 'livre' && e.trote > 0) { fov += 3.5 * e.trote; dist += .22 * e.trote; wf = 1.6; } /* mecanica75d */ if (M === 'livre') { // andando para a frente, a câmera volta devagar para as costas
       if (e.anda > .15 && C.livre > .9) { const d = ang(e.rumo - C.yaw); if (Math.abs(d) < 2.3) C.yaw += clamp(d, -1, 1) * dt * 1.15 * e.anda * sstep(.9, 2, C.livre); C.pitch += (-.1 - C.pitch) * dt * .6 * sstep(1.5, 3, C.livre); } }
     else if (M === 'mira') { dist = 2.8; lado = .56; fov = 53; }
     if (M === 'briga' && e.alvo) { const q = briga(dt, e, pe, por); C.yaw = q.yaw; C.pitch = q.p; fov = q.F; wy = wp = q.wy; wf = q.F > sf.x ? lerp(6, 9, Math.max(q.g, sstep(6, 16, q.F - sf.x) * .8)) : 2; /* abre depressa, fecha devagar */ lado = q.lado; dist = q.dist / Math.cos(q.p * .8); alto = q.alto - .2 + Math.sin(q.p) * dist * .8; C.livre = 0; } // em terra, sentado, no caiaque e na vara de mão: a mesma câmera
