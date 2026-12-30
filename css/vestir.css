@@ -4,13 +4,13 @@
 .r-pal::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(16,22,15,.55),rgba(16,22,15,0) 26%)}
 #cabana.vestir .c-for,#cabana.vestir .c-diz{display:none}#cabana.vestir .c-corpo{padding:10px 16px 6px}
 #cabana.vestir .c-corpo h3{margin:12px 0 7px;display:flex;justify-content:space-between;align-items:baseline}#cabana.vestir .c-corpo h3:first-child{margin-top:0}#cabana.vestir h3 span{font:500 15px/1 Barlow,sans-serif;color:#b9bcab}
-.r-cab{flex-wrap:nowrap}.r-cab button{padding:0 6px!important}
-.r-cores{display:flex;gap:8px}.r-c1{margin-top:8px;min-height:46px;align-items:center}.r-c1 .c-nota{margin:0}
-#cabana .r-cor{width:46px;height:46px;border-radius:50%;padding:5px;box-shadow:inset 0 0 0 1.5px transparent}#cabana .r-cor i{display:block;width:100%;height:100%;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(243,241,232,.35)}
-#cabana .r-cor[aria-pressed=true]{box-shadow:inset 0 0 0 2.5px var(--ouro)}
-.r-sem i{background:linear-gradient(to top right,transparent 47%,#d9d8ca 47%,#d9d8ca 53%,transparent 53%)!important}
-@media (orientation:landscape){#cabana.vestir .c-corpo{padding:6px 14px}#cabana.vestir .c-corpo h3{margin:8px 0 5px}.r-c1{margin-top:5px;min-height:42px}#cabana .r-cor{width:42px;height:42px}#cabana .c-seg.r-cab button{min-height:38px}}
 #cabana.vestir .r-pal img{object-position:50% 30%}#cabana.vestir header>:first-child{visibility:hidden}
-.r-pag{margin-bottom:12px}#cabana .r-pag button{min-height:44px}
-#cabana .r-cor[data-veste=camisa] i,#cabana .r-cor[data-veste=calca] i{filter:brightness(1.4)}
 #cabana.vestir .r-pal img{transition:object-position .35s}#cabana.vestir .r-pal.baixo img[data-u*='/i_']{object-position:50% 88%}
+
+/* provador: o pescador ao vivo aparece por trás da janela */
+.r-pal{touch-action:none;cursor:grab}.r-pal.v.vivo{background:none}.r-pal.vivo img{visibility:hidden!important}
+#cabana.vestir .r-enc{gap:5px}#cabana .r-enc button{padding-bottom:7px}#cabana .r-enc span:last-child{font-size:12px;letter-spacing:-.01em}.r-enc .r-nada{width:100%;aspect-ratio:4/3}
+#cabana.bancada.vestir .r-fila{min-height:0;gap:8px}#cabana .r-op{flex:0 0 112px;padding:0 0 9px;text-align:left;border-radius:6px;overflow:hidden;background:rgba(243,241,232,.08);box-shadow:inset 0 0 0 1.5px transparent}#cabana .r-op.on{background:rgba(233,198,90,.14);box-shadow:inset 0 0 0 2px var(--ouro)}
+.r-op img,.r-op .r-nada{display:block;width:112px;height:112px;object-fit:cover;pointer-events:none}.r-op b{display:block;margin:8px 9px 0;font:600 16px/1.05 var(--cond);white-space:nowrap}
+.r-nada{position:relative;background:#262b22}.r-nada::after{content:'';position:absolute;left:50%;top:50%;width:30px;height:2px;margin:-1px -15px;background:#b9bcab;transform:rotate(-35deg)}
+@media (orientation:landscape){#cabana.vestir .c-corpo{padding:6px 14px}#cabana.vestir .c-corpo h3{margin:8px 0 5px}.r-enc img,.r-enc .r-nada{aspect-ratio:auto!important;height:38px}#cabana .r-op{flex-basis:96px}.r-op img,.r-op .r-nada{width:96px;height:96px}}
