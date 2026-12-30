@@ -6,7 +6,7 @@ import { vistaAgora } from './tempoluz.js'; // tempo
 import { VERSAO } from './versao.js';
 import { abreAlbum } from './album.js'; // minhas fotos
 import { criarDiario } from './diario.js'; import { criarRegua } from './regua.js'; import * as chicote from './chicotedados.js';
-import { carregaPecas } from './equipe.js'; import { G } from './glob.js'; // bancada
+import { carregaPecas } from './equipe.js'; import { corDaLinha } from './rod.js'; import { G } from './glob.js'; // bancada
 const CABANA = true; // a vista com movimento; se o aparelho não der conta, volta sozinha a imagem parada da cabana
 const IDA = 'pesqueiro.ida', poe = v => { try { sessionStorage.setItem(IDA, v); return true; } catch (e) { return false; } };
 const pinta = (cls = '') => `<picture class="${cls}"><source media="(orientation:landscape)" srcset="img/cabana_h.webp"><img src="img/cabana_v.webp" alt="" draggable="false"></picture>`;
@@ -25,7 +25,7 @@ export async function criarFluxo({ op, Q }) {
   { const f = ab.querySelector('.a-fotos'), i = ab.querySelector('.a-inst'), d = ab.querySelector('.a-pi'); if (f) f.onclick = () => { F.fotos = 1; abreAlbum({ aoFechar: () => { F.fotos = 0; } }); }; /* enquanto olha as fotos, a cabana não gasta bateria */ if (i) { i.onclick = async () => { const t = await INSTALA.pede(); d.textContent = t; d.hidden = !t; }; INSTALA.mudou = () => { i.hidden = !INSTALA.falta; }; } }
   // ---------- cabana ----------
   const cabana = () => { onde = 'cabana'; document.querySelector('#painel').style.visibility = 'hidden'; if (tela) { tela.mostra(1); tela.tv(querTV); } fundo.hidden = !!C; if (C) { C.hora(vistaAgora(tela.S.clima)); C.tamanho(innerWidth, innerHeight); } if (tela) { const q = quer; quer = ''; if (q === 'jogar') tela.jogar(); else if (q) tela.aba(q); } /* por último: com o lago já pronto, Jogar entra na hora e esconde a cabana */ };
-  const arma = e => { Q.equipe = { vara: e.vara, linha: e.linha, carretel: e.carretel, lider: e.lider, isca: e.peso }; G.carretel = e.carretel; P.pesca.arma({ estilo: e.estilo, isca: e.isca, ajuste: e.ajuste }); }; // bancada: o carretel escolhido vai para a mão
+  const arma = e => { Q.equipe = { vara: e.vara, linha: e.linha, carretel: e.carretel, lider: e.lider, isca: e.peso }; G.carretel = e.carretel; corDaLinha(e.vara === 'mao' ? '' : e.linha); P.pesca.arma({ estilo: e.estilo, isca: e.isca, ajuste: e.ajuste }); }; // bancada: o carretel escolhido vai para a mão
   const lagoDentro = e => { onde = 'lago'; if (C) C.dorme(); /* devolve a memória das fotos da cabana */ fundo.hidden = true; tela.mostra(0); document.querySelector('#painel').style.visibility = ''; const pesca = P.pesca; muda(e.clima, true); arma(e); pesca.comecar(); casa.hidden = false; if (troca) troca.hidden = false; const tv = P.tv; if (tv) { if (querTV && !tv.on) { querTV = 0; tv.convida(); } else if (tv.lembrado()) tv.liga(true); } if (!ab.hidden) some(); };
   const vai = (e, outro) => { if (outro) { if (!poe(e.lago)) location.hash = e.lago; onde = 'indo'; ab.hidden = false; ab.classList.remove('sai'); ab.querySelector('.pe').innerHTML = `<p role="status">Indo para ${LAGOS[e.lago].nome}</p>`; tela.mostra(0); setTimeout(() => location.reload(), 350); return; } lagoDentro(e); };
   const semVida = () => { if (!C) return; const c = C; C = null; ab.classList.remove('viva'); fundo.hidden = onde !== 'cabana'; c.livra(); }; // celular fraco: fica a imagem parada

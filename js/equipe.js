@@ -18,13 +18,13 @@ export function monta(idVara, idLinha, especie, mais = {}) {
   const v = vara(idVara), l = linha(idLinha), s = ESPECIES[especie], mao = v.id === 'mao', c = carretel(mao ? '' : mais.carretel), ld = mao ? lider('sem') : lider(mais.lider), freio = mao ? 0 : c.freio[v.id], ideal = s.max;
   // elo mais fraco: quem cede primeiro. O freio só conta quando segura menos que a vara e a linha
   let max = mao ? s.max : Math.min(v.max, l.max), elo = mao || v.max <= l.max * 1.0 ? 'vara' : 'linha'; if (!mao && ld.max && ld.max < max) { max = ld.max; elo = 'lider'; } if (!mao && freio < max) { max = freio; elo = 'freio'; }
-  const falta = max / ideal, vista = ld.max ? Math.min(l.max, ld.max) * .8 : l.max, grossa = mao ? 1 : vista / linha(IDEAL[especie][1]).max; // o líder transparente é o que o peixe vê
+  const falta = max / ideal, vista = ld.max ? Math.min(l.vista || l.max, ld.max) * .8 : l.vista || l.max /* multifilamento não é transparente: aparece mais do que a força diz */, grossa = mao ? 1 : vista / linha(IDEAL[especie][1]).max; // o líder transparente é o que o peixe vê
   // linha grossa aparece na água: a espera cresce. Linha fina demais para o peixe não ajuda além do normal
   const espera = grossa > 1.05 ? cl(1 + .45 * Math.log2(grossa), 1, 1.9) : grossa < .95 ? cl(1 + .12 * Math.log2(grossa), .82, 1) : 1;
   // molinete: a linha sai do carretel parado, isca leve vai mais longe; linha grossa e dura sai pior
-  const lance = mao ? 1 : v.lance * (mais.isca === 'leve' ? c.leve : 1) * (l.max >= 17 ? c.grossa : 1);
+  const lance = mao ? 1 : v.lance * (mais.isca === 'leve' ? c.leve : 1) * (!l.tipo && l.max >= 17 ? c.grossa : 1) /* a trançada é fina e mole: não sofre no molinete */;
   const nota = falta >= .97 ? (falta > 1.7 ? 'forte' : 'bom') : falta >= .55 ? 'risco' : 'fraco';
-  return { vara: v.id, linha: l.id, carretel: c.id, lider: ld.id, max, rec: mao ? s.rec : v.rec, curso: mao ? s.curso : v.curso, lance, espera, elo, folga: falta, nota, especie, forcas: mao ? [] : [['vara', 'Vara', v.max], ['freio', 'Freio', freio], ['linha', 'Linha', l.max], ...(ld.max ? [['lider', 'Líder', ld.max]] : [])] };
+  return { vara: v.id, linha: l.id, carretel: c.id, lider: ld.id, max, rec: mao ? s.rec : v.rec, curso: mao ? s.curso : v.curso * (l.estica || 1), seca: mao ? 0 : l.tipo ? 1 : 0, raspa: mao ? 1 : l.raspa || 1, lance, espera, elo, folga: falta, nota, especie, forcas: mao ? [] : [['vara', 'Vara', v.max], ['freio', 'Freio', freio], ['linha', 'Linha', l.max], ...(ld.max ? [['lider', 'Líder', ld.max]] : [])] };
 }
 export const COR = { bom: 'verde', forte: 'amarelo', risco: 'amarelo', fraco: 'vermelho' };
 /** uma frase curta, do jeito que um amigo falaria */
@@ -35,12 +35,12 @@ export function conselho(m) {
   if (m.nota === 'fraco') return `Fraco para ${n}. Se ele correr, ${q} quebra primeiro.`;
   if (m.nota === 'risco') return `Dá, mas no limite. ${q[0].toUpperCase() + q.slice(1)} é o ponto fraco: ${m.elo === 'freio' ? 'deixe correr.' : 'freio solto.'}`;
   if (m.nota === 'forte') return `Sobra força. ${/^(carpa|matrinx|til|pirarara)/.test(n) ? 'A' : 'O'} ${n} pode refugar, e freio apertado rasga a boca.`;
-  return m.espera > 1.05 ? `Aguenta bem, mas a linha grossa aparece e o ${n} demora mais.` : `Conjunto certo para ${n}.`;
+  return m.espera > 1.05 && m.seca ? `Aguenta bem, mas a trançada aparece e o ${n} demora mais. ${m.lider === 'sem' ? 'Ponha um líder.' : 'Líder mais fino ajuda.'}` : m.espera > 1.05 ? `Aguenta bem, mas a linha grossa aparece e o ${n} demora mais.` : `Conjunto certo para ${n}.`;
 }
 /** ficha do peixe para a briga: a mesma de briga.js com a força do conjunto */
 export const ficha = (especie, m) => { const s = ESPECIES[especie]; if (!m || m.vara === 'mao') return s; const f = m.folga;
   // sobrando força, o freio fica mais bruto a cada ponto, mas ainda dá para soltar e pescar; faltando força, a linha se gasta enquanto segura
-  return { ...s, rec: m.rec, curso: m.curso, max: f > 1.1 ? s.max * (1.1 + .33 * Math.log2(f / 1.1)) : m.max, frag: f < .9 ? .0135 * Math.pow(1 / f - 1, .8) : 0 }; };
+  return { ...s, rec: m.rec, curso: m.curso, raspa: m.raspa, max: f > 1.1 ? s.max * (1.1 + .33 * Math.log2(f / 1.1)) : m.max, frag: f < .9 ? .0135 * Math.pow(1 / f - 1, .8) : 0 }; };
 
 // Quanto cada peixe está comendo em cada tempo, de 0 a 1. Ordem geral pela pesquisa (calor e fim de tarde: peixe em cima; frio e chuva forte: peixe no fundo); os números são estimativa do jogo.
 export const ATIVIDADE = {

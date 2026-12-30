@@ -10,8 +10,8 @@ export const CLASSES_EQ = [
 export const classeDaVara = v => CLASSES_EQ.find(c => c.varas.includes(v)) || CLASSES_EQ[1];
 /** barras de 0 a 1 do conjunto q; peso: o da isca ('leve' ou 'pesada') */
 export function barras(q, especie, peso) {
-  const mao = q.vara === 'mao', m = monta(q.vara, q.linha, especie, { carretel: q.carretel, lider: q.lider, isca: peso }), max = mao ? vara('mao').max : m.max, ld = lider(q.lider), vista = mao ? linha('l30').max * .8 : ld.max ? Math.min(linha(q.linha).max, ld.max) * .8 : linha(q.linha).max;
-  return [['Força', cl(Math.log2(max / 3) / Math.log2(36.2 / 3))], ['Arremesso', mao ? .16 : cl((m.lance - .5) / .64)], ['Discrição', cl(1 - Math.log2(vista / 5) / Math.log2(50 / 5))], ['Rapidez', cl((m.rec - .8) / .7)]];
+  const mao = q.vara === 'mao', m = monta(q.vara, q.linha, especie, { carretel: q.carretel, lider: q.lider, isca: peso }), max = mao ? vara('mao').max : m.max, ld = lider(q.lider), vista = mao ? linha('l30').max * .8 : ld.max ? Math.min(linha(q.linha).vista || linha(q.linha).max, ld.max) * .8 : linha(q.linha).vista || linha(q.linha).max;
+  return [['Força', cl(Math.log2(max / 3) / Math.log2(36.2 / 3))], ['Arremesso', mao ? .16 : cl((m.lance * (linha(q.linha).tipo ? 1.12 : 1) /* fina, raspa menos no ar: 7 a 20% mais longe na conta de lance.js */ - .5) / .64)], ['Discrição', cl(1 - Math.log2(vista / 5) / Math.log2(50 / 5))], ['Rapidez', cl((m.rec - .8) / .7)], ['Sentir', cl(1 - .45 * (mao ? 4.5 * .06 : 20 * (linha(q.linha).tipo ? .015 : .06)))] /* metros que a linha estica: náilon 6%, trançada 1,5%, a 20 m; na vara de mão são só 4,5 m */];
 }
 export function criarClasses({ el, S, especieDe, pesoDe, usa }) {
   const cx = document.createElement('div'); cx.className = 'b-classe'; cx.hidden = true; cx.setAttribute('role', 'dialog'); cx.setAttribute('aria-label', 'Escolher equipamento'); el.append(cx); let ve = 'medio';

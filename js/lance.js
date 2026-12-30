@@ -9,7 +9,7 @@ export const VOA = { artificial: [14, 4.0], helice: [17, 4.8], meiaagua: [13, 3.
 const POR_PEIXE = { tambaqui: 'racao', tambacu: 'chicotinho', pacu: 'bolinha', matrinxa: 'fruta', pirarucu: 'viva', carpa: 'massafundo', cabecuda: 'massaagua', capim: 'milhoverde', dourado: 'artificial', tucunare: 'artificial', pintado: 'espera', pirarara: 'espera' };
 // comprimento em metros e a faixa de peso, em gramas, em que a vara carrega bem
 const VARA = { leve: [1.8, 5, 26], media: [1.9, 8, 45], pesada: [2.1, 15, 75], extra: [2.0, 35, 200], fundo: [2.1, 45, 150] };
-const LINHA = { l30: [.30, .000081], l40: [.40, .000145], l50: [.50, .000226], l80: [.80, .000577] }; // diâmetro em mm e kg por metro
+const LINHA = { l30: [.30, .000081], l40: [.40, .000145], l50: [.50, .000226], l80: [.80, .000577], m20: [.23, .000040], m65: [.40, .000122] }; // diâmetro em mm e kg por metro
 export const JEITO = { pe: 1, sentado: .875, caiaque: .835 }; // quanto da velocidade sobra sem as pernas e o tronco
 export const CHEIA = 1.35, FOLGA = .45, PASSA = 1.6; // segundos até a carga cheia; quanto dá para segurar sem perder; quanto leva para perder o máximo
 
