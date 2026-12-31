@@ -5,7 +5,7 @@
 import { REPRESA } from './lago.js';
 const cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, G = 9.81;
 // o que voa: peso em gramas (boia + isca + chumbinho) e frente para o ar em cm² já com o coeficiente de arrasto
-export const VOA = { artificial: [14, 4.0], helice: [17, 4.8], meiaagua: [13, 3.1], popper: [14, 4.4], stick: [15, 3.7], sapo: [15, 5.2], helicona: [40, 8.6], spinner: [17, 6.6], colher: [18, 3.4], jig: [14, 3.5], milhoverde: [24, 8.7], folha: [22, 9], bolinha: [25, 9.2], fruta: [26, 9.8], massaagua: [42, 7.6], racao: [50, 6.0], chicotinho: [50, 6.0], viva: [75, 11], massafundo: [70, 4.6], espera: [90, 5.0] };
+export const VOA = { artificial: [14, 4.0], helice: [17, 4.8], meiaagua: [13, 3.1], popper: [14, 4.4], stick: [15, 3.7], sapo: [15, 5.2], helicona: [40, 8.6], spinner: [17, 6.6], colher: [18, 3.4], jig: [14, 3.5], milhoverde: [24, 8.7], folha: [22, 9], bolinha: [25, 9.2], fruta: [26, 9.8], massaagua: [42, 7.6], racao: [50, 6.0], chicotinho: [50, 6.0], viva: [75, 11], massafundo: [70, 4.6], minhocucu: [60, 4.6], salsicha: [65, 4.8], milhofundo: [55, 4.4], vivafundo: [85, 6.5], espera: [90, 5.0] };
 const POR_PEIXE = { tambaqui: 'racao', tambacu: 'chicotinho', pacu: 'bolinha', matrinxa: 'fruta', pirarucu: 'viva', carpa: 'massafundo', cabecuda: 'massaagua', capim: 'milhoverde', dourado: 'artificial', tucunare: 'artificial', trairao: 'helicona', pintado: 'espera', pirarara: 'espera' };
 // comprimento em metros e a faixa de peso, em gramas, em que a vara carrega bem
 const VARA = { leve: [1.8, 5, 26], media: [1.9, 8, 45], pesada: [2.1, 15, 75], extra: [2.0, 35, 200], fundo: [2.1, 45, 150] };

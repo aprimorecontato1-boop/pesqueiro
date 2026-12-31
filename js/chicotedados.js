@@ -7,7 +7,11 @@ export const CHICOTES = {
   carretilha_bolinha: { pad: 40, de: '[T] guia de pacu: 30 a 50 cm' },
   carretilha_fruta: { pad: 40, de: '[T] blog.pescagerais.com.br (matrinxã): 30 a 50 cm na superfície' },
   carretilha_viva: { pad: 100, de: '[E] não achei medida; as fontes só falam em meia-água com boia' },
-  carretilha_massafundo: { pad: 250, de: '[E] a húngara come no fundo e o lago tem até 2,9 m: o mais comprido que a tela deixa' },
+  carretilha_massafundo: { pad: 40, boia: 'chumbo', de: '[E] sem boia: a chumbada fica no fundo e o anzol logo depois dela' },
+  carretilha_minhocucu: { pad: 50, boia: 'chumbo', de: '[E] igual' },
+  carretilha_salsicha: { pad: 50, boia: 'chumbo', de: '[E] igual' },
+  carretilha_milhofundo: { pad: 40, boia: 'chumbo', de: '[E] igual' },
+  carretilha_vivafundo: { pad: 70, boia: 'chumbo', de: '[E] igual, com folga para a isca nadar' },
   carretilha_milhoverde: { pad: 40, de: '[T] 20 a 40 cm com carpa em cima (guiapescaelazer)' },
   carretilha_folha: { pad: 25, de: '[T] portalpesqueiro.blogspot.com: 25 cm para carpa perto da superfície' },
   carretilha_massaagua: { pad: 100, de: '[T] blogdopescador.com: 20 cm a 1 m; andersonpescaelazer: 1 a 3 m' },
@@ -31,7 +35,7 @@ export const FAIXAS = {
 };
 export const VALORES = [...Array(19).keys()].map(i => 10 + i * 5).concat([...Array(15).keys()].map(i => 110 + i * 10)); // 5 em 5 até 1 m, 10 em 10 até 2,5 m
 const CH = 'pesqueiro.chicote.1', ouvem = new Set(), cl = (x, a, b) => x < a ? a : x > b ? b : x; let D = null;
-const abre = () => { if (D) return D; D = { v: 1, c: {}, i: 1 }; let novo = 1; try { const q = JSON.parse(localStorage.getItem(CH) || 'null'); if (q && q.v === 1 && q.c && typeof q.c === 'object') { D.i = q.i ? 1 : 0; for (const k in q.c) if (CHICOTES[k] && Number.isFinite(+q.c[k])) D.c[k] = arruma(k, +q.c[k]); novo = 0; } if (novo) { const o = JSON.parse(localStorage.getItem('pesqueiro.caderno.1') || 'null'), e = o && o.escolha; if (e && +e.ajuste === 1) D.i = 0; } /* quem já tinha escolhido "a um palmo" continua sem o isopor */ } catch (e) { /* sem memória: vale até fechar */ } return D; };
+const abre = () => { if (D) return D; D = { v: 1, c: {}, i: 1 }; let novo = 1; try { const q = JSON.parse(localStorage.getItem(CH) || 'null'); if (q && q.v === 1 && q.c && typeof q.c === 'object') { D.i = q.i ? 1 : 0; for (const k in q.c) if (CHICOTES[k] && Number.isFinite(+q.c[k])) D.c[k] = k === 'carretilha_massafundo' && +q.c[k] > 150 ? 40 /* medida de quando ela ia com boia */ : arruma(k, +q.c[k]); novo = 0; } if (novo) { const o = JSON.parse(localStorage.getItem('pesqueiro.caderno.1') || 'null'), e = o && o.escolha; if (e && +e.ajuste === 1) D.i = 0; } /* quem já tinha escolhido "a um palmo" continua sem o isopor */ } catch (e) { /* sem memória: vale até fechar */ } return D; };
 const salva = () => { try { localStorage.setItem(CH, JSON.stringify(D)); } catch (e) { /* segue sem guardar */ } for (const f of ouvem) f(); };
 export const tem = k => !!CHICOTES[k], maximo = k => CHICOTES[k] && CHICOTES[k].max || 250, padrao = k => CHICOTES[k] ? CHICOTES[k].pad : 0, valores = k => VALORES.filter(v => v <= maximo(k));
 export const arruma = (k, cm) => { const L = valores(k); cm = cl(+cm || padrao(k), 10, maximo(k)); return L.reduce((a, b) => Math.abs(b - cm) < Math.abs(a - cm) ? b : a, L[0]); };

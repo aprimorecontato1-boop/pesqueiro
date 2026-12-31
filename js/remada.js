@@ -29,6 +29,7 @@ export function criarRemada(ps) {
   const gira = (x, y, z, o = q) => o.setFromEuler(e.set(x, y, z, 'YXZ'));
   R.zera = (colo = 0) => { pr = true; for (const k in W) W[k] = 0; W[colo ? 'colo' : 'par'] = 1; R.fase = .85; R.remando = R.ritmo = R.carga = 0; }; // colo: começa com o remo deitado nas coxas
 
+  let fo = 0; /* remada forte: mais pás por minuto e o tronco mais à frente */
   R.passo = (dt, i = {}) => {
     t += dt; const f = clamp(i.frente || 0, -1, 1), g = clamp(i.vira || 0, -1, 1), forca = Math.min(1, Math.hypot(f, g)), quer = forca > .12 && !i.colo; vf = damp(vf, f, 5, dt); vv = damp(vv, g, 6, dt);
     // de um lado só quando ele quer virar mais do que andar
@@ -39,11 +40,11 @@ export function criarRemada(ps) {
     const dentro = R.pas.L.dentro || R.pas.R.dentro, solta = !quer && dentro && R.remando > .3 ? 0 : 1; let tot = 0; for (const k in W) { W[k] = damp(W[k], w[k], w[k] > W[k] ? 5.5 * solta : 4.5 * solta, dt); tot += W[k]; }
     R.remando = damp(R.remando, quer || !solta ? 1 : 0, 5, dt);
     // ritmo: 30 a 50 pas por minuto, como no video; no começo a água pesa e a pá anda mais devagar
-    const alvo = quer ? lerp(.29, .50, forca) * (1 + .22 * so) * (1 + .05 * Math.sin(t * .7)) : solta ? 0 : .42; R.ritmo = damp(R.ritmo, alvo, quer ? 3 : 6, dt); R.fase = (R.fase + dt * R.ritmo * PER * R.sentido * (1 - .38 * R.carga) + PER) % PER;
+    fo = damp(fo, quer ? i.forte || 0 : 0, 3, dt); const alvo = quer ? lerp(.29, .50, forca) * (1 + .22 * so) * (1 + .5 * fo) * (1 + .05 * Math.sin(t * .7)) : solta ? 0 : .42; R.ritmo = damp(R.ritmo, alvo, quer ? 3 : 6, dt); R.fase = (R.fase + dt * R.ritmo * PER * R.sentido * (1 - .38 * R.carga) + PER) % PER;
     le(T_RETA, R.fase, a); le(T_ESQ, R.fase, b); le(T_DIR, R.fase, c); const resp = Math.sin(t * 1.5) * .003;
     for (let k = 0; k < NV; k++) P[k] = (a[k] * W.reta + b[k] * W.esq + c[k] * W.dir + PARADO[k] * W.par + COLO[k] * W.colo) / tot;
     // uma remada nunca é igual à outra
-    P[0] += Math.sin(R.fase * PI + t * .31) * 1.2 * R.remando; P[1] += Math.sin(t * .53) * .9 * R.remando; P[3] += resp + Math.sin(t * .41) * .006 * R.remando; P[6] += forca * 2.5 * R.remando; if (re) P[6] -= 5 * R.remando;
+    P[0] += Math.sin(R.fase * PI + t * .31) * 1.2 * R.remando; P[1] += Math.sin(t * .53) * .9 * R.remando; P[3] += resp + Math.sin(t * .41) * .006 * R.remando; P[6] += forca * (2.5 + 5 * fo) * R.remando; if (re) P[6] -= 5 * R.remando;
     corpo(P, dt, i); pas(dt, i); return R;
   };
 

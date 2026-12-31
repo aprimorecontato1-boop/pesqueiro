@@ -7,8 +7,8 @@ import { altura } from './terreno.js';
 import { criarFio, NMAX } from './fio.js';
 import { criarRegua } from './regua.js';
 import * as D from './chicotedados.js'; import { G } from './glob.js'; // enrosco
-const V3 = THREE.Vector3, FUNDO_BOIA = { boia: -.050, cevadeira: -.126 }, DESCE = { tilapia: .2, fruta: .32, folha: .2, racao: .3 };
-const POR_PEIXE = { tambaqui: 'racao', tambacu: 'chicotinho', pacu: 'bolinha', matrinxa: 'fruta', pirarucu: 'viva', carpa: 'massafundo', cabecuda: 'massaagua', capim: 'milhoverde' }, MALHA = { racao: 'racao', bolinha: 'massa', fruta: 'fruta', viva: 'tilapia', massafundo: 'massaFundo', massaagua: 'massa', milhoverde: 'milho', folha: 'folha' };
+const V3 = THREE.Vector3, FUNDO_BOIA = { chumbo: -.034, boia: -.050, cevadeira: -.126 }, DESCE = { tilapia: .2, fruta: .32, folha: .2, racao: .3 };
+const POR_PEIXE = { tambaqui: 'racao', tambacu: 'chicotinho', pacu: 'bolinha', matrinxa: 'fruta', pirarucu: 'viva', carpa: 'massafundo', cabecuda: 'massaagua', capim: 'milhoverde' }, MALHA = { racao: 'racao', bolinha: 'massa', fruta: 'fruta', viva: 'tilapia', massafundo: 'massaFundo', minhocucu: 'minhocucu', salsicha: 'salsicha', milhofundo: 'milho', vivafundo: 'tilapia', massaagua: 'massa', milhoverde: 'milho', folha: 'folha' };
 /** J: { scene, corpo, T, P, painel, agua, isca, ESC, MAO, CV, piso, molha, naEspera(), arte(), rig(), barco() } e leitura de modo, tm, ts, esp, bel, aprox, ep, peixe */
 export function ligaChicote(J) {
   const { scene, corpo, T, P, painel, agua, isca, MAO, CV } = J, F = criarFio(), topo = new V3(), fim = new V3(), a = new V3(), b = new V3(), c = new V3(), baixo = new V3(0, -1, 0), cima = new V3(0, 1, 0), qa = new THREE.Quaternion(), O = { fio: F, topo, fim, L: 0, deitada: 0, usado: 0 };
@@ -34,7 +34,7 @@ export function ligaChicote(J) {
   /* ---------- qual isca está na linha e o que muda por causa dela ---------- */
   const isc = O.chave = () => { if (MAO && MAO.on) return MAO.dado ? 'mao_' + MAO.dado.id : ''; if (J.naEspera() || J.arte()) return ''; const iq = J.iscaR && J.iscaR(), i = iq ? iq.id : /* // iscas */ J.esp === 'capim' && J.ESC && J.ESC.isca === 'folha' ? 'folha' : POR_PEIXE[J.esp], k = 'carretilha_' + i; return D.tem(k) ? k : ''; };
   O.metros = () => D.le(isc()) / 100; const solto = () => D.temIsopor(isc()) && D.isopor();
-  const fundura = O.fundura = () => { const p = isca.p, lago = Math.max(.15, -altura(p.x, p.z)), m = MAO && MAO.on, base = m ? .02 : -FUNDO_BOIA[J.rig()] || .05, L = O.metros(); return { lago, L, desce: solto() ? 0 : Math.min(lago, base + L), sobra: solto() ? 0 : base + L - lago }; };
+  const fundura = O.fundura = () => { const p = isca.p, lago = Math.max(.15, -altura(p.x, p.z)), m = MAO && MAO.on, base = m ? .02 : -FUNDO_BOIA[J.rig()] || .05, L = O.metros(); if (J.rig() === 'chumbo') return { lago, L, desce: lago, sobra: 0 }; /* sem boia: a isca fica no chão */ return { lago, L, desce: solto() ? 0 : Math.min(lago, base + L), sobra: solto() ? 0 : base + L - lago }; };
   let fz = { ritmo: 1, falta: 0, lado: 0 }, avisou = 0, tE = 0; O.fator = () => fz;
   const conta = () => { const k = isc(), f = fundura(); O.f = f; fz = k && J.modo === 'esperar' ? D.fator(J.esp, f.desce, f.lago, CV && CV.dentro && CV.dentro(isca.p)) : { ritmo: 1, falta: 0, lado: 0 }; if (CV) CV.fundura = fz.ritmo; return f; };
   /** corre f(dt) e devolve ao relógio da espera a parte que a fundura errada atrasa; o relógio sempre anda */

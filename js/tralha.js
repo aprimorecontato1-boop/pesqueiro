@@ -46,5 +46,11 @@ void main(){vec2 p=w*2.2+d.y;p+=vec2(n(p+uT*.12),n(p.yx-uT*.1))*1.4;float r=leng
     T.milho = mk([grao(0, -.004, 0, .2), grao(-.004, -.014, .002, -.5), grao(.005, -.021, -.001, .7), ...anzol]); T.folha = mk([folha(0, -.022), folha(1.4, -.026), folha(2.9, -.020), folha(4.4, -.028), ...anzol]);
     T.massa = mk([[bola, MA, .85, 0, 0, -.012, 0, 0, 0, 0, [.0165, .0155, .0165]], [bola, '#b48e55', .9, 0, .006, -.020, .003, 0, 0, 0, [.0115, .0095, .0115]], fio(-.006, .25), fio(.007, -.3), gancho(-.010), gancho(.012)]);
     const f = T.nenhum; T.nenhum = () => { f(); T.milho.visible = T.folha.visible = T.massa.visible = false; }; }
+  // sem boia: chumbada de gota no chão do lago, e as iscas de fundo da vara comum
+  { const CH = '#7f868b', tubo = (P, r, n = 30) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map(p => new V3(...p))), n, r, 7);
+    T.chumbo = mk([[torno([[0, -.034], [.0085, -.031], [.0118, -.022], [.0098, -.008], [.0042, .006], [0, .008]]), CH, .42, .8], [TR(.0036, .0008), ...MET, 0, .011, 0]]);
+    T.salsicha = mk([[new THREE.CapsuleGeometry(.0115, .046, 4, 12), '#b4513a', .38, 0, .002, -.032, 0, 0, 0, 1.25], ...anzol]);
+    T.minhocucu = mk([[tubo([[.004, -.004, 0], [.026, -.024, .009], [.002, -.046, .002], [-.022, -.062, .010], [.002, -.084, -.007], [.022, -.106, .004]], .0058), '#7b3b37', .34], [tubo([[-.004, -.006, .002], [-.026, -.028, -.009], [-.006, -.054, -.010], [.015, -.072, -.004]], .0054, 20), '#874640', .34], ...anzol]);
+    const f = T.nenhum; T.nenhum = () => { f(); T.chumbo.visible = T.salsicha.visible = T.minhocucu.visible = false; }; }
   return T;
 }

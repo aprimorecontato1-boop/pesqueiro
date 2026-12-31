@@ -65,3 +65,18 @@
 @media (max-height:700px) and (orientation:portrait){#cabana .b-grade .b-px img{height:66px}.b-per{font-size:22px;margin-bottom:7px}.b-grade .b-px b{font-size:20px}#cabana.bancada.facil .c-corpo{max-height:38vh}}
 @media (orientation:landscape){#cabana.bancada.facil .c-corpo{max-height:none}#cabana .b-grade .b-px img{height:62px}.b-per{font-size:21px;margin-bottom:6px}.b-grade .b-px b{font-size:19px}}
 @media (min-height:760px) and (orientation:portrait){.b-op em,.b-op small,.b-op u{font-size:14.5px}#cabana .b-op{flex-basis:128px}#cabana .b-op img,#cabana .b-op .b-vazio{width:128px}#cabana .b-grade .b-px img{width:100%}.b-enc span:last-child{font-size:14px}.b-fr{font-size:16px}}
+
+/* montar: vara, ponta da linha e isca, na mesma tela */
+.m-t{margin:0 0 6px!important;font:600 19px/1.1 var(--cond)!important;color:var(--tinta)!important}.m-fi+.m-t,.m-po+.m-t,.m-p+.m-t{margin-top:12px!important}
+.m-fi{display:flex;gap:8px;overflow-x:auto;margin:0 -14px;padding:0 14px;scrollbar-width:none;touch-action:pan-x pan-y}.m-fi::-webkit-scrollbar{display:none}
+.m-po{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px}
+#cabana .m-op{position:relative;flex:0 0 104px;min-width:0;padding:0 0 9px;border-radius:6px;overflow:hidden;background:rgba(243,241,232,.08);display:grid;gap:6px;justify-items:center;align-content:start;color:var(--tinta)}
+.m-op img{display:block;width:100%;height:58px;object-fit:cover;background:linear-gradient(#a39a86,#5d5446)}.m-op b{font:600 19px/1 var(--cond);white-space:nowrap}
+#cabana .m-op.on b{color:var(--ouro)}#cabana .m-op.on::after{content:'';position:absolute;inset:0;border-radius:6px;box-shadow:inset 0 0 0 2.5px var(--ouro);pointer-events:none}
+.m-p{margin:8px 0 0;font:400 15px/1.3 Barlow,sans-serif;color:#d9d8ca}
+#cabana .m-mais{width:100%;min-height:44px;margin-top:10px;border-radius:6px;background:rgba(243,241,232,.09);font:600 17px/1 var(--cond);color:var(--tinta)}
+#cabana.bancada.monta .c-corpo{max-height:43vh}
+@media (max-height:760px) and (orientation:portrait){.m-op img{height:44px}.m-op b{font-size:17px}.m-t{font-size:17px!important}#cabana.bancada.monta .c-corpo{max-height:46vh}}
+@media (orientation:landscape){.m-op img{height:40px}#cabana.bancada.monta .c-corpo{max-height:none}}
+.m-po{grid-template-columns:repeat(3,1fr)}
+@media (max-height:700px) and (orientation:portrait){.m-op img{height:34px}#cabana .m-op{padding-bottom:7px;gap:5px}.m-t{margin-bottom:4px!important}.m-fi+.m-t,.m-po+.m-t,.m-p+.m-t{margin-top:7px!important}#cabana.bancada.monta .c-corpo{max-height:48vh}}
