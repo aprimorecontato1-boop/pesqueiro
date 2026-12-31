@@ -26,9 +26,10 @@ vec3 ch=fo*vec3(1.25,1.02,.74)*(.75+.5*r2.g);float pl=smoothstep(.80,.95,n0.y);v
 float pr=smoothstep(.35,.65,vL.x+(r2.r-.5)*.3)*(1.-smoothstep(-2.5,1.5,vL.y+(r1.r-.5)*5.));c=mix(c,ar,pr);
 c=mix(c,mix(ar*.85,vec3(.20,.15,.09)*(.6+.4*gt),1.-pr),.8*smoothstep(.0,-.30,vGW.y));
 vec3 n=n0;if(D<18.){vec2 q=texture2D(nT,p/1.9).xy*2.-1.;n=normalize(n0+vec3(q.x,0.,-q.y)*mix(.9,.35,pr)*smoothstep(18.,8.,D));n.xz-=di*(cos(ph)+.56*cos(2.*ph+.9))*.26*fr0*pr*smoothstep(2.2,.7,fw);n=normalize(n);}
-float so=mix(solar1(vGW+n0*.05),solarR(vGW+n0*.08,7.+D*.12),pr)*sombraP(vGW),den=smoothstep(0.,7.,vL.y);so*=1.-.94*den; // debaixo da mata o sol quase não entra
+float so=mix(solar1(vGW+n0*.05),solarR(vGW+n0*.05,2.6+D*.10),pr)*sombraP(vGW),den=smoothstep(0.,7.,vL.y)*(1.-pr);so*=1.-.94*den; // debaixo da mata o sol quase não entra
 float hm=mix(.12+.16*r2.r,.045+.055*r1.r+.040*(r2.r-.5)+.018*(r3.r-.5),pr),mo=(1.-smoothstep(hm*mix(.55,.50,pr),hm,vGW.y));c*=mix(vec3(1.),mix(vec3(.38),vec3(.33,.27,.21),pr),mo*mix(1.,smoothstep(-.22,.0,vGW.y)*.75+.25,pr));
-so=mix(so,so*.86+.14,pr);vec3 am=mix(vec3(1.),vec3(1.38,1.22,1.02),pr)*ambi(vec3(.98,1.12,1.40)*mix(1.,.20,den))*(.62+.38*n.y)+uSolC*uSol.y*vec3(.030,.026,.018)*(1.-den);
+so=mix(so,so*.95+.05,pr);vec3 am=mix(vec3(1.),vec3(1.38,1.22,1.02),pr)*ambi(vec3(.98,1.12,1.40)*mix(1.,.20,den))*(.62+.38*n.y)+uSolC*uSol.y*vec3(.030,.026,.018)*(1.-den);
+am*=mix(1.,mix(.46,1.,so),pr*uSolV); // quem tapa o sol tapa também parte do céu: a sombra na areia é funda
 vec3 V=normalize(cameraPosition-vGW),h=normalize(V+uSol);diffuseColor.rgb=.3183*c*(uSolC*so*max(dot(n,uSol),0.)+am)+uSolC*so*mo*pow(max(dot(n,h),0.),60.)*.03;{float fi=pr*(1.-smoothstep(.0,.045+.05*r2.r,vGW.y+(r1.r-.5)*.03)),fz=.02+.98*pow(1.-max(dot(n0,V),0.),5.);diffuseColor.rgb=mix(diffuseColor.rgb,mix(uFogC,uCeu*.42,.5)*1.25,fz*.22*max(fi,mo*.35*pr)*smoothstep(-.03,.01,vGW.y));}`);
   }, 'chao do rio');
 }

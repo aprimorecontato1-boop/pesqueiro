@@ -41,3 +41,10 @@
 #cabana .b-enc button,#cabana .b-op,#cabana .r-op{position:relative}#cabana .b-enc .on::after,#cabana .b-op.on::after,#cabana .r-op.on::after{content:'';position:absolute;inset:0;border-radius:6px;box-shadow:inset 0 0 0 2.5px var(--ouro);pointer-events:none}
 @media (orientation:portrait){#cabana.bancada:not(.vestir) .b-fr{height:42px}#cabana.bancada:not(.vestir) .c-fila{min-height:176px;align-items:stretch}}
 @media (prefers-reduced-motion:reduce){.b-q{transition:none}}
+
+/* para qual peixe, e o que muda antes de trocar */
+#cabana .c-diz span{flex:1}#cabana .c-diz button{flex:none;min-height:40px;padding:0 13px;border-radius:20px;background:rgba(233,198,90,.16);box-shadow:inset 0 0 0 1.5px var(--ouro);color:var(--tinta);font:600 15px/1 var(--cond)}
+.b-op u{display:block;text-decoration:none;font:600 13px/1.2 Barlow,sans-serif;color:#b9bcab}.b-op u.mais{color:#9fd07a}.b-op u.menos{color:#f0a072}
+#cabana .b-px{flex:0 0 132px;padding-bottom:10px}#cabana .b-px img{width:132px;height:96px;object-fit:cover}
+/* celular baixo: a foto da tralha tem de caber, sem botão em cima de botão */
+@media (orientation:portrait) and (max-height:740px){#cabana.bancada nav button{min-height:40px!important}#cabana.bancada:not(.vestir) .c-corpo{padding:5px 14px 4px}.b-enc img,.b-enc .b-vazio{aspect-ratio:auto;height:34px}#cabana .b-enc button{padding-bottom:4px}#cabana.bancada:not(.vestir) .b-fr{margin:4px 0;height:36px;min-height:0;font-size:14px;line-height:1.2}#cabana.bancada:not(.vestir) .c-fila{min-height:0;height:128px}.b-op img,.b-op .b-vazio,#cabana .b-px img{height:50px}#cabana .b-op{padding-bottom:5px;gap:1px}.b-op b{font-size:17px}.b-op em,.b-op small,.b-op u{font-size:12px;line-height:1.15}#cabana.bancada footer{padding-top:3px}.c-for{margin-bottom:3px}#cabana.bancada .c-diz{min-height:36px;margin-bottom:5px;font-size:14px}#cabana.bancada .c-ir{min-height:46px;padding-top:0;padding-bottom:0}#cabana.bancada .b-cls,#cabana.bancada .b-lupa{min-height:38px;padding:0 11px;font-size:14px}#cabana.bancada:not(.vestir) .c-nv span,#cabana.bancada:not(.vestir) .c-nv i{display:none}#cabana.bancada .b-mao{top:auto;bottom:8px;min-height:38px;font-size:14px}}
