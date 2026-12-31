@@ -99,4 +99,4 @@ export function vestir(m, r) { const U = m.userData.U; U.uCamisa.value.set(...li
 export async function materialGente(nome) {
   const t = await tex(`gente/${nome}.webp`), m = fx(new THREE.MeshStandardMaterial({ map: t, roughness: .8, alphaTest: .42, side: THREE.DoubleSide, envMapIntensity: 1 }), null, 'npc'); m.userData.luz = { uLz: { value: new THREE.Vector2(1, 1) }, uLA: { value: new V3() } }; return m;
 }
-export const carregarPessoa = async (arq, mat, op) => { const [c, v] = await Promise.all([molde(`gente/${arq}.json`), movimentos()]); return new Pessoa(c, v, mat, op); };
+export const carregarPessoa = async (arq, mat, op) => { const [c, v] = await Promise.all([molde(`gente/${arq}.json`), movimentos()]); return new Pessoa(op && op.juntas ? { ...c, juntas: op.juntas(c.juntas, c.ossos) } : c, v, mat, op); };
