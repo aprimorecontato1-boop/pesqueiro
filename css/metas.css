@@ -1,0 +1,12 @@
+/* missões na abertura e frase na foto do peixe: mesmas cores e letras do resto */
+#abre2 .hoje{width:min(100%,420px);box-sizing:border-box;margin:0 0 12px;padding:12px 14px 11px;border-radius:7px;background:rgba(16,22,15,.62);color:#f3f1e8;text-align:left;font-size:16px}
+#abre2 .hoje header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:7px}#abre2 .hoje b{font-weight:600;font-size:17px}
+#abre2 .hoje ol,#abre2 .hoje ul{list-style:none;margin:0;padding:0}#abre2 .hoje ol{display:flex;gap:4px}
+#abre2 .hoje ol li{width:19px;height:19px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:600;box-shadow:inset 0 0 0 1.5px rgba(243,241,232,.35);color:rgba(243,241,232,.7)}#abre2 .hoje ol .h{box-shadow:inset 0 0 0 1.5px #f3f1e8;color:#f3f1e8}#abre2 .hoje ol .fez{background:#e8c65a;color:#1b1d12;box-shadow:none}
+#abre2 .hoje ul li{display:flex;align-items:center;gap:9px;padding:3px 0}#abre2 .hoje ul span{flex:1}#abre2 .hoje em{font-style:normal;opacity:.8}
+#abre2 .hoje ul i{width:15px;height:15px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(243,241,232,.6);flex:none}#abre2 .hoje .ok i{background:#8fbf6a;box-shadow:none}#abre2 .hoje .ok span{opacity:.62;text-decoration:line-through}
+#abre2 .hoje b{white-space:nowrap}@media (max-width:389px){#abre2 .hoje ol{gap:3px}#abre2 .hoje ol li{width:17px;height:17px;font-size:10px}#abre2 .hoje b{font-size:16px}#abre2 .hoje{padding:9px 12px 8px}}
+@media (orientation:landscape) and (max-height:520px){#abre2 .hoje{position:fixed;left:calc(18px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));width:310px;margin:0}}
+.p-res .p-meta{color:#f2d063;font-weight:600;margin-top:3px}.p-res .p-meta[hidden]{display:none}.p-res.foto .p-meta{grid-column:1/-1;grid-row:3;margin:2px 0 0}
+#abre2 .hoje .sem{margin:7px 0 0;padding-top:7px;border-top:1px solid rgba(243,241,232,.22);font-size:15px;line-height:1.25;max-width:none;color:#f2d063}#abre2 .hoje .sem b{display:block;font-size:16px}
+@media (max-width:389px){#abre2 .hoje .sem{margin-top:5px;padding-top:5px;font-size:14px}#abre2 .hoje .sem b{font-size:15px}#abre2 .hoje ul li{padding:2px 0}}

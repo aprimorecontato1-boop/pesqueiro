@@ -7,6 +7,9 @@ export const TIPOS = {
   taboa: { onde: 'perto da taboa', peso: { tilapia: 1.9, capim: 1.8, carpa: 1.6, tucunare: 1.3, piau: 1.2, tambaqui: .8, tambacu: .8, cabecuda: .6, dourado: .4 }, espera: { tilapia: .75, capim: .75, carpa: .8, tucunare: .9, dourado: 1.2 } },
   aguape: { onde: 'perto do aguapé', peso: { tilapia: 1.7, capim: 1.5, tambaqui: 1.3, pacu: 1.3, tucunare: 1.3, pirarucu: 1.2, dourado: .4 }, espera: { tilapia: .8, capim: .85, tambaqui: .9, pacu: .9, tucunare: .9, dourado: 1.2 } },
   vitoria: { onde: 'perto da vitória-régia', peso: { pirarucu: 1.7, tucunare: 1.6, tambaqui: 1.4, matrinxa: 1.3, pacu: 1.3, tilapia: 1.3, pirarara: 1.2, dourado: .5 }, espera: { pirarucu: .75, tucunare: .8, tambaqui: .85, matrinxa: .9, pacu: .9, dourado: 1.2 } },
+  /* rio. Boca de lago e remanso são lugar típico de tucunaré: guia de recordes do IBAMA, 2009. Peixe miúdo se cria no capim (INPA, UFRJ) e o predador vem atrás: dedução. Os números são estimativa do jogo */
+  capim: { onde: 'na beira do capim', peso: { tucunare: 1.7, piau: 1.4, matrinxa: 1.2, pacu: 1.2, pirarucu: 1.2 }, espera: { tucunare: .8, piau: .85, matrinxa: .9, pacu: .9 } },
+  boca: { onde: 'na boca do igarapé', peso: { tucunare: 2, matrinxa: 1.6, pirarara: 1.4, pirarucu: 1.3, piau: 1.2 }, espera: { tucunare: .7, matrinxa: .8, pirarara: .85, pirarucu: .85 } },
   aberto: { onde: '', peso: { dourado: 1.3 }, espera: { dourado: .85 } } }; // longe de toda planta
 const suave = x => { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); };
 /** o recanto que manda neste ponto: { tipo, k } com k de 0 a 1, ou null */
