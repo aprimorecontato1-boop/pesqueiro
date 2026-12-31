@@ -14,6 +14,7 @@ export const JEITO = {
   dourado: { varre: .20, onda: 1.0, s0: .22, ex: 1.45, cab: .012, St: .27, peit: .3, plana: .25, deb: 1.2 }, // corredor
   matrinxa: { varre: .20, onda: 1.0, s0: .22, ex: 1.45, cab: .012, St: .27, peit: .35, plana: .28, deb: 1.25 },
   pirarucu: { varre: .21, onda: .90, s0: .06, ex: 1.25, cab: .018, St: .31, peit: .45, plana: .2, mole: 1.25, deb: .9 }, // ondula o corpo inteiro
+  trairao: { varre: .20, onda: .96, s0: .28, ex: 1.35, cab: .012, St: .29, peit: .6, plana: .25, mole: .95, deb: 1.05 },
   tilapia: { varre: .185, onda: 1.12, s0: .32, ex: 1.6, cab: .008, St: .30, peit: 1.1, plana: .4, mole: .8, deb: 1.1 },
   piau: { varre: .195, onda: 1.02, s0: .25, ex: 1.5, St: .28, peit: .5, plana: .35, deb: 1.15 },
   carpa: { varre: .18, onda: 1.05, s0: .24, ex: 1.4, cab: .012, St: .31, peit: .8, plana: .45, mole: .95, deb: .8 },

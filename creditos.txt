@@ -100,6 +100,8 @@ Couro da pirarara, pedaços de fotos do iNaturalist (inaturalist.org) retificado
 
 Couro do pintado, pedaços de fotos do iNaturalist (inaturalist.org) retificados e repintados: cabeça da foto 758062954 de Diogo Luiz, licença CC BY 4.0; lado do corpo da foto 565482339 de demianlescano, CC0.
 
+Trairão: medidas do corpo e pedaços da pele da cabeça a partir da foto 58731412 do iNaturalist (inaturalist.org), de Kristof Zyskowski, licença CC BY 4.0, repintada e modificada.
+
 Rosto das carpas, pedaços de fotos do iNaturalist (inaturalist.org) retificados e repintados: comum e espelho, foto 8736349 de Sam Kieschnick, licença CC BY 4.0; capim, foto 119322863 de Raven (Vesper) Dandridge, CC0.
 
 Pescador novo (padrão): forma da cabeça a partir do ICT-FaceKit, Copyright (c) 2020 USC Institute for Creative Technologies, licença MIT (https://github.com/ICT-VGL/ICT-FaceKit). Texto abaixo.

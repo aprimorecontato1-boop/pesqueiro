@@ -10,6 +10,7 @@ const HTML = `<div class="p-toque"></div>
 <button class="p-ceva">Ceva</button>
 <button class="p-acao"><svg viewBox="0 0 104 104" aria-hidden="true"><circle class="fu" cx="52" cy="52" r="49"/><circle class="an" cx="52" cy="52" r="49"/></svg><span></span></button>
 <div class="p-res"><div><h2></h2><strong></strong><p></p></div><button>Devolver</button></div>`;
+import { semCeva } from './lagos.js';
 export function criarPainel(el) {
   el.innerHTML = HTML; const $ = s => el.querySelector(s), toque = $('.p-toque'), anda = $('.p-anda'), bola = anda.firstChild, acao = $('.p-acao'), an = $('.an'), fre = $('.p-freio'), tr = [...fre.querySelectorAll('b')], arco = $('.p-arco'), dica = $('.p-dica'), fim = $('.p-fim'), res = $('.p-res'), topo = $('.p-topo');
   // o que o jogador está fazendo agora
@@ -39,7 +40,7 @@ export function criarPainel(el) {
 
   const G = {}, so = (k, v, f) => { if (G[k] !== v) { G[k] = v; f(v); } }, cls = (e, n, v) => e.classList.toggle(n, !!v), VOLTA = 2 * Math.PI * 49;
   P.mostra = v => cls(el, 'v', v);
-  tecla($('.p-ceva'), () => P.aoCeva && P.aoCeva()); P.ceva = v => so('cev', !!v, k => cls($('.p-ceva'), 'v', k)); // ceva
+  tecla($('.p-ceva'), () => P.aoCeva && !semCeva(globalThis.LAGO) && P.aoCeva()); P.ceva = v => so('cev', !!v && !semCeva(globalThis.LAGO), k => cls($('.p-ceva'), 'v', k)); // ceva
   // texto do botão; ja = hora de fisgar; anel 0..1
   P.botao = (txt, { ja = 0, anel = 0 } = {}) => { so('txt', txt || '', v => { cls(acao, 'fora', !v); if (v) acao.querySelector('span').textContent = v; }); so('ja', !!ja, v => cls(acao, 'ja', v)); const a = Math.round(anel * 200) / 200; so('anel', a, v => { cls(an, 'v', v > 0); an.style.strokeDasharray = `${v * VOLTA} ${VOLTA + 9}`; }); };
   P.poeFreio = (k, avisa) => { k = cl(k, 0, 4); if (k === ent.freio && avisa) return; ent.freio = k; tr.forEach((b, i) => cls(b, 'on', 4 - i <= k)); cls(fre, 'forte', k > 2); fre.setAttribute('aria-valuenow', k + 1); if (avisa && P.aoFreio) P.aoFreio(k); }; P.poeFreio(2);

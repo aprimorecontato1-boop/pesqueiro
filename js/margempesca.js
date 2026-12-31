@@ -3,13 +3,13 @@
    peso: vezes a chance da isca (1 = igual). espera: vezes o tempo. TODOS os números são estimativa do jogo; o que tem fonte está em PESQUISA_RECANTOS.md. */
 export const FOLGA = 1.5; // a isca cai ao lado da planta: a influência some 1,5 m depois da borda
 export const TIPOS = {
-  galhada: { onde: 'na galhada', peso: { tucunare: 2.2, piau: 1.5, pirarara: 1.4, tilapia: 1.2, matrinxa: 1.1, carpa: .8, cabecuda: .7, dourado: .5 }, espera: { tucunare: .7, piau: .85, pirarara: .85, dourado: 1.2 } },
+  galhada: { onde: 'na galhada', peso: { trairao: 2.6, tucunare: 2.2, piau: 1.5, pirarara: 1.4, tilapia: 1.2, matrinxa: 1.1, carpa: .8, cabecuda: .7, dourado: .5 }, espera: { trairao: 0.65, tucunare: .7, piau: .85, pirarara: .85, dourado: 1.2 } },
   taboa: { onde: 'perto da taboa', peso: { tilapia: 1.9, capim: 1.8, carpa: 1.6, tucunare: 1.3, piau: 1.2, tambaqui: .8, tambacu: .8, cabecuda: .6, dourado: .4 }, espera: { tilapia: .75, capim: .75, carpa: .8, tucunare: .9, dourado: 1.2 } },
   aguape: { onde: 'perto do aguapé', peso: { tilapia: 1.7, capim: 1.5, tambaqui: 1.3, pacu: 1.3, tucunare: 1.3, pirarucu: 1.2, dourado: .4 }, espera: { tilapia: .8, capim: .85, tambaqui: .9, pacu: .9, tucunare: .9, dourado: 1.2 } },
   vitoria: { onde: 'perto da vitória-régia', peso: { pirarucu: 1.7, tucunare: 1.6, tambaqui: 1.4, matrinxa: 1.3, pacu: 1.3, tilapia: 1.3, pirarara: 1.2, dourado: .5 }, espera: { pirarucu: .75, tucunare: .8, tambaqui: .85, matrinxa: .9, pacu: .9, dourado: 1.2 } },
   /* rio. Boca de lago e remanso são lugar típico de tucunaré: guia de recordes do IBAMA, 2009. Peixe miúdo se cria no capim (INPA, UFRJ) e o predador vem atrás: dedução. Os números são estimativa do jogo */
-  capim: { onde: 'na beira do capim', peso: { tucunare: 1.7, piau: 1.4, matrinxa: 1.2, pacu: 1.2, pirarucu: 1.2 }, espera: { tucunare: .8, piau: .85, matrinxa: .9, pacu: .9 } },
-  boca: { onde: 'na boca do igarapé', peso: { tucunare: 2, matrinxa: 1.6, pirarara: 1.4, pirarucu: 1.3, piau: 1.2 }, espera: { tucunare: .7, matrinxa: .8, pirarara: .85, pirarucu: .85 } },
+  capim: { onde: 'na beira do capim', peso: { trairao: 1.8, tucunare: 1.7, piau: 1.4, matrinxa: 1.2, pacu: 1.2, pirarucu: 1.2 }, espera: { trairao: 0.75, tucunare: .8, piau: .85, matrinxa: .9, pacu: .9 } },
+  boca: { onde: 'na boca do igarapé', peso: { trairao: 1.5, tucunare: 2, matrinxa: 1.6, pirarara: 1.4, pirarucu: 1.3, piau: 1.2 }, espera: { trairao: 0.85, tucunare: .7, matrinxa: .8, pirarara: .85, pirarucu: .85 } },
   aberto: { onde: '', peso: { dourado: 1.3 }, espera: { dourado: .85 } } }; // longe de toda planta
 const suave = x => { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); };
 /** o recanto que manda neste ponto: { tipo, k } com k de 0 a 1, ou null */
