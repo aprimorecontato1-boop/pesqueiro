@@ -6,7 +6,6 @@ import { G, NEVOA, RAJ } from './glob.js';
 import { criarClima } from './clima.js';
 import { REPRESA, arq } from './lago.js'; import { beiraLisa } from './terreno_represa.js'; import { margem as beiraCasa } from './terreno_casa.js';
 import { CEU, uniformesCeu, criarEstrelas } from './ceu.js'; import { semAuto } from './tempoluz.js'; // tempo
-import { criarMata } from './mata.js'; // natureza
 const val = v => ({ value: v }), json = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u); return r.json(); };
 const VSQ = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
 export const imagem = u => insiste(() => new Promise((ok, no) => { const i = new Image(); i.onload = () => { const t = new THREE.Texture(i); t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.needsUpdate = true; ok(t); }; i.onerror = () => no(new Error(u)); i.src = u; }));
@@ -32,7 +31,7 @@ export async function criarLonge({ renderer: r, scene, cam }) {
   const [M, B, C, cb, iceu, ienv, idet] = await Promise.all([REPRESA ? json(arq('dados/longe_i.json')) : { esc: .7 }, REPRESA ? bin(arq('dados/longe.json')) : null, json(arq('dados/longe_ceu_i.json')), bin(arq('dados/longe_ceu.json')), imagem(arq('img/longe_ceu.webp')), imagem(arq('img/longe_env.webp')), REPRESA ? imagem('img/longe_det.webp') : null]);
   // ---------- mata (no lago da cabana, js/mata.js; o chão de longe é o mesmo de perto) ----------
   const cortes = [];
-  if (!REPRESA) { L.mata = [await criarMata({ r, imagem, prepara, desfoco: L.desfoco })]; g.add(L.mata[0]); scene.onBeforeRender = (_, s, c) => { if (!c.isPerspectiveCamera) return; L.mata[0].userData.antes(c); if (L.antes) L.antes(c); }; } else {
+  if (!REPRESA) { const gm = new THREE.Group(); gm.name = 'mata casa'; gm.matrixAutoUpdate = false; scene.add(gm); L.mata = await (await import('./mata_casa.js')).criarMataCasa({ r, grupo: gm }); scene.onBeforeRender = (_, s, c) => { if (!c.isPerspectiveCamera) return; L.mata.antes(c); if (L.antes) L.antes(c); }; } else {
   let o = 0; const pega = (T, n) => { const a = new T(B, o, n); o += n * T.BYTES_PER_ELEMENT; return a; };
   const vp = pega(Int16Array, M.nv * 3), vu = pega(Uint16Array, M.nv * 2), vs = pega(Uint16Array, M.nv), cp = pega(Int16Array, M.cv * 3), cu = pega(Uint16Array, M.cv * 2); if (o % 4) o += 4 - o % 4; const ix = pega(Uint32Array, M.ni), cx = pega(Uint32Array, M.ci);
   const geo = { boundingSphere: new THREE.Sphere(new THREE.Vector3(0, 0, -20), 200) };
