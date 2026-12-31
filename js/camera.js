@@ -99,5 +99,5 @@ export function criarCamera({ cam, perto }) {
     // balanço de mão e pancadas: gira, nunca desloca
     C.trauma = Math.max(0, C.trauma - dt / .8); const tr = C.trauma * C.trauma, b = .0011 * fv / 56; eu.set(ruido(t, 1) * b + tr * .03 * ruido(t * 11, 4), ruido(t, 2) * b + tr * .026 * ruido(t * 11, 5), ruido(t * .7, 3) * b * .6 + tr * .02 * ruido(t * 11, 6)); qt.setFromEuler(eu); cam.position.copy(pos); cam.quaternion.copy(q0).multiply(qt); if (Math.abs(cam.fov - fv) > .01) { cam.fov = fv; cam.updateProjectionMatrix(); } cam.updateMatrixWorld(); C.rumo = y; C.w = w;
   };
-  return C;
+  C.corte = v => { w = v ? 1 : 0; c = null; }; /* barco: atrás do corte de tela a câmera já chega no lugar */ return C;
 }

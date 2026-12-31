@@ -9,7 +9,7 @@ const val = v => ({ value: v }), HF = THREE.HalfFloatType, GR = 9.81;
 const veloc = l => { const k = 6.2832 / l; return Math.sqrt(GR / k + 7.4e-5 * k); };
 export function criarAgua({ renderer: r, scene, Q = {}, beira, lado, meio: uMeio = { value: new THREE.Vector2() } }) {
    // água barrenta, verde-amarelada, como nos pesqueiros de verdade
-  const L = {}, NA = 24, NR = 2, NE = 40, T = () => G.uT.value;
+  const L = { uCascoB: null }, NA = 24, NR = 2, NE = 40, T = () => G.uT.value;
   const branco = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); branco.needsUpdate = true; const meio = new THREE.DataTexture(new Uint8Array([128, 128, 0, 255]), 1, 1); meio.needsUpdate = true;
   // ---------- alvo do reflexo e alvo das marcas na água (anéis, rastro, espuma) ----------
   const refl = new THREE.WebGLRenderTarget(4, 4, { type: HF, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter }); refl.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType); refl.scissorTest = true; refl.texture.name = 'reflexo';
@@ -17,19 +17,19 @@ export function criarAgua({ renderer: r, scene, Q = {}, beira, lado, meio: uMeio
   const MAPA = [-lado, lado, -lado, lado];
   // sombra do piso na água, centro e tamanho da mata que reflete (lago2)
   const PISO = `float pi=0.;${[].map(([a, b, c, d]) => `{vec2 q=smoothstep(vec2(.35),vec2(-.35),abs(p-vec2(${((a + b) / 2).toFixed(3)},${((c + d) / 2).toFixed(3)}))-vec2(${((b - a) / 2).toFixed(3)},${((d - c) / 2).toFixed(3)}));pi=max(pi,q.x*q.y);}`).join('')}luz=mix(vec3(.80)*(1.-.72*pi),luz,1.-uFech);` , EL = REPRESA ? 'const vec2 EL=vec2(240.,330.);vec2 eq=(p-vec2(2.,-4.))/EL' : 'const vec2 EL=vec2(85.);vec2 eq=(p-cameraPosition.xz)/EL';
-  const W = { uMeio, tR: val(refl.texture), tZ: val(refl.depthTexture), tM: val(marca.texture), tO: val(meio), tE: val(meio), tL: val(branco), tB: val(meio), mR: val(new THREE.Matrix4()), mRi: val(new THREE.Matrix4()), uTela: val(new THREE.Vector2(1, 1)), uPR: val(new THREE.Vector2(1, 1)), uHz: val(1), uT: G.uT, uVento: G.uVento, uAgua: G.uAgua, uSol: G.uSol, uSolC: G.uSolC, uFogC: G.uFogC, uFogD: G.uFogD, uBr: G.uBr, uFech: G.uFech, uArD: G.uArD, uNub: G.uNub, uSolV: G.uSolV, tSs: G.tSs, mSs: G.mSs, uSsP: G.uSsP, uNv: G.uNv, uNvC: G.uNvC, tNev: G.tNev, uNevoa: G.uNevoa, uChuva: G.uChuva, uLp: G.uLp, uLpC: G.uLpC, uLpO: G.uLpO, uLpK: G.uLpK, uNoite: G.uNoite || val(0), tSb: G.tSb, mSb: G.mSb, uSbP: G.uSbP, uSbL: G.uSbL };
+  const W = { uCascoB: val(new THREE.Vector4()) /* barco grande: a água não entra no casco */, uMeio, tR: val(refl.texture), tZ: val(refl.depthTexture), tM: val(marca.texture), tO: val(meio), tE: val(meio), tL: val(branco), tB: val(meio), mR: val(new THREE.Matrix4()), mRi: val(new THREE.Matrix4()), uTela: val(new THREE.Vector2(1, 1)), uPR: val(new THREE.Vector2(1, 1)), uHz: val(1), uT: G.uT, uVento: G.uVento, uAgua: G.uAgua, uSol: G.uSol, uSolC: G.uSolC, uFogC: G.uFogC, uFogD: G.uFogD, uBr: G.uBr, uFech: G.uFech, uArD: G.uArD, uNub: G.uNub, uSolV: G.uSolV, tSs: G.tSs, mSs: G.mSs, uSsP: G.uSsP, uNv: G.uNv, uNvC: G.uNvC, tNev: G.tNev, uNevoa: G.uNevoa, uChuva: G.uChuva, uLp: G.uLp, uLpC: G.uLpC, uLpO: G.uLpO, uLpK: G.uLpK, uNoite: G.uNoite || val(0), tSb: G.tSb, mSb: G.mSb, uSbP: G.uSbP, uSbL: G.uSbL };
   L.W = W; L.refl = refl; L.marca = marca;
   Object.assign(W, uniformesChuva()); // chuva.js
   const geo = new THREE.BufferGeometry(); if (true) { const X = [-1400, -260, -70, -18, 18, 70, 260, 1400], Z = [1400, 260, 70, 18, -18, -70, -260, -1400], a = [], ix = []; for (const z of Z) for (const x of X) a.push(x, 0, z); for (let j = 0; j + 1 < Z.length; j++) for (let i = 0; i + 1 < X.length; i++) { const o = j * X.length + i; ix.push(o, o + 1, o + X.length + 1, o, o + X.length + 1, o + X.length); } geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(a), 3)); geo.setIndex(ix); } else { const n = 160, a = [0, 0, -31]; for (let i = 0; i <= n; i++) { const t = i / n * Math.PI * 2, c = Math.cos(t), s = Math.sin(t); let q = 20; while (q < 70 && margemCasa(q * c, -31 - q * s) < 1.5 || margemCasa((q + 9) * c, -31 - (q + 9) * s) < 1.5) q += 1; a.push((q + 1) * c, 0, -31 - (q + 1) * s); } const ix = []; for (let i = 1; i <= n; i++) ix.push(0, i, i + 1); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(a), 3)); geo.setIndex(ix); }
   const COMUM = `vec2 mapa(vec2 p){return vec2((p.x-(${MAPA[0]}.))/${MAPA[1] - MAPA[0]}.,(${MAPA[3]}.+p.y)/${MAPA[3] - MAPA[2]}.);}`;
   const mat = new THREE.ShaderMaterial({ transparent: true, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, depthWrite: true, toneMapped: false, uniforms: W,
     vertexShader: 'varying vec3 vW;uniform vec2 uMeio;void main(){vW=position+vec3(uMeio.x,0.,uMeio.y);gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);' + (REPRESA ? '' : 'if(abs(gl_Position.w)<.003)gl_Position.w=-.003;') + '}', /* canto da água bem no plano da câmera rasgava o lago numa pirâmide */
-    fragmentShader: `varying vec3 vW;uniform sampler2D tR,tM,tO,tL,tB,tE;uniform highp sampler2D tZ;uniform mat4 mR,mRi;uniform vec2 uTela,uPR;uniform float uHz;uniform vec2 uMeio;uniform float uT,uVento;uniform vec3 uAgua,uSol,uSolC,uFogC;uniform float uFogD,uBr,uFech,uArD,uNub,uNoite;${SOMBRA}${NEVOA}${RAJ}${SOLV}${LAMPADAS}${COMUM}
+    fragmentShader: `uniform vec4 uCascoB;varying vec3 vW;uniform sampler2D tR,tM,tO,tL,tB,tE;uniform highp sampler2D tZ;uniform mat4 mR,mRi;uniform vec2 uTela,uPR;uniform float uHz;uniform vec2 uMeio;uniform float uT,uVento;uniform vec3 uAgua,uSol,uSolC,uFogC;uniform float uFogD,uBr,uFech,uArD,uNub,uNoite;${SOMBRA}${NEVOA}${RAJ}${SOLV}${LAMPADAS}${COMUM}
     float hh(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
     ${AGUA_CHUVA}
     vec2 proj(vec3 h){vec4 q=mR*vec4(h,1.);return q.xy/max(q.w,.01)*.5+.5;}
     vec3 rfl(vec2 q,float l){q.y=uHz-abs(uHz-q.y);return textureLod(tR,q,l).rgb;} // nada refletido vem de baixo do horizonte
-    void main(){
+    void main(){if(uCascoB.z*uCascoB.z+uCascoB.w*uCascoB.w>.5){vec2 d=vW.xz-uCascoB.xy;float fr=d.x*uCascoB.z-d.y*uCascoB.w,la=abs(d.x*uCascoB.w+d.y*uCascoB.z),k=clamp((fr+.2)/2.75,0.,1.);if(fr>-2.70&&fr<2.35&&la<.80*pow(1.-pow(k,2.1),.86)-.02)discard;}
       vec3 V=cameraPosition-vW;float D=length(V);V/=D;vec2 p=vW.xz,m=mapa(p);
       float of=max(abs(p.x-uMeio.x),abs(p.y-uMeio.y))>440.?-3.:texture2D(tB,m).r*4.-3.;vec3 luz=texture2D(tL,m).rgb;luz*=luz;{${PISO}}if(uSolV>.5)luz=mix(vec3(.22,.28,.38),vec3(.86,.84,.78),mix(1.,solar1(vW),smoothstep(.02,.8,uSolC.y)));luz*=mix(vec3(.42,.48,.60),vec3(1.),nuvem(p)); // dia fechado: some a sombra das árvores, fica a do píer
       if(uSbL>.5)luz*=mix(vec3(.17,.20,.28),vec3(1.),sombraP(vW));
@@ -134,5 +134,5 @@ export function criarAgua({ renderer: r, scene, Q = {}, beira, lado, meio: uMeio
     const at = r.shadowMap.autoUpdate, ac = r.autoClear; r.shadowMap.autoUpdate = false; m.visible = false; r.autoClear = true; r.setRenderTarget(refl); r.clear(); r.render(scene, v); m.visible = true; scene.userData.noLugar = true; /* nucleo.js não repete a conta das posições */
     r.setRenderTarget(marca); const cc = r.getClearColor(new THREE.Color()), ca = r.getClearAlpha(); r.setClearColor(0, 0); r.clear(); r.render(cenaM, cam); r.setClearColor(cc, ca); r.setRenderTarget(null); r.shadowMap.autoUpdate = at; r.autoClear = ac;
   };
-  return L;
+  L.uCascoB = W.uCascoB; return L;
 }

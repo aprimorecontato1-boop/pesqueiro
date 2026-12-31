@@ -8,10 +8,10 @@ const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
 // casco visto de cima em círculos: [posição ao longo, raio]. Nada enrosca porque não há quina
 export const BOLAS = [[1.60, .13], [1.34, .235], [1.0, .32], [.55, .38], [0, .40], [-.55, .395], [-1.0, .36], [-1.32, .30], [-1.54, .16]];
 
-export function criarFisica({ fundo = () => 3, tocos = [], caixa = null } = {}) {
+export function criarFisica({ fundo = () => 3, tocos = [], caixa = null, casco = null } = {}) {
   const F = { x: 0, z: 0, rumo: 0, u: 0, v: 0, w: 0, rola: 0, arfa: 0, sobe: 0, vr: 0, va: 0, vs: 0, bateu: 0, batX: 0, batZ: 0, encosta: 0, raspa: 0 };
   // massa com a água que vai junto: pouco de frente, muito de lado
-  const M = BARCO.massa, MU = M * 1.06, MV = M * 1.65, IY = 98, IR = 13, IP = 62;
+  const K9 = casco, M = K9 ? K9.massa : BARCO.massa, MU = M * 1.06, MV = M * 1.65, IY = K9 ? K9.giro : 98, IR = 13, IP = 62, BL = K9 ? K9.bolas : BOLAS, RASO = K9 ? K9.raso : .12;
   F.poe = (x, z, r = F.rumo) => { F.x = x; F.z = z; F.rumo = r; F.u = F.v = F.w = 0; F.vr = F.va = F.vs = 0; };
   F.mundo = (l, f) => { const s = Math.sin(F.rumo), c = Math.cos(F.rumo); return [F.x + s * f - c * l, F.z - c * f - s * l]; }; // (esquerda, frente) -> (x, z)
   F.local = (x, z) => { const s = Math.sin(F.rumo), c = Math.cos(F.rumo), a = x - F.x, b = z - F.z; return [-c * a - s * b, s * a - c * b]; };
@@ -22,11 +22,11 @@ export function criarFisica({ fundo = () => 3, tocos = [], caixa = null } = {}) 
   const solido = (x, z) => { // quanto de terra ou raso há no ponto: menos de 12 cm de água encosta o casco
     let d = fundo(x, z); if (caixa) d = Math.min(d, (x - caixa.x0) * .6 + .12, (caixa.x1 - x) * .6 + .12, (z - caixa.z0) * .6 + .12, (caixa.z1 - z) * .6 + .12); return d; };
   function choques(dt) {
-    F.encosta = Math.max(0, F.encosta - dt * 2.5); for (const [f, r] of BOLAS) {
+    F.encosta = Math.max(0, F.encosta - dt * 2.5); for (const [f, r] of BL) {
       let [bx, bz] = F.mundo(0, f);
       for (const t of tocos) { const dx = bx - t[0], dz = bz - t[1], d = Math.hypot(dx, dz) || 1e-4, p = r + t[2] - d; if (p > 0) toque(dx / d, dz / d, p, f, r, .18, .10, dt); }
       // margem: olha a água no contorno do círculo e sai para o lado mais fundo
-      const lim = .12; let nx = 0, nz = 0, pior = 0; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, cx = Math.cos(a), cz = Math.sin(a), d = solido(bx + cx * r, bz + cz * r); if (d < lim) { const q = lim - d; nx -= cx * q; nz -= cz * q; if (q > pior) pior = q; } }
+      const lim = RASO; let nx = 0, nz = 0, pior = 0; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, cx = Math.cos(a), cz = Math.sin(a), d = solido(bx + cx * r, bz + cz * r); if (d < lim) { const q = lim - d; nx -= cx * q; nz -= cz * q; if (q > pior) pior = q; } }
       if (pior > 0) { const n = Math.hypot(nx, nz); if (n > 1e-5) { nx /= n; nz /= n; const e = .12, gr = Math.max(.25, Math.hypot(solido(bx + e, bz) - solido(bx - e, bz), solido(bx, bz + e) - solido(bx, bz - e)) / (2 * e)); F.encosta = Math.min(1, F.encosta + dt * 8); toque(nx, nz, Math.min(pior / gr, .08), f, r, .02, .35, dt); } }
     }
   }
@@ -46,6 +46,7 @@ export function criarFisica({ fundo = () => 3, tocos = [], caixa = null } = {}) 
     if (e.puxa) { const [fx, fz, px, pz] = e.puxa, [l, f] = F.local(px, pz), af = s * fx - c * fz, al = -c * fx - s * fz; ff += af; fl += al; t += af * l - al * f; }
     // vento no corpo e no casco: empurra devagar e vira a proa um pouco para fora do vento
     if (e.vento) { const wx = e.vento[0] - (s * F.u - c * F.v), wz = e.vento[1] - (-c * F.u - s * F.v), q = .6 * Math.hypot(wx, wz), wf = s * wx - c * wz, wl = -c * wx - s * wz; ff += q * .42 * wf; fl += q * .95 * wl; t += -q * .95 * wl * .10; }
+    if (K9) return K9.agua(F, e, h, { ff, fl, t, MU, MV, IY, s, c, choques });
     // água: de frente escorrega, de lado segura; o quilhote põe o apoio de lado mais para trás, e a proa procura o lado para onde o barco vai
     const u = F.u, v = F.v, w = F.w, en = 1 + F.encosta * 5; ff -= ((6.6 * Math.abs(u) + 4.6) * en + (e.trava || 0)) * u; { const q = Math.abs(u) - 1.75 - (e.forte || 0) * .45; if (q > 0) ff -= Math.sign(u) * q * q * 300; } /* perto da velocidade do casco ele empurra a própria onda: rebocado não passa de uns 2,3 m/s */ const la = (165 * Math.abs(v) + 46) * v * (1 + F.encosta * 2); fl -= la; t -= la * .42; t -= (150 * Math.abs(w) + 34 + 20 * Math.abs(u)) * w * (1 + F.encosta * 3);
     F.u += (ff / MU + v * w * -.4) * h; F.v += (fl / MV + u * w * .25) * h; F.w += t / IY * h;

@@ -9,6 +9,7 @@
      .pecas, .troca(nome, malha)   roupas trocáveis pelo nome (ver "peças trocáveis")
    Peças: carne2.js (carne e juntas), corpovivo.js, cabecanova.js, pele_mat.js, fios.js, olhos.js; o boné (bone.js) só com #bone.
    Malhas e imagens: gente/novo/ (feitas por monta.py; 60 MB de imagem aberta). */
+import { malhasDe, materialDe } from './barcomalha.js';
 import { criaAcessorios, ler, CAMISA, CALCA, BOTA, TOM, MANGA, ESTAMPA } from './acessorios.js';
 import { manguito } from './manguito.js';
 import { sombraLeve, pequeno } from './sombraleve.js';
@@ -157,6 +158,10 @@ export async function criarPescadorNovo({ parado = 'parada' } = {}) {
      ps.novo.troca('camisa', malha)   tira a de fábrica e veste outra (SkinnedMesh nos ossos de gente.js, com aCor como o colete)
      ps.novo.troca('camisa')          volta a de fábrica */
   const pecas = ps.novo.pecas = {}; for (const n of nomes) pecas[n] = { mostra: sim => mostra(n, sim) }; pecas.cabelo = { mostra: sim => { fios.malha.visible = sim; } }; pecas.bone = { mostra: sim => { ps.corpo.traverse(x => { if (/^(bone|chapeu|lenco)$/.test(x.name)) x.visible = sim; }); } };
+  /* bota nova (oficina: bota9): couro, cadarço e sola próprios, nos mesmos ossos. A cor do menu entra só no couro. Se não baixar, fica a antiga */
+  try { const [M, T] = await Promise.all([malhasDe('bota'), materialDe('bota')]), a = T.duro, f0 = a.onBeforeCompile, k0 = a.customProgramCacheKey; T.pano.dispose();
+    a.onBeforeCompile = (s, r) => { f0.call(a, s, r); s.uniforms.uCorBot = TINGE.uCorBot; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec4 uCorBot;').replace('gLu=tx.a*vC.a;', 'gLu=tx.a*vC.a;{float l=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)),c=(diffuseColor.r-diffuseColor.b)/max(diffuseColor.r,.001);diffuseColor.rgb=mix(diffuseColor.rgb,uCorBot.rgb*l/.085,uCorBot.w*smoothstep(.42,.60,c));}'); }; a.customProgramCacheKey = () => (k0 ? k0.call(a) : '') + 'bota';
+    const m = new THREE.SkinnedMesh(M.bota, a); m.name = 'botas'; m.bind(ps.esq, new THREE.Matrix4()); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.layers.mask = ps.malha.layers.mask; m.userData.pessoa = ps; ps.corpo.add(m); ps.novo.veste(m); mostra('botas', false); pecas.botas = { mostra: v => { m.visible = v; } }; } catch (e) { console.warn('bota nova', e); }
   ps.novo.troca = (nome, malha) => { const q = pecas[nome]; if (q.nova) { q.nova.removeFromParent(); q.nova = null; } q.mostra(!malha); if (malha) { q.nova = malha; ps.novo.veste(malha); } };
 
   /* ---------- camada de movimento ---------- */

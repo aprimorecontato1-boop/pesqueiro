@@ -4,7 +4,8 @@ import { bin } from './pacote.js';
 import { fx } from './glob.js';
 let MA = null, MT = null;
 /** { barco, remo, colete, barco_l, remo_l, colete_l } = BufferGeometry; med = medidas */
-export const malhasBarco = () => MA ||= bin('dados/caiaque.json').then(ab => {
+export const malhasBarco = () => MA ||= malhasDe('caiaque');
+export const malhasDe = nome => bin(`dados/${nome}.json`).then(ab => {
   const n = new DataView(ab).getUint32(0, true), cab = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 4, n))), o = 4 + n, R = { med: cab.med };
   for (const p of cab.partes) { const g = new THREE.BufferGeometry(), u = new Uint16Array(ab, o + p.pos, p.n * 4), f = new Float32Array(p.n * 3); for (let i = 0; i < p.n; i++) for (let k = 0; k < 3; k++) f[i * 3 + k] = u[i * 4 + k] / 65535 * p.esc + p.min[k];
     g.setAttribute('position', new THREE.BufferAttribute(f, 3)); g.setAttribute('normal', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(new Int8Array(ab, o + p.nor, p.n * 4), 4), 3, 0, true)); g.setAttribute('uv', new THREE.BufferAttribute(new Uint16Array(ab, o + p.uv, p.n * 2), 2, true)); g.setAttribute('aCor', new THREE.BufferAttribute(new Uint8Array(ab, o + p.cor, p.n * 4), 4, true)); g.setAttribute('aMat', new THREE.BufferAttribute(new Uint8Array(ab, o + p.mat, p.n * 4), 4, true));
@@ -12,8 +13,9 @@ export const malhasBarco = () => MA ||= bin('dados/caiaque.json').then(ab => {
     g.setAttribute('aD1', new THREE.BufferAttribute(new Uint8Array(p.n * 4), 4)); // zero = duro: sem isto a sombra de perto (sombraRoupa, em roupa.js) pode balançar o barco como a barra da camisa
     g.setIndex(new THREE.BufferAttribute(new Uint16Array(ab, o + p.ind, p.t * 3), 1)); g.computeBoundingSphere(); R[p.nome] = g; } return R; });
 /** material único do barco, do remo e do colete: textura x cor do vértice; o casco fica molhado e escuro rente à água */
-export const materialBarco = () => MT ||= (async () => {
-  const tl = new THREE.TextureLoader(), [cor, rel] = await Promise.all(['img/caiaque.webp', 'img/caiaque_r.webp'].map(u => tl.loadAsync(u))); for (const t of [cor, rel]) { t.flipY = false; t.anisotropy = 4; } cor.colorSpace = THREE.SRGBColorSpace;
+export const materialBarco = () => MT ||= materialDe('caiaque');
+export const materialDe = nome => (async () => {
+  const tl = new THREE.TextureLoader(), [cor, rel] = await Promise.all([`img/${nome}.webp`, `img/${nome}_r.webp`].map(u => tl.loadAsync(u))); for (const t of [cor, rel]) { t.flipY = false; t.anisotropy = 4; } cor.colorSpace = THREE.SRGBColorSpace;
   const mk = pano => fx(new THREE.MeshStandardMaterial({ map: cor, normalMap: rel, roughness: 1, metalness: 1, side: pano ? THREE.DoubleSide : THREE.FrontSide }), s => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aCor,aMat;varying vec4 vC;varying vec3 vMt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvC=vec4(aCor.rgb,aCor.a);vMt=aMat.xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vC;varying vec3 vMt;float gLu,gMo;')

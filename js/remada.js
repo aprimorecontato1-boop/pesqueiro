@@ -75,11 +75,11 @@ export function criarRemada(ps) {
     o('quadril').copy(gira(-.26, gy * .16, lat * .25)); o('lombar').copy(gira(-.17 + inc * .30, gy * .40, lat * .55)); o('torax').copy(gira(.02 + inc * .72, gy * .74, lat * .85)); o('peito').copy(gira(.09 + inc * 1.05, gy, lat)); for (const n of ['lombar', 'torax', 'peito', 'pescoco']) ps.poe(n);
     // cabeça olha para onde vai; acompanha um nada do tronco
     o('pescoco').copy(gira(.10 + inc * .5 + op * .3, gy * .42 + oy * .5, lat * .5)); ps.poe('cabeca'); o('cabeca').copy(gira(op, gy * .10 + oy, lat * .12)); pernas(P); }
-  R.tronco = tronco; R.pernas = () => pernas(P);
+  /* R.assento = { pe: [para o lado, para a frente], piso }: sentado em cadeira, joelho dobrado e sola no convés (js/lancha.js) */ R.tronco = tronco; R.pernas = () => pernas(P);
   // pernas esticadas no apoio de pé; quem rema de um lado empurra com o pé daquele lado
-  const PE = .92; function pernas(P) { for (const s of 'LR') { const k = s === 'L' ? 1 : -1, [px, pz] = MED.pedal, emp = clamp(P[1] * k / 45, 0, 1) * R.remando; ps.poe('coxa' + s); const qp = ps.o('pe' + s); qp.setFromAxisAngle(Y, k * .10).multiply(q.setFromAxisAngle(X, -PE + emp * .05));
+  function pernas(P) { for (const s of 'LR') { const k = s === 'L' ? 1 : -1, V9 = R.assento, [px, pz] = V9 ? V9.pe : MED.pedal, PE = V9 ? 0 : .92, emp = clamp(P[1] * k / 45, 0, 1) * R.remando; ps.poe('coxa' + s); const qp = ps.o('pe' + s); qp.setFromAxisAngle(Y, k * .10).multiply(q.setFromAxisAngle(X, -PE + emp * .05));
     // sola encostada no pedal, calcanhar no piso
-    const n = t1.set(0, 1, 0).applyQuaternion(qp), fr = t2.set(0, 0, 1).applyQuaternion(qp), alvo = t3.set(k * px, MED.piso + .012, pz - .055).addScaledVector(n, .100).addScaledVector(fr, .050).clone();
+    if (V9 && V9.joelho) { qp.setFromAxisAngle(X, 1.2); ps.alcanca('coxa' + s, 'perna' + s, 'pe' + s, t3.set(k * .15, V9.piso + .10, MED.quadril[2] - .30).clone(), t1.set(k * .10, -.25, 1).clone(), ps['lc' + s], ps['lp' + s], ps.polo['joe' + s]); ps.poe('pe' + s); ps.o('ponta' + s).copy(qp); ps.poe('ponta' + s); continue; } const n = t1.set(0, 1, 0).applyQuaternion(qp), fr = t2.set(0, 0, 1).applyQuaternion(qp), alvo = t3.set(k * px, (V9 ? V9.piso : MED.piso) + .012, pz - .055).addScaledVector(n, .100).addScaledVector(fr, .050).clone();
     ps.alcanca('coxa' + s, 'perna' + s, 'pe' + s, alvo, t1.set(k * .07, 1, .12).clone(), ps['lc' + s], ps['lp' + s], ps.polo['joe' + s]); ps.poe('pe' + s); ps.o('ponta' + s).copy(qp); ps.poe('ponta' + s); } }
   // as pás: onde estão, a que velocidade, quanto entraram na água; e a força que fazem
   function pas(dt, i) { const u = i.vel || 0; R.forcas.length = 0; let car = 0; for (const s of 'LR') { const k = s === 'L' ? 1 : -1, p = R.pas[s]; p.p.copy(R.C).addScaledVector(R.eixo, k * (MED.meia - MED.pa)); if (pr) p.ant.copy(p.p); p.v.subVectors(p.p, p.ant).multiplyScalar(dt > 0 ? 1 / dt : 0); p.ant.copy(p.p);

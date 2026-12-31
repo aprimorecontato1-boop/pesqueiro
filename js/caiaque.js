@@ -136,5 +136,5 @@ export async function criarCaiaque({ scene, P, corpo, agua, lago, som, painel, p
   O.poe = (x, z, r = 0, fase = 'rema') => { F.poe(x, z, r); poeGrupo(gb); if (!O.em) { entra(); col.poe(true); } O.fase = fase; R.zera(); parado = 0; ret.k = 1; if (fase === 'pesca') { D.remoK = 1; D.semTronco(); D.comeca('arma', 0); poeGrupo(corpo.grupo); for (let i = 0; i < 100; i++) D.arma(1 / 30); D.entrega(); } corpo.poe(x, z, r); K.comeca(corpo.pos, r); K.pitch = -.12; }; // atalho de teste
   O.aperta = () => { pediu = 1; }; poeGrupo(gb);
   // troca de lago: tira o barco da cena e solta malha, texturas e marcas da água. Depois disto este objeto não serve mais
-  O.livrar = () => { if (O.livre) return O.livre; O.em = false; laco && laco.vai('casco', 0, .1); gb.removeFromParent(); col.livrar(); W.livrar(); bt.remove(); return O.livre = livrarBarco(); }; return O;
+  O.livrar = guarda => { if (O.livre) return O.livre; O.em = false; laco && laco.vai('casco', 0, .1); gb.removeFromParent(); col.livrar(guarda); W.livrar(); bt.remove(); return O.livre = guarda ? Promise.resolve() : livrarBarco(); }; return O;
 }
