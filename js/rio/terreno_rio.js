@@ -14,7 +14,7 @@ export const GIRO = { ox: 0, oz: 0, s: 0, c: 1 }; const mx = (x, z) => GIRO.ox +
 /** metro = metro do rio onde fica a praia */
 export function alinha(metro) { const E = CAB.eixo, p = CAB.eixo_passo, i = metro / p | 0, k = metro / p - i, a = E[i], b = E[i + 1], X = a[0] + (b[0] - a[0]) * k, Z = a[1] + (b[1] - a[1]) * k, g0 = Math.atan2(b[0] - a[0], b[1] - a[1]); let m = null;
   for (const l of [1, -1]) { const g = g0 + l * Math.PI / 2; let x = X, z = Z, n = 0; while (dist0(x, z) < 0 && n++ < 800) { x += Math.sin(g) * .1; z += Math.cos(g) * .1; } if (n < 800 && (!m || praia(x, z) > m.p)) m = { x, z, p: praia(x, z) }; }
-  const h = 3, g = Math.atan2(dist0(m.x + h, m.z) - dist0(m.x - h, m.z), dist0(m.x, m.z + h) - dist0(m.x, m.z - h)); GIRO.ox = m.x; GIRO.oz = m.z; GIRO.s = Math.sin(g); GIRO.c = Math.cos(g); CAB.eixo = E.map(q => [...doMapa(q[0], q[1]), ...q.slice(2)]); return g; }
+  const h = 3, g = Math.atan2(dist0(m.x + h, m.z) - dist0(m.x - h, m.z), dist0(m.x, m.z + h) - dist0(m.x, m.z - h)); GIRO.ox = m.x; GIRO.oz = m.z; GIRO.s = Math.sin(g); GIRO.c = Math.cos(g); POSTO = true; CAB.eixo = E.map(q => [...doMapa(q[0], q[1]), ...q.slice(2)]); return g; }
 let DIR, BL, PROF, PRAIA, X0, Z0, IC, T, NBX, NBZ, GW, GH, IG, GRADE = null;
 const LUT = new Float32Array(256); for (let v = -127; v <= 127; v++) { const a = Math.abs(v); LUT[v + 128] = ESC * Math.sign(v) * (a <= 64 ? a / 4 : 16 + 2 * (a - 64)); }
 const LONGE = LUT[255];
@@ -45,8 +45,11 @@ export const satelite = dist0;
 let ALTO = null; export const poeAlto = f => { ALTO = f; };
 const grossa = (A, x0, z0) => { const x = mx(x0, z0), z = mz(x0, z0); let u = (x - X0) * IG, v = (z - Z0) * IG; u = u < 0 ? 0 : u > GW - 1.001 ? GW - 1.001 : u; v = v < 0 ? 0 : v > GH - 1.001 ? GH - 1.001 : v;
   const i = u | 0, j = v | 0, k = j * GW + i, f = u - i, g = v - j, p = A[k] + (A[k + 1] - A[k]) * f; return p + (A[k + GW] + (A[k + GW + 1] - A[k + GW]) * f - p) * g; };
-/** 1 nas três praias, 0 no resto */
-export const praia = (x, z) => grossa(PRAIA, x, z) / 255;
+/** a areia: 1 na clareira do acampamento e em pontas curtas das outras praias, 0 no resto (a praia do satélite ia longe demais) */
+let POSTO = false; const perto0 = (x, z) => x * x + z * z < 14400;
+export const praia = (x, z) => { let p = grossa(PRAIA, x, z) / 255; if (!POSTO || !p) return p; if (perto0(x, z)) { const w = (ruido(x * .11, z * .11, 83) - .5) * 5, q = Math.abs(x) + w; return Math.max(p, 1 - S(20, 26, q)) * (1 - S(10.5, 18, q)); } return p * S(.56, .70, ruido(x * .021, z * .021, 87)); };
+/** quantos metros de areia entre a água e o mato */
+export const areia = (x, z) => perto0(x, z) ? 12 - 7 * S(6, 14, Math.abs(x + 1)) + (ruido(x * .2, z * .2, 89) - .5) * 2 : 5;
 /** fundura do canal neste lugar, em metros (estimativa) */
 export const canal = (x, z) => grossa(PROF, x, z) / 20;
 
@@ -61,16 +64,16 @@ export const altura = (x, z) => {
   const d = linha(x, z), p = praia(x, z);
   if (d < 0) { const e = -d, H = canal(x, z) + (ruido(x * .025, z * .025, 29) - .5) * 1.1 * S(12, 40, e);
     let barr = 0, rasa = 0;
-    if (p < 1) { const L = 40 - 4.2 * (H - 2) ; barr = .3 * S(0, .9, e) + (H - .3) * S(0, L, e); }
-    if (p > 0) rasa = .035 * (e < 22 ? e : 22) + (H - .77) * S(16, 72, e);
+    if (p < 1) { const L = Math.max(8, 13 - 1.1 * (H - 2)); /* cai logo: peixe grande não encalha */ barr = .3 * S(0, .9, e) + (H - .3) * S(0, L, e); }
+    if (p > 0) rasa = .155 * (e < 6 ? e : 6) + (H - .93) * S(4.5, 15, e); /* canela a 2 m, cintura a 6 m, fundo aos 12 */
     return -(barr + (rasa - barr) * p) - .02 - (ruido(x * .3, z * .3, 31) - .5) * .25 * S(2, 10, e); }
   let barr = 0, rasa = 0;
   if (p < 1) { const B = .5 + 1.5 * S(.2, .8, ruido(x * .018, z * .018, 43)); barr = B * S(0, 2.4, d); if (ALTO && d < 60) { const a = ALTO(x, z); if (a > 0) barr += a * (.62 * S(.1, 2.6, d) + .38 * S(2, 6.5, d)); } }
-  if (p > 0) rasa = .032 * (d < 26 ? d : 26) + .4 * S(24, 34, d);
+  if (p > 0) rasa = .055 * (d < 14 ? d : 14) + .4 * S(10, 18, d);
   return barr + (rasa - barr) * p - .02 + (fbm(x * .06, z * .06, 6, 2) - .5) * .7 * S(3, 14, d);
 };
 /** passa de 0 onde começa a mata fechada (na praia, só depois da areia) */
-export const mato = (x, z, d) => { if (GRADE) { const v = GRADE.mato(x, z); if (v === v) return v; } if (d === undefined) d = linha(x, z); return d - 2 - 24 * praia(x, z); };
+export const mato = (x, z, d) => { if (GRADE) { const v = GRADE.mato(x, z); if (v === v) return v; } if (d === undefined) d = linha(x, z); const p = praia(x, z); return d - 2 - (p ? areia(x, z) * p : 0); };
 /** 1 = barranco de terra, 0 = praia */
 export const degrau = (x, z) => 1 - praia(x, z);
 export const TRILHAS = [];

@@ -12,4 +12,4 @@ export const NAVEGA = { x0: Math.min(...X) - 90, x1: Math.max(...X) + 90, z0: Ma
 export const MEIO = { ...NAVEGA, livre: 1 };
 export const fundo = (x, z) => -T.altura(x, z);
 export const tocos = [], RECANTOS_R = null, PAUS_R = [], EMBARQUE = { x: -4.6, z: (() => { let z = 0; while (z > -14 && fundo(-4.6, z) < .175) z -= .05; return z; })(), rumo: .9 /* na praia rasa o caiaque espera onde já boia; ele vai com a água na canela */ }, PONTOS = [], OESTE = 0, CABANA = null;
-export const ajustaTempo = T => T, AGUA = { cor: [.0230, .0078, .0018], turva: 2.3 };
+export const ajustaTempo = T => T, AGUA = { cor: [.0165, .0080, .0030], turva: 2.3 };

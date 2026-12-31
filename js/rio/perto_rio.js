@@ -3,12 +3,12 @@ import * as THREE from '../three.module.js';
 import * as T from './terreno_rio.js';
 import { tocos } from '../lago.js';
 import { RECANTOS } from '../recantos.js';
-const TRONCO = { sombra: .36, angico: .28, jovem: .20, larga: .36, emerg: .34, alta: .20, cipo: .28, cortina: .16, jauari: .30, samam: .8 };
+const TRONCO = { sombra: .36, angico: .28, jovem: .20, larga: .36, emerg: .34, alta: .20, cipo: .28, cortina: .16, jauari: .30, samam: .8, a1: .20, a2: .34, pal: .34, pa2: .4 };
 const CINTURA = .95;
 export function criarPerto({ grupo, verde, camp }) {
-  const { altura, mato } = T, pe = (x, z) => T.margem(x, z) + 5.4 * T.praia(x, z) /* canela: onde ele tira o peixe */,
+  const { altura, mato } = T, pe = (x, z) => T.margem(x, z) + 2.2 * T.praia(x, z) /* canela: onde ele tira o peixe */,
     /* até onde ele anda: na praia manda a fundura (água na cintura, CINTURA m); no barranco manda a beira */
-    margem = (x, z) => { const m = T.margem(x, z), p = T.praia(x, z), q = p <= .3 ? 0 : p >= .7 ? 1 : (p - .3) / .4; if (!q) return m + 5.4 * p; return m + 5.4 * p * (1 - q) + q * (m >= 0 ? 7.8 : .35 + (CINTURA + altura(x, z)) * 8 - m); }, limA = r => .22 + r * .5, obstaculos = [], firmes = camp.obstaculos.map(o => o.slice()), SOBRA = 1.2 /* metros de mato raso onde ainda se pisa */;
+    margem = (x, z) => { const m = T.margem(x, z), p = T.praia(x, z), q = p <= .3 ? 0 : p >= .7 ? 1 : (p - .3) / .4; if (!q) return m + 2.2 * p; return m + 2.2 * p * (1 - q) + q * (m >= 0 ? 7.8 : .35 + (CINTURA + altura(x, z)) * 8 - m); }, limA = r => .22 + r * .5, obstaculos = [], firmes = camp.obstaculos.map(o => o.slice()), SOBRA = 1.2 /* metros de mato raso onde ainda se pisa */;
   const fora = (x, z) => mato(x, z) - SOBRA;
   const vazio = (x, z, raio = .3, e = .004, lim = limA(raio)) => { for (const o of obstaculos) { const dx = x - o[0], dz = z - o[1], m = o[2] + raio - e; if (m > 0 && dx * dx + dz * dz < m * m) return 1; } if (fora(x, z) > e) return 2; return margem(x, z) >= lim - e ? 0 : 2; };
   const sai = (p, f, d) => { const e = .3, gx = f(p.x + e, p.z) - f(p.x - e, p.z), gz = f(p.x, p.z + e) - f(p.x, p.z - e), q = Math.hypot(gx, gz) || 1; p.x += gx / q * d; p.z += gz / q * d; };

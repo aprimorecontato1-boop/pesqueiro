@@ -160,3 +160,8 @@ Rio de água preta: o traçado das margens sai de imagem de satélite. Contains 
 Acampamento do rio: lampião, galão, garrafa térmica, bule, baú, banquinho, colete e machadinha a partir de Lantern_01, plastic_jerrycan, plastic_thermos, pot_enamel_01, wooden_crate_02, folding_wooden_stool, life_jacket e hatchet; pano e madeira a partir de rough_linen e wood_table_001. Poly Haven (polyhaven.com), licença CC0. Barraca, toldo, cadeiras, mesa e caixa térmica: feitos para o jogo.
 Troca de roupa: luz e fundo a partir da foto park_bench e grama leafy_grass, Poly Haven (polyhaven.com), licença CC0.
 Jauari, igapó, cipós e as outras plantas do rio: feitos para o jogo com as mesmas folhas do lago da cabana.
+
+Forma dos músculos (medida, sem copiar a malha): BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.
+https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
+
+Mata do rio: montada e fotografada no Blender com modelos Poly Haven (https://polyhaven.com), licença CC0: jacaranda_tree, island_tree_01, island_tree_02, island_tree_03, tree_small_02, searsia_burchellii, searsia_lucida, shrub_02, pachira_aquatica_01, othonna_cerarioides, grass_medium_01, grass_medium_02, grass_bermuda_01, anthurium_botany_01, fern_02. Palmeiras, cipós e capim da água feitos para o jogo.
