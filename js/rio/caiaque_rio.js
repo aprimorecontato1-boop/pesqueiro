@@ -1,0 +1,20 @@
+// Caiaque de teste: anda com as setas (ou W A S D) ou arrastando o dedo na metade de baixo da tela; na metade de cima o dedo só olha em volta.
+// Bate de leve na margem e nos troncos: escorrega de lado e perde velocidade.
+import * as T from './terreno_rio.js';
+export function criarEixo() { const E = T.CAB.eixo, p = T.CAB.eixo_passo, fim = (E.length - 1) * p, f = s => { s = Math.min(fim, Math.max(0, s)); const i = Math.min(E.length - 2, s / p | 0), k = s / p - i, a = E[i], b = E[i + 1]; return { x: a[0] + (b[0] - a[0]) * k, z: a[1] + (b[1] - a[1]) * k, g: Math.atan2(b[0] - a[0], b[1] - a[1]) }; }; f.fim = fim; return f; }
+const MEIO = 1.75, LARG = .42; // meio comprimento e meia largura do casco
+export function criarCaiaque({ cv, cam, V, verde, barco, ligado }) {
+  const N = { x: V[0], z: V[2], g: V[9] ? V[9][2] : 0, v: 0, w: 0, rema: 0, vira: 0, bateu: 0, max: 2.2, livre: null, olhaG: 0, olhaI: 0 }, tc = {}; let toque = null, t = 0;
+  if (ligado) { const p = e => { tc[e.key.toLowerCase()] = e.type === 'keydown'; }; addEventListener('keydown', p); addEventListener('keyup', p);
+    cv.style.touchAction = 'none'; cv.addEventListener('pointerdown', e => { toque = { x: e.clientX, y: e.clientY, rema: e.clientY > innerHeight / 2, X: e.clientX, Y: e.clientY }; }); addEventListener('pointerup', () => { toque = null; N.tr = N.tv = 0; });
+    addEventListener('pointermove', e => { if (!toque) return; if (toque.rema) { N.tr = Math.max(-1, Math.min(1, (toque.Y - e.clientY) / 90)); N.tv = Math.max(-1, Math.min(1, (toque.X - e.clientX) / 90)); } else { N.olhaG += (e.clientX - toque.x) * .005; N.olhaI = Math.max(-.6, Math.min(.8, N.olhaI + (e.clientY - toque.y) * .004)); toque.x = e.clientX; toque.y = e.clientY; } }); }
+  const poeCam = () => { if (barco) { barco.position.set(N.x, Math.sin(t * 1.3) * .008, N.z); barco.rotation.set(0, N.g, Math.sin(t * .9) * .006); } if (!ligado) return; const g = N.g + N.olhaG; cam.position.set(N.x - Math.sin(N.g) * .1, .98, N.z - Math.cos(N.g) * .1); cam.lookAt(cam.position.x + Math.sin(g), .98 + Math.tan(N.olhaI - .036), cam.position.z + Math.cos(g)); cam.updateMatrixWorld(true); };
+  /** empurra o casco para fora da margem e dos troncos; devolve quantos toques houve */
+  const separa = () => { let n = 0; const s = Math.sin(N.g), c = Math.cos(N.g);
+    for (const k of [MEIO, 0, -MEIO]) { const x = N.x + s * k, z = N.z + c * k, d = T.margem(x, z) + .55; if (d <= 0) continue; const h = .4; let nx = T.margem(x + h, z) - T.margem(x - h, z), nz = T.margem(x, z + h) - T.margem(x, z - h); const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l; const e = Math.min(d, .5); N.x -= nx * e; N.z -= nz * e; if (k) N.g += (nx * c - nz * s) * -k * e * .25; n++; }
+    for (const [x, z, r] of verde.troncos(N.x, N.z, 5)) { const a = Math.max(-MEIO, Math.min(MEIO, (x - N.x) * s + (z - N.z) * c)), dx = N.x + s * a - x, dz = N.z + c * a - z, l = Math.hypot(dx, dz), f = r + LARG - l; if (f <= 0) continue; const nx = l > .001 ? dx / l : c, nz = l > .001 ? dz / l : -s; N.x += nx * f; N.z += nz * f; N.g += (nx * c - nz * s) * a * f * .3; n++; } return n; };
+  N.anda = dt => { t += dt; if (N.livre) { const e = N.livre(dt); N.x = e.x; N.z = e.z; N.g = e.g; poeCam(); return; } if (!ligado) return poeCam();
+    const f = (tc.arrowup || tc.w ? 1 : 0) - (tc.arrowdown || tc.s ? .6 : 0) + (N.tr || 0) + N.rema, g = (tc.arrowleft || tc.a ? 1 : 0) - (tc.arrowright || tc.d ? 1 : 0) + (N.tv || 0) + N.vira; N.v += (f * N.max * (tc.shift ? 3 : 1) - N.v) * Math.min(1, dt * .9); N.w += (g * .75 - N.w) * Math.min(1, dt * 2.5);
+    const m = Math.max(1, Math.ceil(Math.abs(N.v) * dt / .15)); for (let i = 0; i < m; i++) { N.g += N.w * dt / m; N.x += Math.sin(N.g) * N.v * dt / m; N.z += Math.cos(N.g) * N.v * dt / m; let b = 0; for (let k = 0; k < 3; k++) { const q = separa(); b += q; if (!q) break; } if (b) { N.v *= .90; N.bateu++; } } poeCam(); };
+  N.poe = (x, z, g) => { N.x = x; N.z = z; N.g = g; N.v = N.w = 0; poeCam(); }; N.texto = () => ligado ? `setas ou dedo embaixo: remar · dedo em cima: olhar\n${(N.v * 3.6).toFixed(1)} km/h` : ''; poeCam(); return N;
+}

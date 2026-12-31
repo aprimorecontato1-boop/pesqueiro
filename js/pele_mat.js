@@ -4,7 +4,7 @@
 //     vert(s) quem precisa somar formas (piscar, sorrir) no sombreador de pontos; comAo = a malha tem o atributo vAo
 //     atravessa  luz que passa por dentro (orelha e nariz); desligada em braço e mão
 //     tom     THREE.Color que multiplica a cor (para igualar a mão ao rosto)
-export function materialPele({ THREE, fx, cor, relevo, vert, comAo = false, tom, pelo = 0 /* 1: o A do relevo diz onde há pelo fino (braço e peito) */, gotas = 240 /* gotinhas de suor na largura da imagem */, suor = .34, chave = 'pelePescador', atravessa = !/raco|mao/i.test(chave) }) {
+export function materialPele({ THREE, fx, cor, relevo, vert, comAo = false, tom, pelo = 0 /* 1: o A do relevo diz onde há pelo fino (braço e peito) */, gotas = 240 /* gotinhas de suor na largura da imagem */, suor = .34, macia = 1 /* quanto a luz por dentro alisa o relevo: rosto 1, braço menos (músculo e veia aparecem) */, chave = 'pelePescador', atravessa = !/raco|mao/i.test(chave) }) {
   const im = relevo && relevo.image, proporcao = (im && im.width ? im.height / im.width : 1).toFixed(3), U = { tRel: { value: relevo || null }, uForca: { value: .38 }, uTom: { value: tom || new THREE.Color(1, 1, 1) }, uOleo: { value: 1 }, uMolhaP: { value: 0 }, uSuor: { value: new THREE.Vector2(gotas, suor) } };
   const m = fx(new THREE.MeshStandardMaterial({ map: cor, roughness: .55, metalness: 0 }), s => {
     Object.assign(s.uniforms, U); vert && vert(s);
@@ -20,7 +20,7 @@ vec2 c=vMapUv*uSuor.x*vec2(1.,${proporcao});float fw=max(length(dFdx(c)),length(
       .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>
 // luz sob a pele: o vermelho anda mais que o azul, então cada cor enxerga um relevo mais liso e passa um pouco da linha da sombra
 void RE_Pele(const in IncidentLight L,const in vec3 gp,const in vec3 gn,const in vec3 gv,const in vec3 gc,const in PhysicalMaterial mt,inout ReflectedLight r){
-float a=dot(gn,L.direction),b=dot(gLisa,L.direction);vec3 nl=mix(vec3(a),vec3(b),vec3(.85,.45,.25)),w=vec3(.07,.045,.035);vec3 d=clamp((nl+w)/(1.+w),0.,1.);d*=mix(vec3(1.),d,vec3(.14,.05,.03));
+float a=dot(gn,L.direction),b=dot(gLisa,L.direction);vec3 nl=mix(vec3(a),vec3(b),vec3(.85,.45,.25)*${macia.toFixed(2)}),w=vec3(.07,.045,.035);vec3 d=clamp((nl+w)/(1.+w),0.,1.);d*=mix(vec3(1.),d,vec3(.14,.05,.03));
 vec3 dd=d*L.color*BRDF_Lambert(mt.diffuseColor);r.directDiffuse+=dd/(1.+max(dot(dd,vec3(.3,.5,.2))-.45,0.)*.9);float s=clamp(a,0.,1.);
 if(s>0.){PhysicalMaterial o=mt;vec3 e=BRDF_GGX(L.direction,gv,gn,mt)*.62;o.roughness=max(mt.roughness*.55,.2);e+=BRDF_GGX(L.direction,gv,gn,o)*.17*uOleo*(1.-smoothstep(.55,.67,mt.roughness));e*=s*L.color;r.directSpecular+=e/(1.+e*1.6);if(gS>.004){o.roughness=.37;vec3 g=BRDF_GGX(L.direction,gv,gGota,o)*clamp(dot(gGota,L.direction),0.,1.)*smoothstep(0.,.15,s)*L.color*gS*(uSuor.y*4.+uMolhaP*2.);r.directSpecular+=g/(1.+g*.8);}}
 ${pelo ? `// pelo fino contra a luz: um véu dourado na beirada\n{float fz=clamp((gRel.a-.35)*1.54,0.,1.),nv=1.-clamp(dot(gLisa,gv),0.,1.);r.directDiffuse+=L.color*fz*nv*nv*nv*(.22+.78*clamp(.35-dot(gv,L.direction),0.,1.))*smoothstep(-.45,.15,b)*vec3(.115,.078,.044);}` : ''}}
@@ -33,7 +33,7 @@ ${comAo ? `{float ao=mix(1.,vAo,.88);vec3 mb=pow(vec3(max(ao,.02)),vec3(.90,.96,
 #if NUM_DIR_LIGHTS > 0
 {vec3 Ld=directionalLights[0].direction;float tras=pow(clamp(dot(normalize(vViewPosition),-normalize(Ld+gLisa*.35)),0.,1.),2.)*.55+.45*clamp(-dot(gLisa,Ld)*.8+.2,0.,1.);reflectedLight.directDiffuse+=directionalLights[0].color*uLz.x*gTr*tras*vec3(.022,.009,.005);}
 #endif`)
-    ; }, chave + (relevo ? 'R' : '') + (comAo ? 'A' : '') + (pelo ? 'P' : ''));
+    ; }, chave + (relevo ? 'R' : '') + (comAo ? 'A' : '') + (pelo ? 'P' : '') + (macia !== 1 ? 'M' + macia : ''));
   sombraPerto(m, 'gLisa', .008);
   m.userData.U = U; return m;
 }

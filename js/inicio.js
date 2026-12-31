@@ -15,7 +15,7 @@ if (REPRESA) { const { LAGOS } = await import('./lagos.js'), h = $('#abre h1'), 
 const FLUXO = op.has('cabana') || !op.has('passo') && !op.has('direto') ? await (await import('./fluxo.js')).criarFluxo({ op, Q }) : null;
 async function inicio() {
   N = await criarNucleo($('#c'), { celular, dpr: +op.get('dpr') || 0 }); if (FLUXO) await FLUXO.cabana({ N, Q, op }); grava = criarGravador(N); Q.N = N; /* foto */ const r = N.r, tam = () => { const w = innerWidth, h = innerHeight; N.tamanho(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); FLUXO && FLUXO.tamanho(w, h); }; addEventListener('resize', tam); tam(); barra(.06);
-  const passo = async (nome, onde, f, ate) => { try { P[nome] = await f(); } catch (e) { falha(e, onde); throw e; } barra(ate); };
+  const passo = async (nome, onde, f, ate) => { if (FLUXO && nome !== 'perto') await FLUXO.folga(); try { P[nome] = await f(); } catch (e) { falha(e, onde); throw e; } barra(ate); };
   const a = { renderer: r, scene: cena, cam, Q };
   await Promise.all([passo('longe', 'fundo', async () => (await import('./longe.js')).criarLonge(a), .45), passo('perto', 'margem', async () => (await import('./perto.js')).criarPerto(a), .65)]);
   if (P.longe.env) cena.environment = P.longe.env;

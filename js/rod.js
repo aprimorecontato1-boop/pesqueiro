@@ -85,6 +85,7 @@ vec3 c=uCorL*(uCeu*.32+uSolC*(.035+.09*(1.-cs*cs)))+uSolC*.30*k;float e=abs(vS)*
   /* ---------- flexão: momento da carga / rigidez de cada trecho, com a ponta que balança (mola) ---------- */
   const r = new V3(), mo = new V3(), d = new V3(), a = new V3(), b = new V3(), q = new THREE.Quaternion(), qz = new V3(0, 0, 1), mt = new THREE.Matrix4(), cg = new V3(), cv = new V3(), al = new V3(), pr = new V3(), pv = new V3(), pa = new V3(), rig = new V3(), rAnt = new V3(), rVel = new V3(), v0 = new V3(), esc = new V3(); let tq = 0, prim = 1; const kv = Array.from({ length: N }, () => new V3());
   const EI = Array.from({ length: N }, (_, i) => { const t = (i + .5) / N, k = raio(t) / raio(0); return 18 * Math.pow(k, 2.85) + .010; }); // kgf·m²
+  R.assenta = () => { prim = 1; rVel.set(0, 0, 0); pa.set(0, 0, 0); };
   R.atualizar = (dt, giro = 0) => { // giro: voltas da manivela por segundo
     if (!leve && (G.carretel === 'molinete') !== R.molinete) R.carretel(G.carretel); if (!leve && tinta !== LINHA3.id) pintaRolo(); // molinete
     tq += dt; const L = R.L, ds = L / N, sub = Math.max(1, Math.ceil(dt * 240)), h = dt / sub; rig.copy(R.base).addScaledVector(R.dir, L * .8); if (prim) { rAnt.copy(rig); prim = 0; }

@@ -156,3 +156,7 @@ Chão, casca e folhas do lago da cabana: a partir de dirt, brown_mud_03, mud_for
 Lago da cabana: madeira, tábuas, tábua pintada e telha de barro das texturas rough_wood, old_planks_02, blue_painted_planks e clay_roof_tiles_02, Poly Haven (polyhaven.com), licença CC0. Cabana, varanda, telheiro, caminhonete, cadeiras de madeira, lenha, fumaça e a forma do lago: feitos para o jogo.
 A madeira da cabana usa a mesma imagem da abertura (feita com texturas CC0 da Poly Haven).
 Trapiche, bancos, cadeiras, lampiões e troncos caídos da cabana: modelagem própria do jogo; madeira das fotos brown_planks_03, old_planks_02 e rough_wood, Poly Haven (polyhaven.com), licença CC0.
+Rio de água preta: o traçado das margens sai de imagem de satélite. Contains modified Copernicus Sentinel data 2024.
+Acampamento do rio: lampião, galão, garrafa térmica, bule, baú, banquinho, colete e machadinha a partir de Lantern_01, plastic_jerrycan, plastic_thermos, pot_enamel_01, wooden_crate_02, folding_wooden_stool, life_jacket e hatchet; pano e madeira a partir de rough_linen e wood_table_001. Poly Haven (polyhaven.com), licença CC0. Barraca, toldo, cadeiras, mesa e caixa térmica: feitos para o jogo.
+Troca de roupa: luz e fundo a partir da foto park_bench e grama leafy_grass, Poly Haven (polyhaven.com), licença CC0.
+Jauari, igapó, cipós e as outras plantas do rio: feitos para o jogo com as mesmas folhas do lago da cabana.
