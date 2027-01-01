@@ -23,3 +23,4 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .cr{font-size:13px;color:#b9bcab;margin:16px 0 0}.cr a{color:#e9c65a}
 
 html.cheia,html.cheia body{height:var(--alto)}html.cheia :is(#c,#painel,#abre,#teste,#tv,#tv-guia,#abre2,#fundo,#cabana){bottom:auto;height:var(--alto)}
+#teste button:disabled{opacity:1}#teste.mede{background:none;align-items:flex-end}#teste.mede :is(h2,pre,.cr,#t-copia,#t-fecha){display:none}
