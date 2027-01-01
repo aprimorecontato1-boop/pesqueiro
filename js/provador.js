@@ -9,7 +9,7 @@ const V3 = THREE.Vector3, PI = Math.PI;
 const PLANO = { corpo: [.93, 2.12], tronco: [1.22, 1.02], pernas: [.52, 1.22], pes: [.16, .74], cabeca: [1.665, .50], vara: [1.42, 2.1], mao: [1.2, .74] };
 // luz do lugar: vale só enquanto este quadro é desenhado; o lago não percebe
 const OLHA = .975, look = new V3(Math.cos(OLHA), 0, Math.sin(OLHA)), dir = (g, el) => { const a = OLHA + PI + g; return new V3(Math.cos(a) * Math.cos(el), Math.sin(el), Math.sin(a) * Math.cos(el)); };
-const SOL = dir(-.82, .62), LZ = { uSol: SOL, uSolC: new V3(8.2, 7.6, 6.5), uLuz: new V3(1, 1, 1), uLA: new V3(.10, .10, .095), uFoL: new V3(0, 1, 0), uEnvT: new V3(1, 1, 1), uLz: new THREE.Vector2(1, 1), uNv: new V3(0, 1.5, 0), uAmb: new V3(1.14, 1.17, 1.3), uFogD: 0, uSolV: 0, uMolhado: 0, uChuva: 0, uNevoa: 0, uNub: 0, uLpO: 0, uSub: 0, uBr: 1, uPasse: 0, uAlagado: new THREE.Vector2(-99, 0) };
+export const SOL = dir(-.82, .62), LZ = { uSol: SOL, uSolC: new V3(8.2, 7.6, 6.5), uLuz: new V3(1, 1, 1), uLA: new V3(.10, .10, .095), uFoL: new V3(0, 1, 0), uEnvT: new V3(1, 1, 1), uLz: new THREE.Vector2(1, 1), uNv: new V3(0, 1.5, 0), uAmb: new V3(1.14, 1.17, 1.3), uFogD: 0, uSolV: 0, uMolhado: 0, uChuva: 0, uNevoa: 0, uNub: 0, uLpO: 0, uSub: 0, uBr: 1, uPasse: 0, uAlagado: new THREE.Vector2(-99, 0) };
 export async function criarProvador({ N, Q, pals, qual, op }) {
   const r = N.r, cena = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .08, 80), roda = new THREE.Group(), dentro = new THREE.Group(); cam.layers.enable(1); roda.add(dentro); cena.add(roda);
   const im = async (u, cor) => { const t = await new THREE.TextureLoader().loadAsync(u); t.colorSpace = cor ? THREE.SRGBColorSpace : THREE.NoColorSpace; return t; };
