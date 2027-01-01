@@ -1,9 +1,10 @@
 // O rio em pedaços: monta e solta chão, mata, parede e linha da beira em volta do caiaque, em fatias de poucos milésimos por quadro.
 // Tudo sai do lugar (sorteio pela posição): passar de novo pelo mesmo ponto mostra a mesma mata.
 import * as THREE from '../three.module.js';
+import { RIO_JOGO } from './qual_rio.js';
 import * as T from './terreno_rio.js';
 import { materialChao, materialParede, ATE } from './chao_rio.js';
-import { zona, naBoca, marcas, IGAPO, BARRANCO, JAUARI, PAUS } from './trecho_rio.js';
+import { zona, naBoca, marcas, IGAPO, BARRANCO, JAUARI, PAUS, CAMPO } from './trecho_rio.js';
 import { criarCisco, geraCisco, CASA } from './cisco_rio.js';
 const H = (i, j, s) => { let n = Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(s, 2246822519 | 0) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); n = Math.imul(n ^ (n >>> 15), 2246822519 | 0); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
 export const TIPOS = ['jauari', 'cortina', 'jovem', 'alta', 'cipo', 'larga', 'sombra', 'emerg', 'angico', 'moita1', 'moita2', 'samam'];
@@ -22,10 +23,16 @@ export function criarMundo({ grupo, tex, verde, renderer: r, beira }) {
     // uma passada por tipo de peça: s = distância entre elas, junto = quanto sai do lugar, f(d, zona, sorteio, x, z, praia) devolve [peça, tamanho] ou nada. d = metros para dentro do mato (negativo: na água)
     const passada = function* (s, k, de, ate, f, l = L, alc = 0) { const g = grade(s); for (let q = 0; q < g.length; q += 2) { if (!(++n & 31)) yield; const i = g[q], j = g[q + 1], x = Math.fround((i + (H(i, j, k) - .5) * .8 + .5 * (j & 1)) * s), z = Math.fround((j + (H(i, j, k + 1) - .5) * .8) * s), d0 = T.beiraLisa(x, z); if (d0 < de - 5 || d0 > ate + 20) continue; const m = T.margem(x, z), pr = T.praia(x, z), d = pr > .02 && m > -.5 ? m - T.areia(x, z) * pr : m; if (d < de || d > ate) continue; const r = f(d, zona(x, z), w => H(i, j, k + 2 + w), x, z, pr); if (r) l.push([r[0], x, z, H(i, j, k + 9) * 6.283, r[1], 0, alc]); } };
     // mata em camadas: fundo alto, frente fechada, arbusto debruçado, palmeira, árvore com o pé na água
-    yield* passada(9.5, 100, 9, 34, (d, zo, h) => h(0) > .86 ? null : [['m1', 'm2', 'm4', 'm3'][h(1) * 4 | 0], (h(0) < .16 ? .36 : 0) + 1.08 + .012 * d + .26 * h(2)]);
-    yield* passada(7.2, 120, 2.6, 9, (d, zo, h) => h(0) > .84 ? null : [zo === JAUARI ? (h(1) < .6 ? 'm3' : 'm1') : ['m4', 'm1', 'm2', 'm4', 'm3'][h(1) * 5 | 0], .74 + .34 * h(2)]);
-    yield* passada(4.0, 140, -.9, 3.2, (d, zo, h, x, z, pr) => pr > .5 && d < .2 || zo === BARRANCO && h(3) < .22 || naBoca(x, z) && d < 0 || h(0) > .88 ? null : [['b1', 'b2', 'b3', 'b1'][h(1) * 4 | 0], .62 + .5 * h(2)]);
-    yield* passada(6.5, 160, -1.6, 3.4, (d, zo, h, x, z, pr) => pr > .3 && d < .5 || naBoca(x, z) || zo === BARRANCO && d < 1 || h(0) > (zo === JAUARI ? .42 : .11) ? null : [h(1) < .5 ? 'pal' : 'pa2', .72 + .4 * h(2)]);
+    const ma = RIO_JOGO.mata || 1;
+    // campo alagado: capim alto até a mata baixa do fundo, com uma árvore aqui e outra ali. Por cima dele se vê longe
+    yield* passada(2.6, 320, -.5, 30, (d, zo, h, x, z, pr) => zo !== CAMPO || pr > .1 || h(0) > .93 - .012 * d ? null : ['k1', (.55 + .55 * T.ruido(x * .05, z * .05, 321) + .25 * h(2)) * (d < 2 ? .8 : 1)]);
+    yield* passada(5.2, 340, 30, 72, (d, zo, h, x, z) => zo !== CAMPO || h(0) > .9 ? null : ['k1', 1.15 + .5 * h(2)]);
+    yield* passada(8.5, 360, 1.5, 60, (d, zo, h, x, z) => zo !== CAMPO || h(0) > .05 + .10 * T.ruido(x * .02, z * .02, 323) ? null : h(1) < .45 ? [h(3) < .5 ? 'a1' : 'a2', .7 + .35 * h(2)] : [['b1', 'b2', 'b3'][h(1) * 30 % 3 | 0], .55 + .45 * h(2)]);
+    yield* passada(9, 380, 62, 92, (d, zo, h) => zo !== CAMPO || h(0) > .9 ? null : [['m1', 'm2', 'm4', 'm3'][h(1) * 4 | 0], .42 + .22 * h(2)]);
+    yield* passada(9.5, 100, 9, 34, (d, zo, h) => zo === CAMPO || h(0) > .86 ? null : [['m1', 'm2', 'm4', 'm3'][h(1) * 4 | 0], ((h(0) < .16 ? .36 : 0) + 1.08 + .012 * d + .26 * h(2)) * ma]);
+    yield* passada(7.2, 120, 2.6, 9, (d, zo, h) => zo === CAMPO || h(0) > .84 ? null : [zo === JAUARI ? (h(1) < .6 ? 'm3' : 'm1') : ['m4', 'm1', 'm2', 'm4', 'm3'][h(1) * 5 | 0], (.74 + .34 * h(2)) * (ma * .5 + .5)]);
+    yield* passada(4.0, 140, -.9, 3.2, (d, zo, h, x, z, pr) => pr > .5 && d < .2 || zo === BARRANCO && h(3) < .22 || naBoca(x, z) && d < 0 || h(0) > (zo === CAMPO ? .10 : .88) ? null : [['b1', 'b2', 'b3', 'b1'][h(1) * 4 | 0], .62 + .5 * h(2)]);
+    yield* passada(6.5, 160, -1.6, 3.4, (d, zo, h, x, z, pr) => RIO_JOGO.palmeira === 0 || pr > .3 && d < .5 || naBoca(x, z) || zo === BARRANCO && d < 1 || h(0) > (zo === JAUARI ? .42 : .11) ? null : [h(1) < .5 ? 'pal' : 'pa2', .72 + .4 * h(2)]);
     yield* passada(7.5, 180, -7, -1, (d, zo, h, x, z, pr) => pr > .05 || naBoca(x, z) || zo === BARRANCO || h(0) > (zo === IGAPO ? .5 : zo === PAUS ? .24 : .10) ? null : [h(1) < .55 ? 'a1' : 'a2', .6 + .36 * h(2)]);
     yield* passada(6, 200, -4, 1.5, (d, zo, h, x, z, pr) => pr > .1 || naBoca(x, z) || h(0) > (zo === PAUS ? .42 : .09) ? null : ['galho', zo === PAUS ? 2.2 + 3.2 * h(1) * h(1) : 1.5 + 2 * h(1)]);
     // dos dois lados da clareira o mato desce até a água e esconde a quina da areia
@@ -44,9 +51,9 @@ export function criarMundo({ grupo, tex, verde, renderer: r, beira }) {
     for (let j = Z / 16; j < Z / 16 + 4; j++) for (let i = X / 16; i < X / 16 + 4; i++) { if (H(i, j, 13) >= .16) continue; const x = (i + H(i, j, 11)) * 16, z = (j + H(i, j, 12)) * 16, d = T.margem(x, z); if (T.praia(x, z) > .8 && d > 1.5 && d < 20) L.push(['galho', x, z, H(i, j, 14) * 6.283, 1.1 + 1.5 * H(i, j, 15), 0]); }
     yield; for (const q of L) { c.V.push(verde.faz(q)); if (!(++n & 15)) yield; } for (const q of mi) { c.mi.push(verde.faz(q)); if (!(++n & 15)) yield; }
     // parede escura de mata por trás das árvores
-    const f = new Float32Array(81); for (let k = 0; k < 81; k++) { const x = X + (k % 9) * 8, z = Z + (k / 9 | 0) * 8; f[k] = T.beiraLisa(x, z) - (T.praia(x, z) > .02 ? T.areia(x, z) * T.praia(x, z) : 0) - 13; if (k % 9 === 8) yield; } const P = [];
+    const f = new Float32Array(81); for (let k = 0; k < 81; k++) { const x = X + (k % 9) * 8, z = Z + (k / 9 | 0) * 8; f[k] = T.beiraLisa(x, z) - (T.praia(x, z) > .02 ? T.areia(x, z) * T.praia(x, z) : 0) - (zona(x, z) === CAMPO ? 78 : 13); if (k % 9 === 8) yield; } const P = [];
     for (let b = 0; b < 8; b++) for (let a = 0; a < 8; a++) { const o = b * 9 + a, v = [f[o], f[o + 1], f[o + 10], f[o + 9]]; let k = 0; for (const q of v) k += q > 0; if (!k || k === 4) continue; const x = X + a * 8, z = Z + b * 8, c4 = [[x, z], [x + 8, z], [x + 8, z + 8], [x, z + 8]], e = []; for (let q = 0; q < 4; q++) { const p = v[q], w = v[(q + 1) % 4], q2 = (q + 1) % 4; if (p > 0 !== w > 0) { const t = p / (p - w); e.push([c4[q][0] + (c4[q2][0] - c4[q][0]) * t, c4[q][1] + (c4[q2][1] - c4[q][1]) * t]); } }
-      for (let q = 0; q + 1 < e.length; q += 2) for (const [u, w] of [e[q], e[q + 1]]) P.push(u, w, 4.5 + 1.6 * T.ruido(u * .03, w * .03, 5) + 1.4 * T.ruido(u * .11, w * .11, 7)); }
+      for (let q = 0; q + 1 < e.length; q += 2) for (const [u, w] of [e[q], e[q + 1]]) P.push(u, w, (zona(u, w) === CAMPO ? .5 : ma) * 4.5 + 1.6 * T.ruido(u * .03, w * .03, 5) + 1.4 * T.ruido(u * .11, w * .11, 7)); }
     c.P = P;
   }
   // parede: uma malha só, refeita juntando os pedaços ligados

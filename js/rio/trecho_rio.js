@@ -1,10 +1,12 @@
 // O caráter de cada trecho dos 6 km: igapó fechado, barranco alto, jauarizal, pauzama e as bocas de igarapé. As praias já vêm do satélite.
 import * as T from './terreno_rio.js';
-export const COMUM = 0, IGAPO = 1, BARRANCO = 2, JAUARI = 3, PAUS = 4, NOMES = ['comum', 'igapó', 'barranco alto', 'jauarizal', 'paus caídos'];
+import { RIO_JOGO } from './qual_rio.js';
+export const COMUM = 0, IGAPO = 1, BARRANCO = 2, JAUARI = 3, PAUS = 4, CAMPO = 5, NOMES = ['comum', 'igapó', 'barranco alto', 'jauarizal', 'paus caídos', 'campo alagado'];
 // [até que metro do rio, margem esquerda de quem desce, margem direita]
-const LISTA = [[330, 3, 1], [720, 2, 1], [1080, 1, 4], [1480, 4, 2], [1850, 1, 3], [2160, 2, 1], [2480, 3, 4], [3120, 0, 0], [3480, 2, 3], [3860, 1, 2], [4240, 4, 1], [4620, 3, 2], [4980, 1, 4], [5330, 0, 3], [5720, 2, 1], [6100, 1, 3], [9e9, 4, 2]].map(t => [t[0] * T.ESC, t[1], t[2]]);
+const LISTA = RIO_JOGO.trechos.map(t => [t[0] * T.ESC, t[1], t[2]]);
+const TEMCAMPO = LISTA.some(t => t[1] === CAMPO || t[2] === CAMPO);
 // bocas: metro do rio, lado (1 = esquerda de quem desce; na página, vira positivo), comprimento, meia largura na boca, quanto torce lá dentro. Entram retas uns 125 m, para do meio do rio se ver o fundo escuro
-const BOCAS = [[560, 1, 120, 8.5, .5], [1700, -1, 125, 8, -.5], [3660, 1, 125, 8.5, .55], [4430, -1, 120, 8, .4], [5900, 1, 115, 8, -.45]].map(b => [b[0] * T.ESC, ...b.slice(1)]);
+const BOCAS = RIO_JOGO.bocas.map(b => [b[0] * T.ESC, ...b.slice(1)]);
 let E, P;
 const perto = (x, z, k0) => { let m = 1e18, q = 0, a = 0, b = E.length; if (k0 >= 0) { a = Math.max(0, k0 - 8); b = Math.min(E.length, k0 + 9); } for (let k = a; k < b; k++) { const d = (E[k][0] - x) ** 2 + (E[k][1] - z) ** 2; if (d < m) { m = d; q = k; } } return q; };
 const casa = new Map(), base = (x, z) => { const i = Math.floor(x / 64), j = Math.floor(z / 64), c = i * 4096 + j; let k = casa.get(c); if (k === undefined) { k = perto(i * 64 + 32, j * 64 + 32, -1); casa.set(c, k); } return k; };
@@ -15,7 +17,7 @@ export const noBraco = (x, z) => T.satelite(x, z) - T.beiraLisa(x, z);
 /** tipo do trecho; a divisa é torta, não uma linha. Dentro do igarapé é sempre igapó */
 export const zona = (x, z) => { if (noBraco(x, z) > 5) return IGAPO; const [s, l] = onde(x, z), q = s + (T.ruido(x * .03, z * .03, 201) - .5) * 70; for (const t of LISTA) if (q < t[0]) return l > 0 ? t[1] : t[2]; return 0; };
 // altura a mais do barranco: sobe e desce aos poucos ao longo do trecho
-const alto = (x, z) => { const [s, l] = onde(x, z); let a = 0; for (let i = 0, s0 = -200; i < LISTA.length; s0 = LISTA[i++][0]) { if ((l > 0 ? LISTA[i][1] : LISTA[i][2]) !== BARRANCO) continue; const f = Math.min(s - s0, LISTA[i][0] - s); if (f > 0) a = Math.min(1, f / 70); } if (a > 0) a *= 1 - Math.max(0, Math.min(1, (noBraco(x, z) - 1) / 8)); return a > 0 ? a * a * (3 - 2 * a) * (1.7 + 2.6 * T.ruido(x * .022, z * .022, 207)) : 0; };
+const alto = (x, z) => { const [s, l] = onde(x, z); let a = 0; if (TEMCAMPO) { let c = 0; for (let i = 0, s0 = -200; i < LISTA.length; s0 = LISTA[i++][0]) if ((l > 0 ? LISTA[i][1] : LISTA[i][2]) === CAMPO) { const f = Math.min(s - s0, LISTA[i][0] - s) + 12; if (f > 0) c = Math.max(c, Math.min(1, f / 24)); } if (c > 0) return -.80 * c; } for (let i = 0, s0 = -200; i < LISTA.length; s0 = LISTA[i++][0]) { if ((l > 0 ? LISTA[i][1] : LISTA[i][2]) !== BARRANCO) continue; const f = Math.min(s - s0, LISTA[i][0] - s); if (f > 0) a = Math.min(1, f / 70); } if (a > 0) a *= 1 - Math.max(0, Math.min(1, (noBraco(x, z) - 1) / 8)); return a > 0 ? a * a * (3 - 2 * a) * (1.7 + 2.6 * T.ruido(x * .022, z * .022, 207)) : 0; };
 /** corredor na frente de cada boca (45 m para o rio e 12 m para dentro): sem árvore alagada, senão a entrada some */
 export const naBoca = (x, z) => { for (const B of T.BOCAS) { const a = B[0], b = B[1], l = Math.hypot(a[0] - b[0], a[1] - b[1]), ux = (a[0] - b[0]) / l, uz = (a[1] - b[1]) / l, dx = x - a[0], dz = z - a[1], f = dx * ux + dz * uz; if (f > -12 && f < 45 && Math.abs(dx * uz - dz * ux) < a[2] + 1.5 + Math.max(0, f) * .12) return true; } return false; };
 /** o que marca a entrada de cada boca: copa alta e cortina de cipó nos dois lados, árvore larga debruçada no braço e galhada caída */

@@ -1,6 +1,7 @@
 // O rio no formato de js/lago.js: o jogo (pescador, caiaque, pescaria) pergunta tudo aqui. Água para -z; a praia do acampamento é a origem. O terreno já tem de estar carregado e alinhado (jogo_rio.js faz isso antes).
 import * as T from './terreno_rio.js';
-export const LAGO = globalThis.LAGO = 'rio', REPRESA = false, RIO = true;
+import { RIO_JOGO } from './qual_rio.js';
+export const LAGO = globalThis.LAGO = RIO_JOGO.id, REPRESA = false, RIO = true;
 export const arq = p => /^(dados\/(mata|mata_i|chao|cabana|arvores|obra_leve)\.json|img\/(estr_(sol|amb|masc)|longe_beira|cabana_\w+|obra_\w+)\.webp)$/.test(p) ? 'lagocasa/' + p : p;
 export const REG = { x0: -68, z0: -84, w: 136, h: 108 };
 export const luzUV = n => `vec2 ${n}(vec2 xz){return vec2(.5);}`, LUZXZ = ['0.', '0.'];
@@ -12,4 +13,4 @@ export const NAVEGA = { x0: Math.min(...X) - 90, x1: Math.max(...X) + 90, z0: Ma
 export const MEIO = { ...NAVEGA, livre: 1 };
 export const fundo = (x, z) => -T.altura(x, z);
 export const tocos = [], RECANTOS_R = null, PAUS_R = [], EMBARQUE = { x: -4.6, z: (() => { let z = 0; while (z > -14 && fundo(-4.6, z) < .175) z -= .05; return z; })(), rumo: .9 /* na praia rasa o caiaque espera onde já boia; ele vai com a água na canela */ }, PONTOS = [], OESTE = 0, CABANA = null;
-export const ajustaTempo = T => T, AGUA = { cor: [.0165, .0080, .0030], turva: 2.3 };
+export const ajustaTempo = T => T, AGUA = { cor: RIO_JOGO.agua, turva: RIO_JOGO.turva };

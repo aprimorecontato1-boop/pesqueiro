@@ -130,3 +130,4 @@
 /* balde de isca viva: terceiro botão, só em peixe miúdo do lago da cabana */
 .f-um .f-balde{grid-column:1/-1}.p-res.foto .f-um .f-balde{height:54px;font-size:18px!important}.f-balde[hidden]{display:none}
 @media (orientation:landscape){.f-um .f-balde{grid-column:auto}}
+@media (orientation:portrait){#painel .p-dica{top:calc(112px + var(--at))}} /* abaixo do botão Varas */

@@ -4,6 +4,7 @@ import * as THREE from '../three.module.js';
 import { fx, G } from '../glob.js';
 import * as T from './terreno_rio.js';
 import { zona, BARRANCO } from './trecho_rio.js';
+import { RIO_JOGO } from './qual_rio.js';
 const TAU = Math.PI * 2, sua = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 const H = (i, s) => { let n = Math.imul(i, 374761393) + Math.imul(s, 668265263) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
 // ---------- malha: um tubo liso que segue um caminho no plano da simetria. anel: [y, z, meia largura, meia altura, cor, mexe] ----------
@@ -72,7 +73,7 @@ export function criarVida({ grupo, agua, eixo, verde }) {
   // ---------- boto: sobe duas ou três vezes no fundo do rio, a mais de 35 m do caiaque ----------
   let O = null, tO = 20; const mostraBoto = (x, z, g, n = 2 + (R() * 2 | 0)) => { O = { x, z, g, n, t: -.2, w: 0 }; S.botos++; };
   const procura = (x, z, g) => { for (let i = 0; i < 14; i++) { const a = g + ra(-.55, .55), d = ra(38, 75), X = x + Math.sin(a) * d, Z = z + Math.cos(a) * d; if (T.margem(X, Z) < -16) { const b = a + Math.PI / 2 * (R() < .5 ? 1 : -1) + ra(-.5, .5); if (T.margem(X + Math.sin(b) * 14, Z + Math.cos(b) * 14) < -8) return mostraBoto(X, Z, b); } } };
-  const DB = 2.3, passoBoto = (dt, x, z, g) => { if (!O) { tO -= dt; if (tO < 0) { tO = ra(28, 60); procura(x, z, g); } return; } O.t += dt; if (O.t < 0) return; const u = O.t / DB; if (u < 1) { const fi = -.80 + 1.6 * (u * .7 + .3 * u * u * (3 - 2 * u)), a = O.t * 1.15; poe(bO, O.x + Math.sin(O.g) * a, -RB + .165 * Math.sin(Math.PI * u), O.z + Math.cos(O.g) * a, O.g, fi, 0, 1); if (O.t > O.w) { O.w = O.t + .55; agua.gota(O.x + Math.sin(O.g) * (a + .2), O.z + Math.cos(O.g) * (a + .2), .42, .13); } } else if (O.t > DB + 3.2) { if (--O.n > 0) { O.x += Math.sin(O.g) * 6.5; O.z += Math.cos(O.g) * 6.5; O.t = 0; O.w = 0; if (Math.hypot(O.x - x, O.z - z) < 30 || T.margem(O.x, O.z) > -7) O = null; } else O = null; } };
+  const DB = 2.3, passoBoto = (dt, x, z, g) => { if (!O && RIO_JOGO.boto === 0) return; /* o boto é da bacia amazônica */ if (!O) { tO -= dt; if (tO < 0) { tO = ra(28, 60); procura(x, z, g); } return; } O.t += dt; if (O.t < 0) return; const u = O.t / DB; if (u < 1) { const fi = -.80 + 1.6 * (u * .7 + .3 * u * u * (3 - 2 * u)), a = O.t * 1.15; poe(bO, O.x + Math.sin(O.g) * a, -RB + .165 * Math.sin(Math.PI * u), O.z + Math.cos(O.g) * a, O.g, fi, 0, 1); if (O.t > O.w) { O.w = O.t + .55; agua.gota(O.x + Math.sin(O.g) * (a + .2), O.z + Math.cos(O.g) * (a + .2), .42, .13); } } else if (O.t > DB + 3.2) { if (--O.n > 0) { O.x += Math.sin(O.g) * 6.5; O.z += Math.cos(O.g) * 6.5; O.t = 0; O.w = 0; if (Math.hypot(O.x - x, O.z - z) < 30 || T.margem(O.x, O.z) > -7) O = null; } else O = null; } };
   const passo = (dt, x, z, g) => { t += dt; eu = [x, z]; passoGarca(dt, x, z); passoBando(dt, x, z, g); passoCardume(dt, x, z); passoBoto(dt, x, z, g); for (const M of [gP, gV, pX, bO]) fecha(M); };
   return { passo, S, bando, mostraBoto, cardume, levanta, limpo, zera: () => { C = null; O = null; B = null; V.length = 0; }, get estado() { return { C, B, O }; } };
 }

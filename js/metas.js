@@ -12,7 +12,7 @@ export function frase(q, kg, nome) {
   const d = q.antes - kg; if (q.antes && d >= 0 && d < q.antes * .25) return `Faltaram ${falta(Math.max(.01, d))} para o seu recorde`;
   return q.anda && q.anda[0] || '';
 }
-const gigante = () => { try { const g = atual(); return `<p class="sem">${g.pego ? 'Peixe da semana: você pegou!' : `Peixe da semana no rio<b>Tucunaré de ${n(g.kg)} kg, ${g.onde}</b>`}</p>`; } catch (e) { return ''; } };
+const gigante = () => { try { const g = atual(); return `<p class="sem">${g.pego ? 'Peixe da semana: você pegou!' : `Peixe da semana na Amazônia<b>Tucunaré de ${n(g.kg)} kg, ${g.onde}</b>`}</p>`; } catch (e) { return ''; } };
 const recado = () => { try { const r = hoje(); return `<p class="sem rec">Recado do caseiro, ${r.onde}<b>${r.texto}</b></p>`; } catch (e) { return ''; } };
 /** quadro da primeira tela */
 export function quadroHoje(D) {

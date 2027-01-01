@@ -12,6 +12,8 @@ export const TIPOS = {
   capim: { onde: 'na beira do capim', peso: { trairao: 1.8, tucunare: 1.7, piau: 1.4, matrinxa: 1.2, pacu: 1.2, pirarucu: 1.2 }, espera: { trairao: 0.75, tucunare: .8, piau: .85, matrinxa: .9, pacu: .9 } },
   boca: { onde: 'na boca do igarapé', peso: { trairao: 1.5, tucunare: 2, matrinxa: 1.6, pirarara: 1.4, pirarucu: 1.3, piau: 1.2 }, espera: { trairao: 0.85, tucunare: .7, matrinxa: .8, pirarara: .85, pirarucu: .85 } },
   aberto: { onde: '', peso: { dourado: 1.3 }, espera: { dourado: .85 } } }; // longe de toda planta
+/* Pantanal: dourado caça rente ao pau caído e na boca do corixo; pacu come debaixo do aguapé. Os números são estimativa do jogo */
+if (globalThis.LAGO === 'pantanal') { const P = (t, e, p, w) => { TIPOS[t].peso[e] = p; TIPOS[t].espera[e] = w; }; P('galhada', 'dourado', 1.9, .75); P('boca', 'dourado', 2, .7); P('aguape', 'dourado', 1.3, .9); P('capim', 'dourado', 1.2, .9); P('aguape', 'pacu', 2, .8); P('galhada', 'pintado', 1.5, .85); P('boca', 'pintado', 1.6, .8); P('aguape', 'pintado', 1.3, .9); TIPOS.boca.onde = 'na boca do corixo'; }
 const suave = x => { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); };
 /** o recanto que manda neste ponto: { tipo, k } com k de 0 a 1, ou null */
 export function onde(L, x, z) { if (!L || !L.length) return null; let m = 1e9, tipo = ''; for (const r of L) { if (!TIPOS[r.tipo]) continue; const d = Math.hypot(x - r.x, z - r.z) - r.raio; if (d < m) { m = d; tipo = r.tipo; } } if (!tipo) return null; if (m < FOLGA) return { tipo, k: suave(1 - m / FOLGA) }; const k = suave((m - 4) / 4); return k > 0 ? { tipo: 'aberto', k } : null; }

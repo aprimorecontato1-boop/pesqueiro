@@ -1,7 +1,7 @@
 // COPIA de glob.js para o rio (etapa 3). Mudancas: ver LEIAME.md
 // Valores compartilhados por todos os materiais: hora do dia, neblina do ar e turbidez da água.
 import * as THREE from '../three.module.js';
-import { ajustaTempo, REPRESA } from '../lago.js'; import { tempoFixo } from '../lagos.js';
+import { ajustaTempo, REPRESA } from '../lago.js'; import { tempoFixo } from '../lagos.js'; import { RIO_JOGO } from './qual_rio.js';
 export const G = {
   uT: { value: 0 }, uFogC: { value: new THREE.Vector3(.36, .43, .52) }, uFogD: { value: .0007 },
   // cor do corpo da água iluminada (refletância x luz / pi), direção e força do sol, luz do céu: unidades do cenário calculado
@@ -64,7 +64,7 @@ gl_FragColor.rgb*=1.-.34*uChuva; // a luz do ambiente das pessoas já vem do cé
 #endif
 if(uLpO>.01&&fl<30.&&vGW.y>-.35){vec3 ng=cross(dFdx(vGW),dFdy(vGW));ng/=max(length(ng),1e-9);if(dot(ng,fd)>0.)ng=-ng;vec3 cn=min(gl_FragColor.rgb,vec3(.35))*dot(uAmb,vec3(.3333))/max(uAmb,vec3(.02)); /* tira o azul da noite antes de pôr a luz da lâmpada */gl_FragColor.rgb+=cn*min(lampada(vGW,ng)*uLpK,vec3(24.));}
 gl_FragColor.rgb=gl_FragColor.rgb*uLuz+vec3(.013,.016,.0145)*max(.9-uBr,0.);
-if(vGW.y<0.){float ws=(cameraPosition.y-vGW.y)/fl,wl=cameraPosition.y>0.?-vGW.y*(1.+1./sqrt(1.-(1.-ws*ws)*.5653)):fl-vGW.y;/* a luz dobra ao entrar na água (Snell): de longe o raso não vira faixa laranja */wl*=mix(.42,1.,smoothstep(.04,.34,-vGW.y)); /* no palmo da beira ainda se vê o fundo */ vec3 ab=exp(-wl*uTurva*vec3(.80,1.30,2.7) /* chá: do dourado para o âmbar, não para o vermelho */);gl_FragColor.rgb=gl_FragColor.rgb*ab+uAgua*(1.-ab);}
+if(vGW.y<0.){float ws=(cameraPosition.y-vGW.y)/fl,wl=cameraPosition.y>0.?-vGW.y*(1.+1./sqrt(1.-(1.-ws*ws)*.5653)):fl-vGW.y;/* a luz dobra ao entrar na água (Snell): de longe o raso não vira faixa laranja */wl*=mix(.42,1.,smoothstep(.04,.34,-vGW.y)); /* no palmo da beira ainda se vê o fundo */ vec3 ab=exp(-wl*uTurva*vec3(${RIO_JOGO.absorve.map(v => v.toFixed(3))}) /* rio preto: chá, do dourado para o âmbar; os outros, a cor de cada um */);gl_FragColor.rgb=gl_FragColor.rgb*ab+uAgua*(1.-ab);}
 else{float f=1.-exp(-max(fl-10.*smoothstep(.0007,.003,uFogD),0.)*uFogD);float su=pow(max(0.,dot(fd/fl,uSol)),6.);gl_FragColor.rgb=mix(gl_FragColor.rgb,uFogC+uSolC*su*.010,f);if(uNevoa>.004)gl_FragColor.rgb=mix(gl_FragColor.rgb,nevoaC(fd/fl),nevoa(vGW));}}
 `;
 // cada pessoa recebe a luz do lugar onde está: sombra de árvore corta o sol, lâmpada soma luz quente
