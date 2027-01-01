@@ -64,6 +64,7 @@ export const ESPECIES = {
     isca: 'Isca viva no fundo', rig: 'boia', beliscos: [1, 2], entre: [.5, 1.1], janela: 1.2, tomada: 'dispara', boca: 1.35, bocaMin: 11.5, espera: [8, 17],
     corrida: [1.8, 3.4], vira: .6, circula: .2, cabeca: .42, vem: .1, poste: .3, saltos: null, fundo: 1.1, arranque: .45, mole: 2.3, planta: .3, margem: 2 },
 };
+if (globalThis.LAGO === 'marias') { ESPECIES.tucunare.nome = 'Tucunaré-azul'; ESPECIES.pintado.nome = 'Surubim'; } // como se chamam por lá
 export const FREIOS = [.27, .39, .52, .66, .82]; // cinco pontos do freio, em fração do que a linha aguenta
 // redondos: 'kg' acima é o porte comum (a base das contas de salto e linha frouxa); o peso sorteado vai do filhote ao recorde (js/tamanho.js)
 const porte = (s, kg) => cl((kg - s.kg[0]) / (s.kg[1] - s.kg[0]));

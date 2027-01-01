@@ -173,3 +173,4 @@ Mural da cabana: madeira da foto weathered_brown_planks, Poly Haven (polyhaven.c
 Pantanal: o traçado das margens e a cor da serra saem de imagem de satélite. Contains modified Copernicus Sentinel data 2025.
 Relevo da serra do Pantanal: Copernicus DEM GLO-30. © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 Aguapé: malha própria do jogo.
+Três Marias: o traçado das margens sai de imagem de satélite. Contains modified Copernicus Sentinel data 2025.
