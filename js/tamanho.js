@@ -45,3 +45,6 @@ export function proporcao(id, kg) {
 }
 /** Comprimento total em metros: kg = k · alto · largo · m³, com k do adulto típico (o mesmo de VIVO e ESPECIES). Peixe velho é mais grosso, então mais pesado no mesmo comprimento. */
 export function metros(id, kg, k) { const p = proporcao(id, kg); return Math.cbrt(kg / (k * p.alto * p.largo)); }
+
+/** o maior que pode sair desta espécie no lago aberto */
+export const maximo = id => ({ ...FAIXA[id], ...pesosDoLago(id) }).max || Infinity;
