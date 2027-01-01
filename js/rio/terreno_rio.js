@@ -9,6 +9,7 @@ export const fbm = (x, y, s = 0, o = 4) => { let a = .5, r = 0, p = 1; for (let 
 
 /** o mapa real encolhido por igual: curvas, ilha e praias iguais, rio de uns 65 m em vez de 155 (arremesso alcança a margem) */
 export const ESC = RIO_JOGO.esc;
+const BAIXO = !!RIO_JOGO.abeto;
 export let CAB = null;
 /** o jogo quer a água para -z e a partida em (0, 0): o mapa inteiro gira e anda para a beira da praia do acampamento ficar na origem. ox, oz = ponto do mapa; s, c = giro */
 export const GIRO = { ox: 0, oz: 0, s: 0, c: 1 }; const mx = (x, z) => GIRO.ox + GIRO.c * x + GIRO.s * z, mz = (x, z) => GIRO.oz - GIRO.s * x + GIRO.c * z, doMapa = (x, z) => { const a = x - GIRO.ox, b = z - GIRO.oz; return [GIRO.c * a - GIRO.s * b, GIRO.s * a + GIRO.c * b]; };
@@ -69,7 +70,7 @@ export const altura = (x, z) => {
     if (p > 0) rasa = .155 * (e < 6 ? e : 6) + (H - .93) * S(4.5, 15, e); /* canela a 2 m, cintura a 6 m, fundo aos 12 */
     return -(barr + (rasa - barr) * p) - .02 - (ruido(x * .3, z * .3, 31) - .5) * .25 * S(2, 10, e); }
   let barr = 0, rasa = 0;
-  if (p < 1) { const B = .5 + 1.5 * S(.2, .8, ruido(x * .018, z * .018, 43)); barr = B * S(0, 2.4, d); if (ALTO && d < 60) { const a = ALTO(x, z); if (a < 0) barr *= 1 + a; /* campo alagado: o capim encosta na água */ else if (a > 0) barr += a * (.62 * S(.1, 2.6, d) + .38 * S(2, 6.5, d)); } }
+  if (p < 1) { const B = .5 + 1.5 * S(.2, .8, ruido(x * .018, z * .018, 43)); barr = BAIXO ? B * .52 * S(-.6, 5.2, d) : B * S(0, 2.4, d); /* rio de geleira: margem baixa de cascalho */ if (ALTO && d < 60) { const a = ALTO(x, z); if (a < 0) barr *= 1 + a; /* campo alagado: o capim encosta na água */ else if (a > 0) barr += a * (BAIXO ? .30 : 1) * (.62 * S(.1, 2.6, d) + .38 * S(2, 6.5, d)); } }
   if (p > 0) rasa = .055 * (d < 14 ? d : 14) + .4 * S(10, 18, d);
   return barr + (rasa - barr) * p - .02 + (fbm(x * .06, z * .06, 6, 2) - .5) * .7 * S(3, 14, d);
 };

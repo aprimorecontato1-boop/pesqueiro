@@ -14,6 +14,8 @@ export const TIPOS = {
   aberto: { onde: '', peso: { dourado: 1.3 }, espera: { dourado: .85 } } }; // longe de toda planta
 /* Pantanal: dourado caça rente ao pau caído e na boca do corixo; pacu come debaixo do aguapé. Os números são estimativa do jogo */
 if (globalThis.LAGO === 'pantanal' || globalThis.LAGO === 'patria') { const P = (t, e, p, w) => { TIPOS[t].peso[e] = p; TIPOS[t].espera[e] = w; }; P('galhada', 'dourado', 1.9, .75); P('boca', 'dourado', 2, .7); P('aguape', 'dourado', 1.3, .9); P('capim', 'dourado', 1.2, .9); P('aguape', 'pacu', 2, .8); P('galhada', 'pintado', 1.5, .85); P('boca', 'pintado', 1.6, .8); P('aguape', 'pintado', 1.3, .9); TIPOS.boca.onde = 'na boca do corixo'; if (LAGO === 'patria') TIPOS.aguape.onde = 'perto do camalote'; }
+/* Kenai: o rei sobe pelo canal fundo e descansa atrás do pau caído; a truta fica colada na margem e na galhada. Estimativa */
+if (globalThis.LAGO === 'kenai') { TIPOS.capim.onde = 'na beira do junco'; TIPOS.galhada.peso.truta = 1.7; TIPOS.galhada.espera.truta = .75; TIPOS.galhada.peso.salmao = 1.3; TIPOS.galhada.espera.salmao = .85; TIPOS.capim.peso.truta = 1.6; TIPOS.capim.espera.truta = .8; TIPOS.aberto.peso.salmao = 1.5; TIPOS.aberto.espera.salmao = .85; }
 /* Ebro: siluro na sombra do pau caído e no canal fundo; carpa na beira do caniço. Estimativa */
 if (globalThis.LAGO === 'ebro') { TIPOS.capim.onde = 'na beira do caniço'; TIPOS.galhada.peso.siluro = 1.8; TIPOS.galhada.espera.siluro = .75; TIPOS.capim.peso.siluro = 1.2; TIPOS.capim.peso.carpa = 1.9; TIPOS.capim.espera.carpa = .75; TIPOS.aberto.peso.siluro = 1.3; TIPOS.aberto.espera.siluro = .9; }
 /* Piraíba é do canal aberto e fundo (SeriouslyFish); jaú no poço, perto de pau: isso e os números são estimativa do jogo */

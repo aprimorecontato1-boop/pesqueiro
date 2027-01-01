@@ -182,3 +182,7 @@ Relevo do cânion do Ebro: Copernicus DEM GLO-30. © DLR e.V. 2010-2014 and © A
 Siluro: modelado do zero para este jogo; proporções conferidas em fotos do iNaturalist (CC BY).
 
 Piraíba e jaú: modelados do zero para este jogo; proporções e cores conferidas em fotos do iNaturalist (CC BY).
+
+Rio Kenai: o traçado das margens sai de imagem de satélite. Contains modified Copernicus Sentinel data 2025. Serra: Copernicus DEM GLO-30, mesmos créditos do Ebro; no jogo a altura dela foi aumentada.
+Salmão-rei e truta arco-íris: modelados do zero para este jogo; proporções conferidas em fotos do iNaturalist (CC BY).
+Abetos e arbustos do Kenai: montados com plantas da Poly Haven (CC0).

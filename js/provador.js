@@ -36,6 +36,8 @@ vec3 x=g*(uSolC*.3183*max(uSol.y,0.)*so()+vec3(.62,.70,.92)*ao);gl_FragColor=vec
   O.entra = () => { if (O.on) return; guarda = corpo.noLago ? [corpo.pos.x, corpo.pos.z, corpo.rumo] : null; O.on = 1; O.mexeu = agora(); corpo.mora(dentro, 1); corpo.poe(0, 0, 0); veste(); v.plano = 'corpo'; v.alvo = v.yaw = -.33; [v.y, v.a] = PLANO.corpo; for (let i = 0; i < 8; i++) corpo.atualizar(.03, t += .03, { modo: 'livre' }); };
   O.sai = () => { if (!O.on) return; O.on = 0; for (const [o, c] of fora.splice(0)) c ? c.add(o) : o.removeFromParent(); veste(); corpo.mora(null, 0); if (corpo.noLago && guarda) corpo.poe(...guarda); guarda = null; };
   O.volta = (a, p) => { v.alvo = v.yaw = a; giro = 0; if (p) { PLANO.solto = p; v.plano = 'solto'; [v.y, v.a] = p; } };
+  /** gira até este ângulo, pelo caminho mais curto */
+  O.gira = a => { O.mexeu = agora(); giro = 0; const d = a - v.alvo; v.alvo += d - Math.round(d / (2 * PI)) * 2 * PI; };
   O.plano = n => { O.mexeu = agora(); if (PLANO[n]) v.plano = n; };
   const posa = dt => { if (qual() !== pal) veste(); if (Math.hypot(corpo.pos.x, corpo.pos.z) > .4) { guarda = [corpo.pos.x, corpo.pos.z, corpo.rumo]; corpo.poe(0, 0, 0); } /* o lago ficou pronto com ele aqui: guarda onde ele deve voltar */ corpo.mora(dentro, 1);
     const [y, a] = PLANO[v.plano], k = 1 - Math.exp(-dt * 6); v.y += (y - v.y) * k; v.a += (a - v.a) * k; if (!dedo) { v.alvo += giro * dt; giro *= Math.exp(-dt * 3); } v.yaw += (v.alvo - v.yaw) * (1 - Math.exp(-dt * 14)); corpo.atualizar(dt, t += dt, { modo: 'livre' });

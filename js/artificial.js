@@ -13,6 +13,8 @@ export const ISCAS = { artificial: 'superficie', helice: 'helice', meiaagua: 'me
 export const GOSTO = {
   dourado: { cad: [.17, .28], pausa: 1.0, naPausa: .35, erra: .42, isca: { superficie: .92, helice: .85, meia: 1.15, popper: .9, stick: .8, sapo: .6, helicona: .8, spinner: 1.05, colher: 1.2, jig: .9 }, reto: 1.25 },
   tucunare: { cad: [.22, .40], pausa: 1.9, naPausa: .75, erra: .5, isca: { superficie: 1.1, helice: 1.12, meia: .88, popper: 1.12, stick: 1.05, sapo: .8, helicona: 1.12, spinner: .9, colher: .92, jig: 1.0 }, reto: .8 },
+  salmao: { cad: [.20, .34], pausa: 1.2, naPausa: .3, erra: .35, isca: { superficie: .5, helice: .5, meia: 1.25, popper: .45, stick: .5, sapo: .4, helicona: .5, spinner: 1.1, colher: 1.3, jig: 1.05 }, reto: 1.3 }, // segue a colher e bate na puxada firme
+  truta: { cad: [.16, .28], pausa: 1.3, naPausa: .5, erra: .42, isca: { superficie: .85, helice: .7, meia: 1.05, popper: .7, stick: .85, sapo: .5, helicona: .5, spinner: 1.3, colher: 1.15, jig: 1.05 }, reto: 1.0 },
   trairao: { cad: [.35, .60], pausa: 2.4, naPausa: .85, erra: .5, isca: { superficie: .9, helice: 1.0, meia: .85, popper: 1.02, stick: .95, sapo: 1.3, helicona: 1.35, spinner: 1.05, colher: .85, jig: .9 }, reto: .6 }, // bate no barulho e na parada: toque pesado, pausa longa
   matrinxa: { cad: [.15, .25], pausa: 1.1, naPausa: .6, erra: .45, isca: { superficie: 1, helice: .85, meia: 1.05, popper: .85, stick: .95, sapo: .6, helicona: .6, spinner: 1, colher: 1.1, jig: .85 }, reto: .9 }, // iscas: puxada irregular, bate na parada
   pirarucu: { cad: [.28, .5], pausa: 2.2, naPausa: .6, erra: .4, isca: { superficie: .8, helice: .8, meia: 1, popper: .85, stick: .8, sapo: .9, helicona: .9, spinner: .9, colher: .9, jig: 1 }, reto: .7 } };

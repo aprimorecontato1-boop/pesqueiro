@@ -40,7 +40,7 @@ export function criarTela({ raiz, diario, iscas, LAGOS, lagoAtual, lugar = {}, a
   const $ = s => el.querySelector(s), corpo = $('.c-corpo'), ir = $('.c-ir'); let pronto = 0, carga = 0, viva = 0;
   const cartao = (tipo, id, on, tit, sub, txt) => `<button class="c-op${on ? ' on' : ''}" data-${tipo}="${id}" aria-pressed="${!!on}"><b>${esc(tit)}</b>${sub ? `<em>${esc(sub)}</em>` : ''}${txt ? `<small>${esc(txt)}</small>` : ''}</button>`;
   let regua = null; // chicote
-  const VE = criaVestir({ el, corpo }), FI = criarFichas({ el, diario, iscas, peixes: () => peixesDo(S.lago) });
+  const VE = criaVestir({ el, corpo, pescador: () => O.PRV && O.PRV.corpo, gira: a => O.PRV && O.PRV.gira && O.PRV.gira(a) }), FI = criarFichas({ el, diario, iscas, peixes: () => peixesDo(S.lago) });
   const TELA = {
     pescador: () => VE.tela(),
     varas: () => BA.prateleira(),

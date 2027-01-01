@@ -14,16 +14,16 @@ export const malhasDe = nome => bin(`dados/${nome}.json`).then(ab => {
     g.setIndex(new THREE.BufferAttribute(new Uint16Array(ab, o + p.ind, p.t * 3), 1)); g.computeBoundingSphere(); R[p.nome] = g; } return R; });
 /** material único do barco, do remo e do colete: textura x cor do vértice; o casco fica molhado e escuro rente à água */
 export const materialBarco = () => MT ||= materialDe('caiaque');
-export const materialDe = nome => (async () => {
+export const materialDe = (nome, tinta = null) => (async () => { // tinta: { U: uniforms, decl, cor } muda a cor do pano pela máscara que mora no alfa do relevo (colete.js)
   const tl = new THREE.TextureLoader(), [cor, rel] = await Promise.all([`img/${nome}.webp`, `img/${nome}_r.webp`].map(u => tl.loadAsync(u))); for (const t of [cor, rel]) { t.flipY = false; t.anisotropy = 4; } cor.colorSpace = THREE.SRGBColorSpace;
-  const mk = pano => fx(new THREE.MeshStandardMaterial({ map: cor, normalMap: rel, roughness: 1, metalness: 1, side: pano ? THREE.DoubleSide : THREE.FrontSide }), s => {
+  const mk = pano => fx(new THREE.MeshStandardMaterial({ map: cor, normalMap: rel, roughness: 1, metalness: 1, side: pano ? THREE.DoubleSide : THREE.FrontSide }), s => { if (tinta) Object.assign(s.uniforms, tinta.U);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aCor,aMat;varying vec4 vC;varying vec3 vMt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvC=vec4(aCor.rgb,aCor.a);vMt=aMat.xyz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vC;varying vec3 vMt;float gLu,gMo;')
-      .replace('#include <map_fragment>', `vec4 tx=texture2D(map,vMapUv);vec3 cv=vC.rgb*vC.rgb;diffuseColor.rgb=tx.rgb*cv;gLu=tx.a*vC.a;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vC;varying vec3 vMt;float gLu,gMo;' + (tinta ? tinta.decl : ''))
+      .replace('#include <map_fragment>', `vec4 tx=texture2D(map,vMapUv);${tinta ? tinta.cor : ''}vec3 cv=vC.rgb*vC.rgb;diffuseColor.rgb=tx.rgb*cv;gLu=tx.a*vC.a;
 gMo=vMt.z*smoothstep(.052,.018,vGW.y+.016*sin(vGW.x*7.+vGW.z*5.)*sin(vGW.z*9.-vGW.x*3.));diffuseColor.rgb*=1.-.30*gMo;`)
       .replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replace('vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;', 'vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;mapN.z=sqrt(max(.04,1.-dot(mapN.xy,mapN.xy)));'))
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(clamp(vMt.x*texture2D(normalMap,vMapUv).b*2.,.12,1.),.14,gMo);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vMt.y;')
       .replace('#include <aomap_fragment>', '{float ao=gLu;reflectedLight.indirectDiffuse*=ao;reflectedLight.indirectSpecular*=clamp(ao*ao*1.15,0.,1.);reflectedLight.directDiffuse*=mix(.72,1.,ao);}');
-  }, pano ? 'colete' : 'barco'); return { duro: mk(false), pano: mk(true) }; })();
+  }, (pano ? 'colete' : 'barco') + (tinta ? 'T' : '')); return { duro: mk(false), pano: mk(true) }; })();
 /** solta da memória as malhas, os materiais e as duas texturas; quem pedir de novo baixa outra vez */
 export async function livrarBarco() { const a = MA, b = MT; MA = MT = null; if (a) { const M = await a; for (const k in M) if (M[k].isBufferGeometry) M[k].dispose(); } if (b) { const m = await b; m.duro.map.dispose(); m.duro.normalMap.dispose(); m.duro.dispose(); m.pano.dispose(); } }

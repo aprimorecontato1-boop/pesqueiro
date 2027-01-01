@@ -11,7 +11,7 @@ import { quadroHoje } from './metas.js'; import { criarDiario } from './diario.j
 import { carregaPecas } from './equipe.js'; import { corDaLinha } from './rod.js'; import { G } from './glob.js'; // bancada
 const CABANA = true; // a vista com movimento; se o aparelho não der conta, volta sozinha a imagem parada da cabana
 const IDA = 'pesqueiro.ida', poe = v => { try { sessionStorage.setItem(IDA, v); return true; } catch (e) { return false; } };
-const CASA = window.RIO ? (['pantanal', 'marias', 'patria', 'ebro'].includes(globalThis.LAGO || window.QUALRIO) ? globalThis.LAGO || window.QUALRIO : 'acampa') : 'cabana', pinta = (cls = '') => `<picture class="${cls}"><source media="(orientation:landscape)" srcset="img/${CASA}_h.webp"><img src="img/${CASA}_v.webp" alt="" draggable="false"></picture>`;
+const CASA = window.RIO ? (['pantanal', 'marias', 'patria', 'ebro', 'kenai'].includes(globalThis.LAGO || window.QUALRIO) ? globalThis.LAGO || window.QUALRIO : 'acampa') : 'cabana', pinta = (cls = '') => `<picture class="${cls}"><source media="(orientation:landscape)" srcset="img/${CASA}_h.webp"><img src="img/${CASA}_v.webp" alt="" draggable="false"></picture>`;
 
 export async function criarFluxo({ op, Q }) {
   const { LAGOS } = await import('./lagos.js');
