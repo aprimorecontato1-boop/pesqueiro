@@ -11,7 +11,7 @@ export const OCULOS = [['nada', 'Sem óculos', ''], ['fume', 'Fumê', '#1b1d1f']
 // camisa e calça: a primeira cor é a do próprio tecido; as outras entram por conta e guardam dobra, costura e sujeira da foto
 export const CAMISA = [['salvia', 'Sálvia', '#7d8574'], ['gelo', 'Gelo', '#a3a7a2'], ['azul', 'Azul', '#38566d'], ['areia', 'Areia', '#a98f68'], ['terra', 'Terra', '#6a3c2c'], ['grafite', 'Grafite', '#3d4043']];
 // modelo da camisa: o desenho entra por conta no próprio tecido e respeita dobra e costura
-export const ESTAMPA = [['lisa', 'Lisa'], ['xadrez', 'Xadrez'], ['recorte', 'Duas cores'], ['camuflada', 'Camuflada']];
+export const ESTAMPA = [['lisa', 'Lisa'], ['xadrez', 'Xadrez'], ['recorte', 'Duas cores'], ['camuflada', 'Camuflada'], ['uv', 'Proteção UV'], ['escama', 'Escamas'], ['dourado', 'Dourado'], ['tucunare', 'Tucunaré']];
 export const CALCA = [['areia', 'Areia', '#a58a68'], ['militar', 'Verde militar', '#474b39'], ['cinza', 'Cinza', '#6b6e70'], ['jeans', 'Azul', '#3c4c61'], ['preta', 'Preta', '#2f3033']];
 export const CORTE = [['curta', 'Manga curta'], ['comprida', 'Manga comprida']];
 export const PERNA = [['calca', 'Comprida'], ['bermuda', 'Bermuda']];
