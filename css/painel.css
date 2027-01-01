@@ -126,3 +126,7 @@
 .letrao .p-dica{font-size:29px}.letrao .p-mini{font-size:23px}.letrao .p-fim span{font-size:22px}.letrao .p-guia span{font-size:22px}.letrao .p-guia small{font-size:19px}
 .letrao .p-acao span{font-size:20px}.letrao .p-isca b{font-size:23px}.letrao .p-isca small{font-size:16px}.letrao .p-freio span{font-size:19px}.letrao .p-res p{font-size:20px}
 .letrao #pausa button{font-size:21px}.letrao #pausa p{font-size:18px}
+
+/* balde de isca viva: terceiro botão, só em peixe miúdo do lago da cabana */
+.f-um .f-balde{grid-column:1/-1}.p-res.foto .f-um .f-balde{height:54px;font-size:18px!important}.f-balde[hidden]{display:none}
+@media (orientation:landscape){.f-um .f-balde{grid-column:auto}}
