@@ -13,7 +13,7 @@ export const TIPOS = {
   boca: { onde: 'na boca do igarapé', peso: { trairao: 1.5, tucunare: 2, matrinxa: 1.6, pirarara: 1.4, pirarucu: 1.3, piau: 1.2 }, espera: { trairao: 0.85, tucunare: .7, matrinxa: .8, pirarara: .85, pirarucu: .85 } },
   aberto: { onde: '', peso: { dourado: 1.3 }, espera: { dourado: .85 } } }; // longe de toda planta
 /* Pantanal: dourado caça rente ao pau caído e na boca do corixo; pacu come debaixo do aguapé. Os números são estimativa do jogo */
-if (globalThis.LAGO === 'pantanal') { const P = (t, e, p, w) => { TIPOS[t].peso[e] = p; TIPOS[t].espera[e] = w; }; P('galhada', 'dourado', 1.9, .75); P('boca', 'dourado', 2, .7); P('aguape', 'dourado', 1.3, .9); P('capim', 'dourado', 1.2, .9); P('aguape', 'pacu', 2, .8); P('galhada', 'pintado', 1.5, .85); P('boca', 'pintado', 1.6, .8); P('aguape', 'pintado', 1.3, .9); TIPOS.boca.onde = 'na boca do corixo'; }
+if (globalThis.LAGO === 'pantanal' || globalThis.LAGO === 'patria') { const P = (t, e, p, w) => { TIPOS[t].peso[e] = p; TIPOS[t].espera[e] = w; }; P('galhada', 'dourado', 1.9, .75); P('boca', 'dourado', 2, .7); P('aguape', 'dourado', 1.3, .9); P('capim', 'dourado', 1.2, .9); P('aguape', 'pacu', 2, .8); P('galhada', 'pintado', 1.5, .85); P('boca', 'pintado', 1.6, .8); P('aguape', 'pintado', 1.3, .9); TIPOS.boca.onde = 'na boca do corixo'; if (LAGO === 'patria') TIPOS.aguape.onde = 'perto do camalote'; }
 if (globalThis.LAGO === 'marias') { TIPOS.galhada.onde = 'nos paus secos'; TIPOS.galhada.peso.tucunare = 2.5; TIPOS.galhada.espera.tucunare = .65; TIPOS.galhada.peso.pintado = 1.2; }
 const suave = x => { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); };
 /** o recanto que manda neste ponto: { tipo, k } com k de 0 a 1, ou null */
