@@ -167,3 +167,5 @@ Forma dos músculos (medida, sem copiar a malha): BodyParts3D, © The Database C
 https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
 
 Mata do rio: montada e fotografada no Blender com modelos Poly Haven (https://polyhaven.com), licença CC0: jacaranda_tree, island_tree_01, island_tree_02, island_tree_03, tree_small_02, searsia_burchellii, searsia_lucida, shrub_02, pachira_aquatica_01, othonna_cerarioides, grass_medium_01, grass_medium_02, grass_bermuda_01, anthurium_botany_01, fern_02. Palmeiras, cipós e capim da água feitos para o jogo.
+
+Mural da cabana: madeira da foto weathered_brown_planks, Poly Haven (polyhaven.com), licença CC0.

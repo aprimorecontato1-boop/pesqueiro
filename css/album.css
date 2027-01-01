@@ -17,3 +17,13 @@ html.cheia #album{bottom:auto;height:var(--alto)}#album.al-preso{overflow:hidden
 /* deitado, a frase (instalar no Android, tela de início no iPhone) vai para o lado, para não empurrar o menu contra o título */
 #abre2 .menu~p[hidden]{display:none}@media (orientation:landscape){#abre2 .menu~p{position:absolute;right:calc(100% + 24px);top:0;width:min(38vw,340px);max-width:none;padding:12px 14px;border-radius:6px;background:rgba(16,22,15,.62)}}
 @media (orientation:landscape) and (max-width:740px){#abre2 .menu~p{top:-64px}#abre2 .menu button{font-size:17px;padding-left:4px;padding-right:4px}#abre2 .menu .a-nit,#abre2 .menu .a-inst{font-size:14px}}
+
+/* mural da cabana: fotos reveladas na parede de tábua */
+#album h3{margin:0 0 10px;font:600 26px/1 var(--cond)}#album [hidden]{display:none}#album .al-todas{margin-top:26px}
+.al-mural>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px;padding:20px 16px;border-radius:6px;background:linear-gradient(rgba(16,14,8,.12),rgba(16,14,8,.32)),url(../img/mural_tabua.webp) 0 0/440px;max-width:760px}
+#album .al-quadro{position:relative;display:block;min-width:0;padding:7px 7px 9px;border-radius:2px;background:#ece8db;color:#1c2117;text-align:left;box-shadow:0 5px 12px rgba(0,0,0,.5);touch-action:pan-y;transform:rotate(-1.1deg)}
+#album .al-quadro:nth-child(2n){transform:rotate(.9deg)}#album .al-quadro:nth-child(3n){transform:rotate(-.4deg)}
+.al-quadro::before{content:'';position:absolute;z-index:1;top:3px;left:50%;width:9px;height:9px;margin-left:-4px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d9d8ca,#6b6a60 60%,#3a3a34);box-shadow:0 2px 2px rgba(0,0,0,.45)}
+.al-quadro img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:#c9c5b6}.al-quadro img:not([src]){visibility:hidden}
+.al-quadro b{display:block;margin-top:7px;font:600 20px/1.05 var(--cond)}.al-quadro span{display:block;margin-top:2px;font:600 15px/1.1 Barlow,sans-serif}
+@media (min-width:620px){.al-mural>div{grid-template-columns:repeat(3,minmax(0,1fr))}}
