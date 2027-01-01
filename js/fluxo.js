@@ -1,6 +1,7 @@
 // Fluxo do jogo: abertura -> escolha da tralha -> lago, e do lago de volta para a tralha. Um só canvas: quem está na tela desenha, o outro espera.
 // A cabana é só o lado de fora (js/cabana.js: cabana, garagem com a caminhonete e o lago): a mesma vista fica atrás da abertura e da escolha da tralha. Não se entra nela.
 // Trocar de lago recarrega a página já no lago escolhido (a memória do celular não aguenta os dois juntos); a escolha vai pelo caderno e pela sessão.
+import { carregaColecao } from './colecao.js';
 import { criarProvador } from './provador.js';
 import { NOMES, modoNit, proxNit } from './nitidez.js';
 import { vistaAgora } from './tempoluz.js'; // tempo
@@ -30,7 +31,7 @@ export async function criarFluxo({ op, Q }) {
   const lagoDentro = e => { onde = 'lago'; F.provando(); if (C) C.dorme(); /* devolve a memória das fotos da cabana */ fundo.hidden = true; tela.mostra(0); document.querySelector('#painel').style.visibility = ''; const pesca = P.pesca; muda(e.clima, true); arma(e); pesca.comecar(); pesca.aoBarco = b => { tela.S.barco = b; diario.escolha({ barco: b }); }; pesca.trocaBarco && pesca.trocaBarco(); casa.hidden = false; if (troca) troca.hidden = false; const tv = P.tv; if (tv) { if (querTV && !tv.on) { querTV = 0; tv.convida(); } else if (tv.lembrado()) tv.liga(true); } if (!ab.hidden) some(); };
   const vai = (e, outro) => { if (outro) { if (!poe(e.lago)) location.hash = e.lago; onde = 'indo'; ab.hidden = false; ab.classList.remove('sai'); ab.querySelector('.pe').innerHTML = `<p role="status">Indo para ${LAGOS[e.lago].nome}</p>`; tela.mostra(0); setTimeout(() => location.href.includes('lago=') ? location.replace(location.pathname) : location.reload(), 350); return; } lagoDentro(e); };
   const semVida = () => { if (!C) return; const c = C; C = null; ab.classList.remove('viva'); fundo.hidden = onde !== 'cabana'; c.livra(); }; // celular fraco: fica a imagem parada
-  F.cabana = async a => { N = a.N; const le = async n => (await fetch(`dados/${n}.json`)).json(), [iscas, pecas, lugar] = await Promise.all([le('iscas'), le('pecas'), le('bancada')]); carregaPecas(pecas); const { criarTela } = await import('./cabanatela.js');
+  F.cabana = async a => { N = a.N; const le = async n => (await fetch(`dados/${n}.json`)).json(), [iscas, pecas, lugar] = await Promise.all([le('iscas'), le('pecas'), le('bancada'), carregaColecao()]); carregaPecas(pecas); const { criarTela } = await import('./cabanatela.js');
     tela = criarTela({ raiz: document.body, diario, iscas, lugar, LAGOS, lagoAtual: lago, aoIr: vai, aoTempo: n => C && C.hora(vistaAgora(n)), aoTV: () => (querTV = querTV ? 0 : 1) }); tela.tv(querTV);
     const vest = direto ? null : provador(); // quem foi direto para a água ganha o provador logo depois que ela abre
     if (CABANA && !direto && !op.has('semcabana')) try { C = await (await import('./cabana.js')).criarCabana({ renderer: N.r, N, Q, aoCansar: () => setTimeout(semVida) }); C.hora(vistaAgora(tela.S.clima)); C.tamanho(innerWidth, innerHeight); if (onde === 'abertura') ab.classList.add('viva'); } catch (e) { C = null; console.warn('cabana sem o desenho 3D', e && e.message); }

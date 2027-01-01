@@ -45,6 +45,8 @@ export const VIVO = {
   // couro: cranio = parte da frente que é osso e não dobra; barriga = quanto vira de barriga para cima cansado; rabo = gosto por dar rabada na flor da água
   pirarara: { k: 18.5, varre: .9, vmax: 3.3, acel: 9.5, giro: 3.4, onda: 1.05, amp: [.007, 0, .135, .32, 1.4], banca: .28, dobra: .155, passada: .6, salto: null, sacode: 2.3, cranio: .28, barriga: 1, rabo: .6, firme: .45 },
   siluro: { k: 6.7, varre: .92, vmax: 3.5, acel: 10, giro: 4.2, onda: .86, amp: [.006, 0, .15, .36, 1.3], banca: .30, dobra: .21, passada: .62, salto: null, sacode: 2.6, cranio: .24, barriga: .8, rabo: .7, firme: .1, cai: .2 }, // rabo comprido: ondula do meio para trás
+  piraiba: { k: 8.6, varre: .94, vmax: 4, acel: 12, giro: 3.6, onda: .92, amp: [.007, 0, .12, .30, 1.35], banca: .32, dobra: .17, passada: .66, salto: null, sacode: 2.6, cranio: .28, barriga: .8, rabo: .5, firme: .1, cai: .2 },
+  jau: { k: 16.5, varre: .9, vmax: 3.1, acel: 9.5, giro: 3.4, onda: 1, amp: [.007, 0, .135, .31, 1.4], banca: .28, dobra: .165, passada: .6, salto: null, sacode: 2.6, cranio: .32, barriga: 1, rabo: .6, firme: .35 },
   pintado: { k: 8.8, varre: .95, vmax: 4.3, acel: 16, giro: 4.6, onda: .95, amp: [.009, 0, .13, .30, 1.35], banca: .36, dobra: .175, passada: .68, salto: null, sacode: 3.8, cranio: .36, barriga: .7, rabo: .45, firme: 0, cai: .2 },
 };
 const EST = { livre: [.22, .75], corre: [1, 1.15], vira: [.95, 1.1], briga: [.55, 1], circula: [.55, .9], cabeceia: [.4, .6, 1], planta: [.5, .35], /* couro, video */ sobe: [.9, 1.1], cansa: [.25, .55, 0, .55], vem: [.4, .7], respira: [.2, .5], vencido: [.12, .16, 0, 1], rede: [.1, .1, 0, 1], salto: [.9, 1] };

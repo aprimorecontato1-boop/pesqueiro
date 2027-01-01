@@ -13,4 +13,4 @@ export const lembra = (est, id) => { const k = est + '.' + grupo(est, id); if (l
 export const ultima = (est, iscas) => iscas.find(i => i.id === le()[est]) || iscas[0];
 /** trocou a ponta: fica a mesma isca se ela serve; se não, a última usada daquele jeito */
 export function troca(est, iscas, de, g) { const L = doGrupo(est, iscas, g); if (!L.length) return null; const ult = L.find(i => i.id === le()[est + '.' + g]), ps = [PAR[de], ...volta(de)].filter(Boolean), pares = L.filter(i => ps.includes(i.id)); return pares.find(i => i === ult) || pares[0] || ult || L[0]; }
-export const curto = (est, i) => (ISCAS[est + '_' + i.id] || {}).curto || i.curto || i.nome;
+export const curto = (est, i) => i.n0 && i.nome !== i.n0 ? i.nome /* nome de lá */ : (ISCAS[est + '_' + i.id] || {}).curto || i.curto || i.nome;

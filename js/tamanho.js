@@ -8,6 +8,8 @@ export const FAIXA = {
   pacu: { min: .3, meio: 2.8, tipico: 4, max: 20, jeito: 'redondo' },
   pirarara: { min: 1.5, meio: 14, tipico: 18, max: 70, jeito: 'couro' },
   siluro: { min: 2, meio: 22, tipico: 24, max: 130, jeito: 'couro' },
+  piraiba: { min: 3, meio: 24, tipico: 30, max: 150, jeito: 'couro' },
+  jau: { min: 2, meio: 15, tipico: 18, max: 100, jeito: 'couro' },
   pintado: { min: 1, meio: 8, tipico: 10, max: 100, jeito: 'couro' },
   carpa: { min: .4, meio: 4, tipico: 5, max: 34.3, jeito: 'carpa' },
   capim: { min: .5, meio: 5.5, tipico: 7, max: 39.7, jeito: 'longo' },
@@ -34,7 +36,7 @@ const JEITO = { cabecuda: { olho: -.115, alto: .035, largo: .065, cabeca: 0, nad
   redondo: { olho: -.115, alto: .035, largo: .045, cabeca: -.022, nad: -.035 }, couro: { olho: -.13, alto: .025, largo: .07, cabeca: -.012, nad: -.03 },
   carpa: { olho: -.115, alto: .035, largo: .065, cabeca: -.022, nad: -.03 }, longo: { olho: -.115, alto: .03, largo: .055, cabeca: -.018, nad: -.03 } };
 // peixefis: quanto enche do peixe médio até o recorde: ventre, flanco, dorso, pedúnculo. Medido na malha: antes o corpo era fino demais para o peso (dourado 1,4 kg por litro; peixe de verdade fica perto de 1,0).
-const GORDO = { trairao: [.16, .16, .06, 0], dourado: [.30, .27, .09, 0], piau: [.26, .20, .06, 0], matrinxa: [.26, .20, .06, 0], tambaqui: [0, .05, .03, 0], tambacu: [0, .05, .04, 0], pacu: [0, .04, .02, 0], tilapia: [.08, .10, .04, 0], carpa: [.07, .13, .05, -.03], capim: [.10, .10, .03, 0], cabecuda: [.24, .08, .02, -.05], pirarucu: [.30, .08, 0, -.14], pirarara: [.16, .14, 0, -.04], pintado: [.12, .12, 0, 0], siluro: [.16, .12, 0, -.06] };
+const GORDO = { trairao: [.16, .16, .06, 0], dourado: [.30, .27, .09, 0], piau: [.26, .20, .06, 0], matrinxa: [.26, .20, .06, 0], tambaqui: [0, .05, .03, 0], tambacu: [0, .05, .04, 0], pacu: [0, .04, .02, 0], tilapia: [.08, .10, .04, 0], carpa: [.07, .13, .05, -.03], capim: [.10, .10, .03, 0], cabecuda: [.24, .08, .02, -.05], pirarucu: [.30, .08, 0, -.14], pirarara: [.16, .14, 0, -.04], pintado: [.12, .12, 0, 0], siluro: [.16, .12, 0, -.06], piraiba: [.18, .16, .02, 0], jau: [.20, .14, .02, 0] };
 // quem já vem cheio da malha nova enche menos: volume da malha (comprimento 1) magra e cheia, e quanto a cheia ainda ganha
 const CHEIO = { dourado: [.0189, .0254, [.12, .08, .02, 0]], piau: [.0180, .0250, [0, 0, 0, 0]] };
 export const gordura = (id, kg, vol = 0) => { const F = FAIXA[id], H = CHEIO[id], c = H ? cl((vol - H[0]) / (H[1] - H[0]), 0, 1) : 0, G = GORDO[id] && GORDO[id].map((v, i) => H ? v + (H[2][i] - v) * c : v); if (!F || !G) return null; const k0 = F.meio * .35, g = cl(Math.log(kg / k0) / Math.log(F.max / k0), 0, 1); return G.map(v => v * g); };

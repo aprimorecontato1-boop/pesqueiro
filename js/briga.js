@@ -64,6 +64,13 @@ export const ESPECIES = {
   siluro: { nome: 'Siluro', kg: [8, 60], tipico: 24, vara: '80 lb', max: 36.3, rec: 1.05, curso: 1.35, forca: [2.85, .63], vel: 3.5, folego: 31, k: 6.7,
     isca: 'Peixe de isca no fundo', rig: 'boia', beliscos: [1, 2], entre: [.8, 1.6], janela: 1.5, tomada: 'arrasta', boca: 1.6, bocaMin: 16, bocaLeve: .7, espera: [9, 20],
     corrida: [3.8, 6.6], vira: .4, circula: .24, cabeca: .16, vem: .06, poste: .4, saltos: null, fundo: 1.3, arranque: .5, mole: 2.5, planta: .5, margem: 3 },
+  // piraíba: corrida comprida rio abaixo, a maior de couro; jaú: bruto, desce e gruda no poço. Estimativa
+  piraiba: { nome: 'Piraíba', kg: [10, 70], tipico: 30, vara: '60 lb', max: 27.2, rec: 1.05, curso: 1.35, forca: [2.75, .63], vel: 4, folego: 30, k: 8.6,
+    isca: 'Peixe inteiro no canal', rig: 'boia', beliscos: [1, 2], entre: [.9, 1.8], janela: 1.5, tomada: 'arrasta', boca: 1.6, bocaMin: 16, bocaLeve: .7, espera: [10, 22],
+    corrida: [4.2, 7], vira: .38, circula: .2, cabeca: .12, vem: .08, poste: .28, saltos: null, fundo: 1.3, arranque: .6, mole: 2.5, planta: .36, margem: 3 },
+  jau: { nome: 'Jaú', kg: [6, 45], tipico: 18, vara: '60 lb', max: 27.2, rec: 1.05, curso: 1.3, forca: [2.85, .63], vel: 3.1, folego: 30, k: 16.5,
+    isca: 'Peixe inteiro no poço', rig: 'boia', beliscos: [1, 2], entre: [.9, 1.8], janela: 1.6, tomada: 'arrasta', boca: 1.7, bocaMin: 17, bocaLeve: .7, espera: [9, 21],
+    corrida: [3.4, 5.8], vira: .33, circula: .2, cabeca: .14, vem: .05, poste: .44, saltos: null, fundo: 1.3, arranque: .5, mole: 2.6, planta: .66, margem: 3 },
   pintado: { nome: 'Pintado', kg: [3, 22], tipico: 7, vara: '40 lb', max: 18.1, rec: 1.2, curso: 1.2, forca: [2.3, .64], vel: 4.3, folego: 19, k: 8.8,
     isca: 'Isca viva no fundo', rig: 'boia', beliscos: [1, 2], entre: [.5, 1.1], janela: 1.2, tomada: 'dispara', boca: 1.35, bocaMin: 11.5, espera: [8, 17],
     corrida: [1.8, 3.4], vira: .6, circula: .2, cabeca: .42, vem: .1, poste: .3, saltos: null, fundo: 1.1, arranque: .45, mole: 2.3, planta: .3, margem: 2 },
@@ -98,10 +105,12 @@ export const GENIO = {
   pirarucu: { vida: [3.5, 1.9, .66, 1, .85, .11], pf: [1, 1, 1.08, .8], boca: 0.95 /* pesca75: devolve a chance de antes das puxadas novas */, erra: { folga: .3, teima: [1, .93, .77, 1.16], pena: [0.18, 0.158, 0.124, 0.150] }, alivio: 0.85, /* briga70: não abaixar a vara ou não puxar para o lado deixou de rasgar a boca; quem faz ganha */ ar: 24, arr: [3, 5], longa: .30, zig: .03, planta: .20, cab: [1.5, .55], finge: .36, medo: [7, 2], pier: .15, surto: .08 }, // lento e bruto; sobe para respirar
   pirarara: { vida: [3.4, 1.7, .7, 1, 1, .06], pf: [1, 1, 1.1, .9], erra: { folga: .6, teima: 1, pena: .3 }, cola: 1.35, arr: [4, 6.8], longa: .42, zig: 0, planta: .62, cab: [1.1, .30], finge: .10, medo: [6, 3], pier: .55, surto: .05 }, // gruda no fundo
   siluro: { vida: [3.5, 1.5, .75, 1, 1.2, .07], pf: [1.05, .9, 1.1, .7], erra: { folga: .6, teima: 1, pena: .3 }, cola: 1.3, arr: [4, 7], longa: .48, zig: .05, planta: .48, cab: [1.5, .36], finge: .14, medo: [6, 3], pier: .5, surto: .06 }, // corre longe e gruda
+  piraiba: { vida: [3.5, 1.5, .75, 1, 1.2, .07], pf: [1.05, .9, 1.1, .7], erra: { folga: .6, teima: 1, pena: .3 }, cola: 1.25, arr: [4.4, 7.4], longa: .56, zig: .04, planta: .36, cab: [1.4, .32], finge: .14, medo: [6, 3], pier: .4, surto: .07 }, // dispara no canal
+  jau: { vida: [3.4, 1.7, .7, 1, 1, .06], pf: [1, 1, 1.1, .9], erra: { folga: .6, teima: 1, pena: .3 }, cola: 1.4, arr: [3.8, 6.4], longa: .36, zig: 0, planta: .66, cab: [1.3, .36], finge: .10, medo: [6, 3], pier: .55, surto: .05 }, // gruda na pedra
   pintado: { vida: [2.3, .75, .85, 2, 1.7, .12], pf: [1.2, .5, 1.04, .15], cola: 1.1, arr: [2, 3.6], longa: .26, zig: .12, planta: .10, cab: [2.9, .54], cabCorre: .6, finge: .18, medo: [6, 2], pier: .40, surto: .10 }, // cabeçada seca
 };
 // barranco: altura e grossura do corpo, em fração do comprimento (medidas nos modelos). É o que diz com quanta água cada peixe começa a raspar e com quanta ele deita
-const CORPO = { tilapia: [.345, .136], piau: [.279, .147], tambaqui: [.365, .171], tambacu: [.4, .156], pacu: [.423, .17], matrinxa: [.305, .139], dourado: [.267, .139], carpa: [.298, .169], capim: [.208, .145], cabecuda: [.241, .16], tucunare: [.265, .142], trairao: [.20, .15], pirarucu: [.186, .136], pirarara: [.222, .24], pintado: [.169, .158], siluro: [.191, .181] };
+const CORPO = { tilapia: [.345, .136], piau: [.279, .147], tambaqui: [.365, .171], tambacu: [.4, .156], pacu: [.423, .17], matrinxa: [.305, .139], dourado: [.267, .139], carpa: [.298, .169], capim: [.208, .145], cabecuda: [.241, .16], tucunare: [.265, .142], trairao: [.20, .15], pirarucu: [.186, .136], pirarara: [.222, .24], pintado: [.169, .158], siluro: [.191, .181], piraiba: [.158, .150], jau: [.197, .224] };
 const GUINCHO = .2; // video: quanto a manivela arrasta sozinha, em fração do que a linha aguenta
 const DURA = 1.2; // video: ajuste geral de duração
 const CURSO = 1.9; // metros de linha que a ponta da vara ganha do ponto mais baixo ao mais alto (medido no corpo do jogo)

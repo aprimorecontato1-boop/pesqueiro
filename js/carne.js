@@ -7,7 +7,7 @@ import { Vector2, Vector3, Vector4 } from './three.module.js';
 export const NTOQUE = 6; const GR = 9.81, PI = Math.PI, cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, sst = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 // quanto cede: afunda = marca do apoio, pende = barriga. Couro é o mais mole; escama dura do pirarucu dobra mais do que afunda
 const MOLE = { couro: [1.35, 1.35], pirarucu: [.45, .5], redondo: [.32, .10], gordo: [1.05, .75] /* pesca75: pacu é gordo e cede na mão; tambaqui e tambacu são firmes */, carpa: [.9, .6], filtra: [1, 1], firme: [.45, .2], tilapia: [.4, .2], geral: [.45, .2] };
-const TIPO = { pirarara: 'couro', pintado: 'couro', siluro: 'couro', pirarucu: 'pirarucu', tambaqui: 'redondo', tambacu: 'redondo', pacu: 'gordo', carpa: 'carpa', cabecuda: 'filtra', capim: 'firme', tilapia: 'tilapia' };
+const TIPO = { pirarara: 'couro', pintado: 'couro', siluro: 'couro', piraiba: 'couro', jau: 'couro', pirarucu: 'pirarucu', tambaqui: 'redondo', tambacu: 'redondo', pacu: 'gordo', carpa: 'carpa', cabecuda: 'filtra', capim: 'firme', tilapia: 'tilapia' };
 /** centímetros viram metros aqui: 1 kg quase nada, 12 kg cerca de 2 cm, 35 kg cerca de 4 cm, 90 kg cerca de 7 cm */
 export const cede = (id, kg) => { const m = MOLE[TIPO[id] || 'geral'], k = Math.pow(kg / 35, .72); return { marca: .042 * m[0] * Math.min(k, 2.1), pende: .044 * m[1] * Math.min(k, 2.3) }; };
 export const uniformes = () => ({ uTo: { value: Array.from({ length: NTOQUE }, () => new Vector4()) }, uTk: { value: Array.from({ length: NTOQUE }, () => new Vector2(100, 100)) }, uMa: { value: new Vector4() }, uMb: { value: new Vector3(.3, .12, .8) } });

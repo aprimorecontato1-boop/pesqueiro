@@ -1,6 +1,7 @@
 // Tralha montada na cabana: quanto o conjunto aguenta, quem quebra primeiro, e o que isso muda na pesca. Só conta; não desenha nada.
 // Com o conjunto recomendado para cada peixe os números são os mesmos de briga.js: a briga aprovada não muda. Forças em quilos.
 import { ESPECIES } from './briga.js';
+import { ajuda } from './colecao.js'; // coleção: o modelo da vara e do carretel
 const cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
 
 // as listas moram em dados/pecas.json (para crescer sem mexer no código); carregaPecas enche estas aqui antes de a tela abrir
@@ -11,7 +12,7 @@ import { texto as textoIsca } from './quempega.js'; import { LAGOS } from './lag
 export function iscasDaCasa(D, onde = globalThis.LAGO) { const LG = LAGOS[onde] || {}, vive = e => !LG.regra || LG.peixes[e], nm = q => Object.entries(q || {}).filter(([e]) => ESPECIES[e] && vive(e)).sort((a, b) => b[1] - a[1]).map(([e]) => ESPECIES[e].nome); const nome = k => ESPECIES[k] && ESPECIES[k].nome, lago = LG.peixes; for (const e of D.estilos) for (const i of e.iscas) { const a = (LG.apelido || {})[i.id]; /* a mesma isca com o nome de lá */ if (a || i.n0) { i.n0 ||= i.nome; i.nome = a || i.n0; } } for (const e of D.estilos) for (const i of e.iscas) if (e.id === 'carretilha') { const Q = (LG.quem || {})[i.id]; if (Q || i.q0) { i.q0 ||= i.quem || {}; i.quem = { ...i.q0, ...(Q || {}) }; } i.peixe = textoIsca(i, nome, lago); } else if (e.id === 'espera') { i.q0 ||= i.quem; i.quem = { ...i.q0, ...((LG.quem || {})[i.id] || {}) }; /* o mesmo bicho de isca chama outro peixe em outro rio */ const q = nm(i.quem).length ? i.quem : e.provisorio; if (nm(q).length) i.peixe = textoIsca({ quem: Object.fromEntries(Object.entries(q).filter(([e]) => vive(e))) }, nome); } return D; } // iscas
 export const vara = id => VARAS.find(v => v.id === id) || VARAS[1], linha = id => LINHAS.find(l => l.id === id) || LINHAS[1], carretel = id => CARRETEIS.find(c => c.id === id) || CARRETEIS[0], lider = id => LIDERES.find(l => l.id === id) || LIDERES[0]; // escolha antiga, sem carretel nem líder: carretilha e sem líder, os números de antes
 /** conjunto recomendado para cada peixe: o que o jogo usava antes de existir a cabana */
-export const IDEAL = { matrinxa: ['leve', 'l30'], dourado: ['media', 'l40'], tambaqui: ['pesada', 'l50'], tambacu: ['pesada', 'l50'], pirarucu: ['extra', 'l80'], tilapia: ['mao', 'l30'], piau: ['mao', 'l30'], pacu: ['media', 'l40'], tucunare: ['media', 'l40'], trairao: ['pesada', 'l50'], carpa: ['pesada', 'l40'], capim: ['pesada', 'l50'], cabecuda: ['pesada', 'l50'], pintado: ['fundo', 'l80'], siluro: ['fundo', 'l80'], pirarara: ['fundo', 'l80'] };
+export const IDEAL = { matrinxa: ['leve', 'l30'], dourado: ['media', 'l40'], tambaqui: ['pesada', 'l50'], tambacu: ['pesada', 'l50'], pirarucu: ['extra', 'l80'], tilapia: ['mao', 'l30'], piau: ['mao', 'l30'], pacu: ['media', 'l40'], tucunare: ['media', 'l40'], trairao: ['pesada', 'l50'], carpa: ['pesada', 'l40'], capim: ['pesada', 'l50'], cabecuda: ['pesada', 'l50'], pintado: ['fundo', 'l80'], siluro: ['fundo', 'l80'], piraiba: ['fundo', 'l80'], jau: ['fundo', 'l80'], pirarara: ['fundo', 'l80'] };
 
 /** junta as peças. especie: o peixe que a isca chama. mais: { carretel, lider, isca } (isca = peso 'leve' ou 'pesada'). Sem "mais", ou com carretilha e sem líder, a conta é a de antes */
 export function monta(idVara, idLinha, especie, mais = {}) {
@@ -23,8 +24,11 @@ export function monta(idVara, idLinha, especie, mais = {}) {
   const espera = grossa > 1.05 ? cl(1 + .45 * Math.log2(grossa), 1, 1.9) : grossa < .95 ? cl(1 + .12 * Math.log2(grossa), .82, 1) : 1;
   // molinete: a linha sai do carretel parado, isca leve vai mais longe; linha grossa e dura sai pior
   const lance = mao ? 1 : v.lance * (mais.isca === 'leve' ? c.leve : 1) * (!l.tipo && l.max >= 17 ? c.grossa : 1) /* a trançada é fina e mole: não sofre no molinete */;
-  const nota = falta >= .97 ? (falta > 1.7 ? 'forte' : 'bom') : falta >= .55 ? 'risco' : 'fraco';
-  return { vara: v.id, linha: l.id, carretel: c.id, lider: ld.id, max, rec: mao ? s.rec : v.rec, curso: mao ? s.curso : v.curso * (l.estica || 1), seca: mao ? 0 : l.tipo ? 1 : 0, raspa: mao ? 1 : l.raspa || 1, lance, espera, elo, folga: falta, nota, especie, forcas: mao ? [] : [['vara', 'Vara', v.max], ['freio', 'Freio', freio], ['linha', 'Linha', l.max], ...(ld.max ? [['lider', 'Líder', ld.max]] : [])] };
+  /* peixe de couro gigante: a vara certa para ele é a de espera, mesmo segurando menos que a maior vara. Aí a nota compara com ela; a briga não muda */
+  const I = IDEAL[especie], serve = !mao && I && I[0] === v.id && v.max < ideal ? max / v.max : falta;
+  const nota = serve >= .97 ? (serve > 1.7 ? 'forte' : 'bom') : serve >= .55 ? 'risco' : 'fraco';
+  const aj = ajuda(v.id, c.id, mais.troca); /* peça de série: tudo 1, os números de sempre */
+  return { vara: v.id, linha: l.id, carretel: c.id, lider: ld.id, max, modelo: aj, rec: mao ? s.rec : v.rec * aj.rec, curso: mao ? s.curso : v.curso * (l.estica || 1) * aj.curso, seca: mao ? 0 : l.tipo ? 1 : 0, raspa: mao ? 1 : l.raspa || 1, lance: lance * aj.lance, espera, elo, folga: falta, nota, especie, forcas: mao ? [] : [['vara', 'Vara', v.max], ['freio', 'Freio', freio], ['linha', 'Linha', l.max], ...(ld.max ? [['lider', 'Líder', ld.max]] : [])] };
 }
 /** vara e linha certas para o peixe que a isca chama: conjunto fechado. Só encurta um pouco a espera, nunca muda a briga */
 export const fechado = (q, especie) => { const i = IDEAL[especie]; return !!i && q.vara !== 'mao' && q.vara === i[0] && q.linha === i[1] && (!ESPECIES[especie].dente || q.lider === 'aco'); };
@@ -51,6 +55,7 @@ export const ATIVIDADE = {
   tambacu: { sol: .9, tarde: .9, nevoa: .45, garoa: .6, chuva: .45, temporal: .3 }, pirarucu: { sol: .8, tarde: .75, nevoa: .5, garoa: .65, chuva: .55, temporal: .4 }, tilapia: { sol: .8, tarde: .75, nevoa: .6, garoa: .7, chuva: .5, temporal: .3 }, piau: { sol: .7, tarde: .85, nevoa: .65, garoa: .8, chuva: .65, temporal: .4 },
   // peixe de couro come melhor com pouca luz e água mexida; tucunaré e carpa gostam de dia firme
   pacu: { sol: .85, tarde: .9, nevoa: .45, garoa: .6, chuva: .5, temporal: .3 }, trairao: { sol: .6, tarde: .95, nevoa: .8, garoa: .75, chuva: .5, temporal: .3 }, tucunare: { sol: .85, tarde: .8, nevoa: .6, garoa: .5, chuva: .35, temporal: .2 }, carpa: { sol: .7, tarde: .8, nevoa: .7, garoa: .75, chuva: .6, temporal: .35 }, capim: { sol: .85, tarde: .8, nevoa: .5, garoa: .55, chuva: .4, temporal: .25 }, cabecuda: { sol: .8, tarde: .75, nevoa: .5, garoa: .55, chuva: .45, temporal: .3 },
+  piraiba: { sol: .5, tarde: .9, nevoa: .75, garoa: .8, chuva: .85, temporal: .6 }, jau: { sol: .45, tarde: .9, nevoa: .75, garoa: .8, chuva: .85, temporal: .6 },
   siluro: { sol: .55, tarde: .9, nevoa: .75, garoa: .8, chuva: .8, temporal: .55 }, pintado: { sol: .45, tarde: .85, nevoa: .7, garoa: .8, chuva: .85, temporal: .6 }, pirarara: { sol: .5, tarde: .9, nevoa: .65, garoa: .8, chuva: .8, temporal: .6 },
 };
 export const atividade = (especie, clima) => (ATIVIDADE[especie] || {})[clima] ?? .7;
@@ -59,5 +64,5 @@ export const paciencia = (especie, clima) => cl(1.55 - .75 * atividade(especie, 
 
 export const CLASSES = { jovem: { nome: 'Jovem', xp: 1 }, comum: { nome: 'Comum', xp: 2 }, trofeu: { nome: 'Troféu', xp: 5 }, unico: { nome: 'Único', xp: 12 } };
 export function classe(especie, kg) { const s = ESPECIES[especie], t = s.tipico; return kg >= Math.min(2.2 * t, .93 * s.kg[1]) ? 'unico' : kg >= Math.min(1.6 * t, .75 * s.kg[1]) ? 'trofeu' : kg < .62 * t ? 'jovem' : 'comum'; }
-const PONTO = { tilapia: 6, piau: 7, matrinxa: 10, dourado: 14, tambacu: 14, tambaqui: 15, pirarucu: 24, pacu: 12, tucunare: 14, trairao: 17, carpa: 12, capim: 13, cabecuda: 14, pintado: 18, siluro: 24, pirarara: 22 };
+const PONTO = { tilapia: 6, piau: 7, matrinxa: 10, dourado: 14, tambacu: 14, tambaqui: 15, pirarucu: 24, pacu: 12, tucunare: 14, trairao: 17, carpa: 12, capim: 13, cabecuda: 14, pintado: 18, siluro: 24, piraiba: 24, jau: 23, pirarara: 22 };
 export const pontos = (especie, kg) => Math.round(PONTO[especie] * CLASSES[classe(especie, kg)].xp * .5 * (1 + .25 * Math.sqrt(kg / ESPECIES[especie].tipico)));

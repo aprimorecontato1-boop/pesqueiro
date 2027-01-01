@@ -1,10 +1,11 @@
 // Escolha da modalidade e da isca: abre pelo nome do peixe no alto da tela. Os dados vêm de dados/iscas.json.
+import { carregaColecao } from './colecao.js';
 import { iscasDaCasa } from './equipe.js'; import { LAGOS, podeEstilo, podeIsca } from './lagos.js';
 import { tem as temChicote, le as leChicote, texto as textoChicote } from './chicotedados.js'; // chicote
 import { ISCAS, carregaPecas } from './equipe.js';
 import { GRUPOS, grupo, gruposDe, doGrupo, troca, lembra, ultima, curto } from './montagem.js';
 export async function criarEscolha({ painel, P, aoEscolher, tem = {} }) {
-  if (!Object.keys(ISCAS).length) carregaPecas(await (await fetch('dados/pecas.json')).json()); /* entrou direto, sem passar pela cabana */
+  if (!Object.keys(ISCAS).length) { await carregaColecao(); carregaPecas(await (await fetch('dados/pecas.json')).json()); } /* entrou direto, sem passar pela cabana */
   const D = await (await fetch('dados/iscas.json')).json(), el = document.createElement('div'); el.className = 'p-esc'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Modalidade e isca');
   iscasDaCasa(D); for (const e of D.estilos) e.iscas = e.iscas.filter(i => !i.precisa || tem[i.precisa]); // isca de um módulo que não está no jogo não aparece
   const LG = globalThis.LAGO, RG = (LAGOS[LG] || {}).regra; for (const e of D.estilos) if (podeEstilo(LG, e.id)) { e.iscas = e.iscas.filter(i => podeIsca(LG, e.id, i.id)); if (RG) e.nome = RG.nomes[e.id] || e.nome; }

@@ -32,7 +32,7 @@ const V3 = THREE.Vector3, PI = Math.PI, R = Math.random, ang = a => { a %= 2 * P
 import { DEQUES, MEIO } from './lago.js'; // lago2
 const ORDEM = ['dourado', 'tambaqui', 'matrinxa', 'pirarucu'];
 ORDEM.splice(1, 0, 'tambacu'); // ceva
-ORDEM.splice(4, 0, 'tucunare', 'trairao'); ORDEM.push('siluro'); // artificial
+ORDEM.splice(4, 0, 'tucunare', 'trairao'); ORDEM.push('siluro', 'piraiba', 'jau'); // artificial
 ORDEM.push('carpa'); // carpas
 ORDEM.push('capim', 'cabecuda'); // carpas
 ORDEM.splice(4, 0, 'pacu'); // redondos
@@ -68,7 +68,7 @@ export async function criarPescaria({ renderer, scene, cam, perto, agua, longe, 
   let veloz = 0, avisoRap = 0, tinhaToma = 0; let bel = null, vaiE = null, aprox = null; const i = { recolhe: 0, lado: 0, altura: 0, freio: FREIOS[2], px: 0, pz: 0 };
   let iR = () => null, quis = 0; const ei = () => { const d = iR(); return d ? d.especie : esp; }, EI = () => ESPECIES[ei()], semB = () => { const d = iR(); return !!d && (ISCAS['carretilha_' + d.id] || {}).montagem === 'fundo'; }, PONTA = () => arte() ? 'Artificial' : semB() ? 'Sem boia' : 'Com boia', RIG = () => semB() ? 'chumbo' : EI().rig; /* sem boia: chumbada no chão, quem avisa é a ponta da vara */ // iscas: iR = isca da carretilha que está na linha; ei = peixe principal dela, de onde saem boia, modelo e nome; esp continua sendo o peixe que vem de verdade
   const arte = () => EI().rig === 'artificial'; // artificial: peixe que se pega na isca artificial
-  const E = () => ESPECIES[esp], tralha = () => { if (!Q.equipe) return null; const m = ESP && ESP.on ? monta('fundo', Q.equipe.vara === 'fundo' ? Q.equipe.linha : 'l80', esp, Q.equipe) : monta(Q.equipe.vara, Q.equipe.linha, esp, Q.equipe), v = vale(m.vara); /* evolução: a força da briga não muda */ m.lance *= v.lance; m.espera *= v.espera * (fechado(Q.equipe, esp) ? .95 : 1); m.firme = v.firme; m.veloz = v.veloz; return m; } /* tralha: a vara armada é sempre a de espera */, recolhe = () => { const m = tralha(); return (m && m.vara !== 'mao' ? m.rec * (b ? 1 : m.veloz) : E().rec) * (1 + 1.3 * veloz); } /* tralha */, muda = m => { if (m !== modo) { if (m === 'fisgar') vibra('ferrou'); else if (m === 'perdeu') vibra('estourou'); } modo = m; tm = 0; }, dica = (x, d) => P.dica(prim < 1 ? x : '', d);
+  const E = () => ESPECIES[esp], tralha = () => { if (!Q.equipe) return null; const m = ESP && ESP.on ? monta('fundo', Q.equipe.vara === 'fundo' ? Q.equipe.linha : 'l80', esp, Q.equipe) : monta(Q.equipe.vara, Q.equipe.linha, esp, Q.equipe), v = vale(m.vara); /* evolução: a força da briga não muda */ m.lance *= v.lance; m.espera *= v.espera * (fechado(Q.equipe, esp) ? .95 : 1); m.firme = v.firme + (m.modelo ? m.modelo.firme : 0); m.veloz = v.veloz; return m; } /* tralha: a vara armada é sempre a de espera */, recolhe = () => { const m = tralha(); return (m && m.vara !== 'mao' ? m.rec * (b ? 1 : m.veloz) : E().rec) * (1 + 1.3 * veloz); } /* tralha */, muda = m => { if (m !== modo) { if (m === 'fisgar') vibra('ferrou'); else if (m === 'perdeu') vibra('estourou'); } modo = m; tm = 0; }, dica = (x, d) => P.dica(prim < 1 ? x : '', d);
   corpo.poe ? corpo.poe(...([.9, -2.95, .08])) : corpo.pos.set(.9, .56, -4.2);
   corpo.aoPisar = (x, z, f, md) => som.passo(md, clamp(f * 1.3, .3, 1.2));
   const isc = () => iR() ? P.isca(PONTA(), iR().nome.replace(/ na boia( leve)?$| no fundo$/, '')) /* iscas: quem vem é surpresa */ : P.isca(E().nome, esp === 'capim' && ESC && ESC.isca === 'folha' ? ESC.dado().nome : E().isca /* carpas: a capim tem duas iscas */); isc();
@@ -386,7 +386,7 @@ export async function criarPescaria({ renderer, scene, cam, perto, agua, longe, 
   { const f = linha; linha = () => { f(); if (ESP.on) ESP.linha(); }; } // espera
   { const f = corpo.atualizar; corpo.atualizar = (dt, t, e) => { ESP.antes(dt, e); f(dt, t, e); ESP.depois(dt); }; } // espera
   { const f = K.atualizar; K.atualizar = (dt, e) => { if (e === ek) ESP.camera(ek, dt); f(dt, e); }; } // espera
-  { const f = P.isca; P.isca = (n, i) => ESP && ESP.on ? f('Vara armada', ESP.nome()) : f(n, i); } // espera
+  { const f = P.isca; P.isca = (n, i) => ESP && ESP.on ? f('Vara de espera', ESP.nome()) : f(n, i); } // espera
   { const f = P.botao; P.botao = (n, o) => { const q = ESP.on && ESP.botao(); q ? f(...q) : f(n, o); }; } // espera
   { const f = P.quadro; P.quadro = dt => { ESP.painel(); if (ESP.on) dt0 = 0; f(dt); }; } // espera
   { const f = som.quadro; som.quadro = (dt, e) => { const k = ESP.somAntes(e); f(dt, e); ESP.somDepois(k); }; } // espera

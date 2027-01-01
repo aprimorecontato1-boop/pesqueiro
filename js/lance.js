@@ -6,20 +6,22 @@ import { REPRESA } from './lago.js';
 const cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, G = 9.81;
 // o que voa: peso em gramas (boia + isca + chumbinho) e frente para o ar em cm² já com o coeficiente de arrasto
 export const VOA = { artificial: [14, 4.0], helice: [17, 4.8], meiaagua: [13, 3.1], popper: [14, 4.4], stick: [15, 3.7], sapo: [15, 5.2], helicona: [40, 8.6], spinner: [17, 6.6], colher: [18, 3.4], jig: [14, 3.5], milhoverde: [24, 8.7], folha: [22, 9], bolinha: [25, 9.2], fruta: [26, 9.8], massaagua: [42, 7.6], racao: [50, 6.0], chicotinho: [50, 6.0], viva: [75, 11], massafundo: [70, 4.6], minhocucu: [60, 4.6], salsicha: [65, 4.8], milhofundo: [55, 4.4], vivafundo: [85, 6.5], espera: [90, 5.0] };
-const POR_PEIXE = { tambaqui: 'racao', tambacu: 'chicotinho', pacu: 'bolinha', matrinxa: 'fruta', pirarucu: 'viva', carpa: 'massafundo', cabecuda: 'massaagua', capim: 'milhoverde', dourado: 'artificial', tucunare: 'artificial', trairao: 'helicona', pintado: 'espera', siluro: 'espera', pirarara: 'espera' };
+const POR_PEIXE = { tambaqui: 'racao', tambacu: 'chicotinho', pacu: 'bolinha', matrinxa: 'fruta', pirarucu: 'viva', carpa: 'massafundo', cabecuda: 'massaagua', capim: 'milhoverde', dourado: 'artificial', tucunare: 'artificial', trairao: 'helicona', pintado: 'espera', siluro: 'espera', piraiba: 'espera', jau: 'espera', pirarara: 'espera' };
 // comprimento em metros e a faixa de peso, em gramas, em que a vara carrega bem
 const VARA = { leve: [1.8, 5, 26], media: [1.9, 8, 45], pesada: [2.1, 15, 75], extra: [2.0, 35, 200], fundo: [2.1, 45, 150] };
 const LINHA = { l30: [.30, .000081], l40: [.40, .000145], l50: [.50, .000226], l80: [.80, .000577], m20: [.23, .000040], m65: [.40, .000122] }; // diâmetro em mm e kg por metro
 export const JEITO = { pe: 1, sentado: .875, caiaque: .835 }; // quanto da velocidade sobra sem as pernas e o tronco
 export const CHEIA = 1.35, FOLGA = .45, PASSA = 1.6; // segundos até a carga cheia; quanto dá para segurar sem perder; quanto leva para perder o máximo
 
+/* coleção: o que a peça promete na tela ("joga 10% mais longe") é distância na água. O ar freia cada vez mais, então acho a saída que entrega isso */
+const AL = new Map(); function alonga(c, lg) { const k = [c.m, c.k, c.lin, c.fio, c.car, c.saida, lg].join(); let v = AL.get(k); if (v) return v; const d = voo(c, c.saida, .56, 2.5).d * lg; let a = c.saida, b = a * 2; for (let i = 0; i < 12; i++) { const q = (a + b) / 2; voo(c, q, .56, 2.5).d < d ? a = q : b = q; } if (AL.size > 40) AL.clear(); AL.set(k, v = (a + b) / 2); return v; }
 /** junta tudo que decide o arremesso. m: conjunto de equipe.js ou null */
 export function conjunto({ isca, especie, m, cheia = 0, jeito = 'pe', chicote = 1 }) {
   const id = VOA[isca] ? isca : POR_PEIXE[especie] || 'fruta', [g, f] = VOA[id], ceva = id === 'racao' || id === 'chicotinho', peso = g + (ceva ? 12 * cheia : 0), frente = f + (ceva ? 2.6 * cheia : 0);
   const v = VARA[m && m.vara] || VARA[peso > 80 ? 'fundo' : peso > 40 ? 'pesada' : 'media'], l = LINHA[m && m.linha] || LINHA.l40, mol = !!(m && m.carretel === 'molinete');
   const fora = peso < v[1] ? cl(1 - .16 * Math.log2(v[1] / peso), .7) : peso > v[2] ? cl(1 - .14 * Math.log2(peso / v[2]), .72) : 1; // vara dura não carrega com isca leve; vara fina não aguenta soltar tudo no peso
   const saida = 9.8 * (v[0] + .95) * fora / Math.sqrt(1 + peso / 420) * JEITO[jeito] * Math.sqrt(chicote); // ponta da vara: giro do corpo e dos punhos vezes o braço de alavanca
-  return { id, m: peso / 1000, k: .6 * frente * 1e-4, lin: l[1], fio: l[0] * 1e-3, car: mol ? .012 + .09 * Math.max(0, l[0] - .35) : .034, saida }; } // car: força para girar o carretel (carretilha) ou soltar as voltas (molinete), em newtons
+  const r = { id, m: peso / 1000, k: .6 * frente * 1e-4, lin: l[1], fio: l[0] * 1e-3, car: mol ? .012 + .09 * Math.max(0, l[0] - .35) : .034, saida }; const lg = m && m.modelo ? m.modelo.lance : 1; if (lg !== 1) r.saida = alonga(r, lg); return r; } // car: força para girar o carretel (carretilha) ou soltar as voltas (molinete), em newtons
 
 /** voo passo a passo. Devolve distância e tempo; com "guarda", o caminho inteiro de 0,02 em 0,02 s [distância, altura] */
 export function voo(c, v0, ang, h0, vento = 0, guarda = null) {

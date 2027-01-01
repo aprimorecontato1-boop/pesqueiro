@@ -3,7 +3,7 @@
    Pesquisa e força de cada fonte: PESQUISA.md da frente iscas. As chances são estimativa do jogo, na ordem que as fontes indicam. */
 const cl = (x, a, b) => x < a ? a : x > b ? b : x;
 // onde cada peixe costuma comer, em metros da superfície (em) ou do chão do lago (fundo). Limites estimados
-const FAIXA = { tambaqui: { em: [.2, 1.6] }, tambacu: { em: [0, 1.2] }, pacu: { em: [.2, 1] }, matrinxa: { em: [0, .7] }, capim: { em: [0, .7] }, pirarucu: { em: [.3, 1.7] }, cabecuda: { em: [.5, 2] }, carpa: { fundo: .6 }, tilapia: { em: [.2, 1.2], fundo: .5 }, piau: { fundo: .7 }, dourado: { em: [0, 1.5] }, tucunare: { em: [0, 1.5] }, trairao: { em: [0, 1.6], fundo: .8 }, siluro: { em: [.3, 2.2], fundo: 1.2 } };
+const FAIXA = { tambaqui: { em: [.2, 1.6] }, tambacu: { em: [0, 1.2] }, pacu: { em: [.2, 1] }, matrinxa: { em: [0, .7] }, capim: { em: [0, .7] }, pirarucu: { em: [.3, 1.7] }, cabecuda: { em: [.5, 2] }, carpa: { fundo: .6 }, tilapia: { em: [.2, 1.2], fundo: .5 }, piau: { fundo: .7 }, dourado: { em: [0, 1.5] }, tucunare: { em: [0, 1.5] }, trairao: { em: [0, 1.6], fundo: .8 }, siluro: { em: [.3, 2.2], fundo: 1.2 }, piraiba: { fundo: 1.2 }, jau: { fundo: .7 } };
 /** de .15 a 1: quanto a fundura da isca serve para este peixe */
 export function agua(e, prof, chao) { const f = FAIXA[e]; if (!f) return 1; let m = 9; const ve = (a, b) => { m = Math.min(m, prof < a ? a - prof : prof > b ? prof - b : 0); }; if (f.em) ve(Math.min(f.em[0], Math.max(.1, chao - .3)), f.em[1]); if (f.fundo) ve(Math.max(0, chao - f.fundo), 99); const u = cl(m / .8, 0, 1); return 1 - .85 * u * u * (3 - 2 * u); }
 // peixe que sobe na ração: com a ceva comendo, pesa mais
