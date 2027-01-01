@@ -17,9 +17,9 @@ const num = (v, d = 0) => Number.isFinite(+v) ? +v : d;
 
 const dataDe = h => { const d = new Date(h); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 export function criarDiario() {
-  let D = { v: 1, xp: 0, total: 0, rec: {}, data: '', dia: [], feito: [0, 0, 0], ganhou: [0, 0, 0], escolha: {}, dias: [], des: null }; const O = {};
+  let D = { v: 1, xp: 0, total: 0, rec: {}, data: '', dia: [], feito: [0, 0, 0], ganhou: [0, 0, 0], escolha: {}, dias: [], des: null, gasto: 0 }; const O = {};
   // lê com cuidado: caderno velho ou estragado nunca pode travar o jogo
-  try { const q = JSON.parse(localStorage.getItem(CH) || 'null'); if (q && q.v === 1) D = { ...D, xp: Math.max(0, num(q.xp)), total: Math.max(0, num(q.total)), rec: q.rec && typeof q.rec === 'object' ? q.rec : {}, data: String(q.data || ''), dia: Array.isArray(q.dia) ? q.dia.filter(p => p && NOMES[p.especie] && num(p.kg) > 0) : [], feito: [0, 1, 2].map(i => num(q.feito && q.feito[i])), ganhou: [0, 1, 2].map(i => num(q.ganhou && q.ganhou[i])), escolha: q.escolha && typeof q.escolha === 'object' ? q.escolha : {}, des: Array.isArray(q.des) ? q.des.map(String) : null,
+  try { const q = JSON.parse(localStorage.getItem(CH) || 'null'); if (q && q.v === 1) D = { ...D, xp: Math.max(0, num(q.xp)), total: Math.max(0, num(q.total)), gasto: Math.max(0, num(q.gasto)), rec: q.rec && typeof q.rec === 'object' ? q.rec : {}, data: String(q.data || ''), dia: Array.isArray(q.dia) ? q.dia.filter(p => p && NOMES[p.especie] && num(p.kg) > 0) : [], feito: [0, 1, 2].map(i => num(q.feito && q.feito[i])), ganhou: [0, 1, 2].map(i => num(q.ganhou && q.ganhou[i])), escolha: q.escolha && typeof q.escolha === 'object' ? q.escolha : {}, des: Array.isArray(q.des) ? q.des.map(String) : null,
     /* dias em que pescou; caderno antigo: aproveita as datas dos recordes e do samburá */ dias: Array.isArray(q.dias) ? q.dias.filter(d => /^\d{4}-\d\d-\d\d$/.test(d)).slice(-60) : [...new Set([...Object.values(q.rec || {}), ...(Array.isArray(q.dia) ? q.dia : [])].map(r => num(r && r.h)).filter(Boolean).sort((a, b) => a - b).map(dataDe))].slice(-60) }; } catch (e) { /* segue com o caderno em branco */ }
   const salva = () => { try { localStorage.setItem(CH, JSON.stringify(D)); return true; } catch (e) { return false; } };
   const vira = () => { const h = hoje(); if (D.data !== h) { D.data = h; D.dia = []; D.feito = [0, 0, 0]; D.ganhou = [0, 0, 0]; D.des = null; salva(); }
@@ -39,5 +39,7 @@ export function criarDiario() {
   O.recordes = lago => Object.entries(D.rec).filter(([k]) => !lago || k.startsWith(lago + ':')).map(([k, r]) => ({ especie: r.especie, nome: NOMES[r.especie] || '', kg: num(r.kg), classe: ORD.includes(r.classe) ? r.classe : 'comum', lago: k.split(':')[0], data: r.h, vezes: num(r.vezes, 1), classes: r.classes || {} })).filter(r => r.nome).sort((a, b) => b.kg - a.kg);
   /** os 7 dias da semana de hoje para trás: em quais pescou */
   O.semana = () => { vira(); const h = new Date(); h.setHours(12, 0, 0, 0); return [6, 5, 4, 3, 2, 1, 0].map(i => { const d = new Date(h); d.setDate(d.getDate() - i); return { dia: 'DSTQQSS'[d.getDay()], fez: D.dias.includes(dataDe(+d)), hoje: !i }; }); };
+  /** moedas: cada ponto ganho pescando vale uma. Gastar não tira nível. Nunca se compra com dinheiro de verdade */
+  O.moedas = () => Math.max(0, Math.floor(D.xp - D.gasto)); O.tem = k => !!D.escolha[k]; O.compra = (k, preco) => { if (O.tem(k) || O.moedas() < preco) return false; const g = D.gasto; D.gasto += preco; D.escolha = { ...D.escolha, [k]: 1 }; if (salva()) return true; D.gasto = g; delete D.escolha[k]; return false; };
   O.escolha = v => { if (v) { D.escolha = { ...D.escolha, ...v }; salva(); } return D.escolha; }; O.total = () => D.total; O.kg = kg; O.classe = c => (CLASSES[c] || CLASSES.comum).nome; O.guarda = salva; return O;
 }

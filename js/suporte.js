@@ -37,7 +37,7 @@ export function criarSuporte(scene) {
   S.quat = (rumo, o = new THREE.Quaternion()) => o.setFromAxisAngle(new V3(0, 1, 0), PI - rumo);
   // onde a vara fica quando está dentro do tubo; sai = metros que ela está puxada para fora
   S.encaixe = (x, y, z, rumo, o, sai = 0) => { const h = rumo - S.giro, s = Math.sin(h), c = -Math.cos(h), ce = Math.cos(S.el), se = Math.sin(S.el), l = PE + sai; o.dir.set(s * ce, se, c * ce); o.base.set(x + s * ATRAS, y + ALTO, z + c * ATRAS).addScaledVector(o.dir, l); o.lado.set(-c, 0, s); return o; };
-  S.ajusta(.9, 0); return S; }
+  S.barco = v => { pe.visible = !v; }; /* no barco o tubo fica na sapata da borda, sem estaca */ S.ajusta(.9, 0); return S; }
 
 /* ---------- chumbada solta na linha, girador, líder, anzol e isca ---------- */
 export function criarChicote(scene) {
