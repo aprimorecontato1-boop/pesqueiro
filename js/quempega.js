@@ -3,13 +3,13 @@
    Pesquisa e força de cada fonte: PESQUISA.md da frente iscas. As chances são estimativa do jogo, na ordem que as fontes indicam. */
 const cl = (x, a, b) => x < a ? a : x > b ? b : x;
 // onde cada peixe costuma comer, em metros da superfície (em) ou do chão do lago (fundo). Limites estimados
-const FAIXA = { tambaqui: { em: [.2, 1.6] }, tambacu: { em: [0, 1.2] }, pacu: { em: [.2, 1] }, matrinxa: { em: [0, .7] }, capim: { em: [0, .7] }, pirarucu: { em: [.3, 1.7] }, cabecuda: { em: [.5, 2] }, carpa: { fundo: .6 }, tilapia: { em: [.2, 1.2], fundo: .5 }, piau: { fundo: .7 }, dourado: { em: [0, 1.5] }, tucunare: { em: [0, 1.5] }, trairao: { em: [0, 1.6], fundo: .8 } };
+const FAIXA = { tambaqui: { em: [.2, 1.6] }, tambacu: { em: [0, 1.2] }, pacu: { em: [.2, 1] }, matrinxa: { em: [0, .7] }, capim: { em: [0, .7] }, pirarucu: { em: [.3, 1.7] }, cabecuda: { em: [.5, 2] }, carpa: { fundo: .6 }, tilapia: { em: [.2, 1.2], fundo: .5 }, piau: { fundo: .7 }, dourado: { em: [0, 1.5] }, tucunare: { em: [0, 1.5] }, trairao: { em: [0, 1.6], fundo: .8 }, siluro: { em: [.3, 2.2], fundo: 1.2 } };
 /** de .15 a 1: quanto a fundura da isca serve para este peixe */
 export function agua(e, prof, chao) { const f = FAIXA[e]; if (!f) return 1; let m = 9; const ve = (a, b) => { m = Math.min(m, prof < a ? a - prof : prof > b ? prof - b : 0); }; if (f.em) ve(Math.min(f.em[0], Math.max(.1, chao - .3)), f.em[1]); if (f.fundo) ve(Math.max(0, chao - f.fundo), 99); const u = cl(m / .8, 0, 1); return 1 - .85 * u * u * (3 - 2 * u); }
 // peixe que sobe na ração: com a ceva comendo, pesa mais
 const SOBE = { tambacu: 1.4, tambaqui: 1.2, pacu: .7, matrinxa: .7, tilapia: .4 };
 // trabalho da isca artificial: puxada reta, paradas ou toques seguidos
-const JEITO = { dourado: [1, 0, .3], tucunare: [0, 1.2, .2], trairao: [0, 1.6, .1], matrinxa: [.1, .3, .8], pirarucu: [.2, .6, 0] };
+const JEITO = { dourado: [1, 0, .3], tucunare: [0, 1.2, .2], trairao: [0, 1.6, .1], siluro: [.9, .3, 0], matrinxa: [.1, .3, .8], pirarucu: [.2, .6, 0] };
 /** muda a chance de um peixe na hora: 1 = igual à tabela. c: { prof, chao, ceva: 0 a 1, jeito: [reta, parada, toques] } */
 export function fator(d, e, c) { let f = 1; if (c.prof !== undefined && d.prof !== undefined && c.chao) f *= cl(agua(e, Math.min(c.prof, c.chao), c.chao) / agua(e, Math.min(d.prof, c.chao), c.chao), .15, 6); if (c.ceva) f *= 1 + (SOBE[e] || 0) * c.ceva; if (c.recanto) f *= c.recanto(e); /* margem */ if (c.jeito && JEITO[e]) f *= 1 + JEITO[e][0] * c.jeito[0] + JEITO[e][1] * c.jeito[1] + JEITO[e][2] * c.jeito[2]; return f; }
 /** [[peixe, chance]] dos que existem no jogo (tem) e no lago (lago: { peixe: peso }, sem lista valem todos) */

@@ -176,3 +176,7 @@ Aguapé: malha própria do jogo.
 Três Marias: o traçado das margens sai de imagem de satélite. Contains modified Copernicus Sentinel data 2025.
 Paso de la Patria: o traçado das margens sai de imagem de satélite. Contains modified Copernicus Sentinel data 2025.
 Salgueiro e aliso do rio Paraná: modelados do zero para este jogo.
+
+Rio Ebro: o traçado das margens e a cor dos morros saem de imagem de satélite. Contains modified Copernicus Sentinel data 2025.
+Relevo do cânion do Ebro: Copernicus DEM GLO-30. © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+Siluro: modelado do zero para este jogo; proporções conferidas em fotos do iNaturalist (CC BY).

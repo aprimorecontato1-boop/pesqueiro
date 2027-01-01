@@ -19,7 +19,7 @@ export const JEITO = {
   piau: { varre: .195, onda: 1.02, s0: .25, ex: 1.5, St: .28, peit: .5, plana: .35, deb: 1.15 },
   carpa: { varre: .18, onda: 1.05, s0: .24, ex: 1.4, cab: .012, St: .31, peit: .8, plana: .45, mole: .95, deb: .8 },
   capim: { varre: .19, onda: 1.0, s0: .22, ex: 1.4, St: .29, peit: .5, plana: .35 }, cabecuda: { varre: .18, onda: 1.05, s0: .32, ex: 1.5, peit: .7, plana: .4, deb: .9 },
-  pirarara: { varre: .19, onda: .95, s0: .26, ex: 1.35, cab: .012, St: .32, peit: .5, plana: .3, mole: 1.15, deb: .8 }, pintado: { varre: .205, onda: .88, s0: .24, ex: 1.25, cab: .012, St: .30, peit: .4, plana: .3, mole: 1.15 },
+  pirarara: { varre: .19, onda: .95, s0: .26, ex: 1.35, cab: .012, St: .32, peit: .5, plana: .3, mole: 1.15, deb: .8 }, siluro: { varre: .215, onda: .80, s0: .22, ex: 1.15, cab: .010, St: .31, peit: .5, plana: .3, mole: 1.2, deb: .8 }, pintado: { varre: .205, onda: .88, s0: .24, ex: 1.25, cab: .012, St: .30, peit: .4, plana: .3, mole: 1.15 },
 };
 export const jeito = e => ({ ...P0, ...JEITO[e] });
 /** maior batida (Hz) que o músculo dá neste tamanho (estimativa); 9 é o teto que ainda se lê a 30 quadros por segundo */

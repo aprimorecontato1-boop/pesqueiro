@@ -14,6 +14,8 @@ export const TIPOS = {
   aberto: { onde: '', peso: { dourado: 1.3 }, espera: { dourado: .85 } } }; // longe de toda planta
 /* Pantanal: dourado caça rente ao pau caído e na boca do corixo; pacu come debaixo do aguapé. Os números são estimativa do jogo */
 if (globalThis.LAGO === 'pantanal' || globalThis.LAGO === 'patria') { const P = (t, e, p, w) => { TIPOS[t].peso[e] = p; TIPOS[t].espera[e] = w; }; P('galhada', 'dourado', 1.9, .75); P('boca', 'dourado', 2, .7); P('aguape', 'dourado', 1.3, .9); P('capim', 'dourado', 1.2, .9); P('aguape', 'pacu', 2, .8); P('galhada', 'pintado', 1.5, .85); P('boca', 'pintado', 1.6, .8); P('aguape', 'pintado', 1.3, .9); TIPOS.boca.onde = 'na boca do corixo'; if (LAGO === 'patria') TIPOS.aguape.onde = 'perto do camalote'; }
+/* Ebro: siluro na sombra do pau caído e no canal fundo; carpa na beira do caniço. Estimativa */
+if (globalThis.LAGO === 'ebro') { TIPOS.capim.onde = 'na beira do caniço'; TIPOS.galhada.peso.siluro = 1.8; TIPOS.galhada.espera.siluro = .75; TIPOS.capim.peso.siluro = 1.2; TIPOS.capim.peso.carpa = 1.9; TIPOS.capim.espera.carpa = .75; TIPOS.aberto.peso.siluro = 1.3; TIPOS.aberto.espera.siluro = .9; }
 if (globalThis.LAGO === 'marias') { TIPOS.galhada.onde = 'nos paus secos'; TIPOS.galhada.peso.tucunare = 2.5; TIPOS.galhada.espera.tucunare = .65; TIPOS.galhada.peso.pintado = 1.2; }
 const suave = x => { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); };
 /** o recanto que manda neste ponto: { tipo, k } com k de 0 a 1, ou null */
