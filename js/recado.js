@@ -1,0 +1,10 @@
+// Recado do caseiro: todo dia ele conta onde um peixe está batendo. É verdade no jogo: naquele lugar, naquele dia, esse peixe vem mais e mais depressa (margempesca.js). Muda sozinho à meia-noite e é igual para todo mundo.
+const LAGO = [['tilapia', 'taboa'], ['tucunare', 'galhada'], ['pacu', 'aguape'], ['carpa', 'taboa'], ['tambaqui', 'vitoria'], ['piau', 'galhada'], ['capim', 'aguape'], ['pirarucu', 'vitoria'], ['matrinxa', 'vitoria'], ['tilapia', 'aguape'], ['pirarara', 'galhada']];
+const RIO = [['tucunare', 'boca'], ['trairao', 'galhada'], ['matrinxa', 'boca'], ['trairao', 'capim'], ['pirarara', 'boca'], ['tucunare', 'capim'], ['tucunare', 'galhada']];
+const NOME = { tilapia: 'A tilápia', tucunare: 'O tucunaré', pacu: 'O pacu', carpa: 'A carpa', tambaqui: 'O tambaqui', piau: 'O piau', capim: 'A carpa-capim', pirarucu: 'O pirarucu', matrinxa: 'A matrinxã', pirarara: 'A pirarara', trairao: 'O trairão' };
+const ONDE = { taboa: 'perto da taboa', galhada: 'na galhada', aguape: 'perto do aguapé', vitoria: 'perto da vitória-régia', boca: 'na boca do igarapé', capim: 'na beira do capim' };
+const dia = () => { const d = new Date(); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
+/** o recado de hoje: um dia no lago, outro no rio */
+export function hoje(n = dia()) { const rio = n % 2 === 1, L = rio ? RIO : LAGO, [especie, tipo] = L[(n >> 1) % L.length]; return { lago: rio ? 'rio' : 'pesqueiro', especie, tipo, texto: `${NOME[especie]} está batendo ${ONDE[tipo]}`, onde: rio ? 'no rio' : 'no seu lago' }; }
+/** vale para este peixe, neste lugar, no lago aberto? */
+export const vale = (tipo, especie) => { const r = hoje(); return r.tipo === tipo && r.especie === especie && r.lago === (globalThis.LAGO || 'pesqueiro'); };

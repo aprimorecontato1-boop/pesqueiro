@@ -10,3 +10,5 @@
 .p-res .p-meta{color:#f2d063;font-weight:600;margin-top:3px}.p-res .p-meta[hidden]{display:none}.p-res.foto .p-meta{grid-column:1/-1;grid-row:3;margin:2px 0 0}
 #abre2 .hoje .sem{margin:7px 0 0;padding-top:7px;border-top:1px solid rgba(243,241,232,.22);font-size:15px;line-height:1.25;max-width:none;color:#f2d063}#abre2 .hoje .sem b{display:block;font-size:16px}
 @media (max-width:389px){#abre2 .hoje .sem{margin-top:5px;padding-top:5px;font-size:14px}#abre2 .hoje .sem b{font-size:15px}#abre2 .hoje ul li{padding:2px 0}}
+/* celular baixo: recado e peixe da semana em uma linha cada, para não encostar no título */
+@media (max-height:740px) and (orientation:portrait){#abre2 .hoje .sem{margin-top:4px;padding-top:4px;font-size:0;line-height:1.2}#abre2 .hoje .sem b{font-size:14px}#abre2 .hoje .sem.rec b::before{content:'Hoje: '}#abre2 .hoje .sem:not(.rec) b::before{content:'Da semana: '}#abre2 .hoje .sem:not(:has(b)){font-size:14px}}

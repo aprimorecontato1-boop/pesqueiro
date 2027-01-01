@@ -112,3 +112,17 @@
 .p-res.um .f-info h2{font-size:38px!important;line-height:1!important}.p-res.um .f-info strong{font-size:66px!important}.p-res.um .f-info strong small{font-size:28px!important}.p-res.um .f-info p{font-size:18px!important}
 .p-res.foto:not(.um) button{height:56px}.f-barra button{height:56px}
 @media (orientation:landscape){.p-res.um .f-um{margin:0;grid-template-columns:auto auto}.p-res.foto .f-um button{height:60px;padding:0 24px!important;font-size:19px!important}.p-res.um .f-info strong{font-size:52px!important}.p-res.foto:not(.um) button,.f-barra button{height:50px}}
+
+/* guia: depois de perder o peixe, o que fazer na próxima */
+.p-guia{position:absolute;left:20px;right:20px;top:calc(122px + var(--at));max-width:440px;margin:0 auto;padding:14px 16px;border-radius:6px;background:rgba(16,22,15,.84);pointer-events:none;animation:p-guia .35s}
+#painel.com-guia .p-dica{opacity:0}
+.p-guia[hidden],.p-guia button[hidden]{display:none}
+.p-guia p{margin:0;text-align:left}.p-guia small{display:block;font:600 16px/1 var(--cond);color:var(--ouro);margin-bottom:6px}.p-guia span{display:block;font:500 18px/1.35 Barlow,sans-serif;text-wrap:balance}
+#painel .p-guia button{pointer-events:auto;touch-action:manipulation;margin-top:12px;width:100%;min-height:50px;border:0;border-radius:6px;background:var(--ouro);color:#141a10;font:600 19px/1 Barlow,sans-serif}
+@keyframes p-guia{from{opacity:0;transform:translateY(8px)}}
+@media (orientation:landscape){.p-guia{top:calc(70px + var(--at))}}
+@media (prefers-reduced-motion:reduce){.p-guia{animation:none}}
+/* letra grande (pausa > Tamanho da letra) */
+.letrao .p-dica{font-size:29px}.letrao .p-mini{font-size:23px}.letrao .p-fim span{font-size:22px}.letrao .p-guia span{font-size:22px}.letrao .p-guia small{font-size:19px}
+.letrao .p-acao span{font-size:20px}.letrao .p-isca b{font-size:23px}.letrao .p-isca small{font-size:16px}.letrao .p-freio span{font-size:19px}.letrao .p-res p{font-size:20px}
+.letrao #pausa button{font-size:21px}.letrao #pausa p{font-size:18px}
