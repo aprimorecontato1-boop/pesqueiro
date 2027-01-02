@@ -19,7 +19,7 @@ export function monta(idVara, idLinha, especie, mais = {}) {
   const v = vara(idVara), l = linha(idLinha), s = ESPECIES[especie], mao = v.id === 'mao', c = carretel(mao ? '' : mais.carretel), ld = mao ? lider('sem') : lider(mais.lider), freio = mao ? 0 : c.freio[v.id], ideal = s.max;
   // elo mais fraco: quem cede primeiro. O freio só conta quando segura menos que a vara e a linha
   let max = mao ? s.max : Math.min(v.max, l.max), elo = mao || v.max <= l.max * 1.0 ? 'vara' : 'linha'; if (!mao && ld.max && ld.max < max) { max = ld.max; elo = 'lider'; } if (!mao && freio < max) { max = freio; elo = 'freio'; }
-  const falta = max / ideal, vista = ld.vista || (ld.max ? Math.min(l.vista || l.max, ld.max) * .8 : l.vista || l.max) /* multifilamento não é transparente: aparece mais do que a força diz */, grossa = mao ? 1 : vista / linha(IDEAL[especie][1]).max; // o líder transparente é o que o peixe vê
+  const falta = max / ideal, vista = ld.aco && especie === 'dourado' ? l.vista || l.max /* dourado se pesca com cabo de aço: não custa espera */ : ld.vista || (ld.max ? Math.min(l.vista || l.max, ld.max) * .8 : l.vista || l.max) /* multifilamento não é transparente: aparece mais do que a força diz */, grossa = mao ? 1 : vista / linha(IDEAL[especie][1]).max; // o líder transparente é o que o peixe vê
   // linha grossa aparece na água: a espera cresce. Linha fina demais para o peixe não ajuda além do normal
   const espera = grossa > 1.05 ? cl(1 + .45 * Math.log2(grossa), 1, 1.9) : grossa < .95 ? cl(1 + .12 * Math.log2(grossa), .82, 1) : 1;
   // molinete: a linha sai do carretel parado, isca leve vai mais longe; linha grossa e dura sai pior
@@ -41,7 +41,7 @@ export function conselho(m) {
   if (m.nota === 'fraco') return `Fraco para ${n}. Se ele correr, ${q} quebra primeiro.`;
   if (m.nota === 'risco') return `Dá, mas no limite. ${q[0].toUpperCase() + q.slice(1)} é o ponto fraco: ${m.elo === 'freio' ? 'deixe correr.' : 'freio solto.'}`;
   if (m.nota === 'forte') return `Sobra força. ${/^(carpa|matrinx|til|pirarara)/.test(n) ? 'A' : 'O'} ${n} pode refugar, e freio apertado rasga a boca.`;
-  if (s.dente && m.lider !== 'aco') return `Aguenta, mas o ${n} corta linha no dente. Ponha o cabo de aço no líder.`;
+  if (s.dente && m.lider !== 'aco') return `Aguenta, mas o ${n} corta linha no dente. Ponha o cabo de aço.`;
   return m.espera > 1.05 && m.seca ? `Aguenta bem, mas a trançada aparece e o ${n} demora mais. ${m.lider === 'sem' ? 'Ponha um líder.' : 'Líder mais fino ajuda.'}` : m.espera > 1.05 ? `Aguenta bem, mas a linha grossa aparece e o ${n} demora mais.` : `Conjunto certo para ${n}.`;
 }
 /** ficha do peixe para a briga: a mesma de briga.js com a força do conjunto */

@@ -28,7 +28,19 @@ export function carregar(cab, bytes) {
   CAB = cab; X0 = cab.x0; Z0 = cab.z0; IC = 1 / cab.casa; T = cab.bloco; NBX = cab.nbx; NBZ = cab.nbz; GW = cab.g.w; GH = cab.g.h; IG = 1 / cab.g.casa;
   let o = 0; DIR = new Int16Array(ab, o, NBX * NBZ); o += NBX * NBZ * 2;
   const n = cab.blocos * (T + 1) * (T + 1); BL = new Int8Array(ab, o, n); o += n;
-  PROF = new Uint8Array(ab, o, GW * GH); o += GW * GH; PRAIA = new Uint8Array(ab, o, GW * GH);
+  PROF = new Uint8Array(ab, o, GW * GH); o += GW * GH; PRAIA = new Uint8Array(ab, o, GW * GH); fechaCorte();
+}
+/** onde o mapa do satélite acaba em cima da água sobrava um corte reto, sem margem nem árvore (a "mata preta" do fundo). Aqui o corte vira margem de verdade: terra que entra uns 20 m, com linha torta */
+export let CORTES = 0;
+function fechaCorte() {
+  const L = T * CAB.casa, N = T + 1, tem = (i, j) => i >= 0 && j >= 0 && i < NBX && j < NBZ && DIR[j * NBX + i] >= 0, seg = [], P = 8;
+  for (let j = 0; j < NBZ; j++) for (let i = 0; i < NBX; i++) { const b = DIR[j * NBX + i]; if (b < 0) continue; const o = b * N * N, x = X0 + i * L, z = Z0 + j * L;
+    for (const [di, dj] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { if (tem(i + di, j + dj)) continue;
+      for (let k = 0; k < T; k += P) { let ag = 0; const e = Math.min(T, k + P); for (let q = k; q <= e; q++) ag += BL[o + (di ? q * N + (di > 0 ? T : 0) : (dj > 0 ? T : 0) * N + q)] < 0; if (!ag) continue; const c = CAB.casa; seg.push(di ? [x + (di > 0 ? L : 0), z + k * c, x + (di > 0 ? L : 0), z + e * c] : [x + k * c, z + (dj > 0 ? L : 0), x + e * c, z + (dj > 0 ? L : 0)]); } } }
+  CORTES = seg.length; if (!CORTES) return; const ALC = 20 + 15 - LUT[1], cod = d => { const m = Math.abs(d) / ESC, v = Math.min(127, Math.round(m <= 16 ? m * 4 : 64 + (m - 16) / 2)); return d < 0 ? -v : v; };
+  for (let j = 0; j < NBZ; j++) for (let i = 0; i < NBX; i++) { const b = DIR[j * NBX + i]; if (b < 0) continue; const o = b * N * N, x = X0 + i * L, z = Z0 + j * L, S1 = seg.filter(s => s[2] > x - ALC && s[0] < x + L + ALC && s[3] > z - ALC && s[1] < z + L + ALC); if (!S1.length) continue;
+    for (let v = 0; v < N; v++) for (let u = 0; u < N; u++) { const a = x + u * CAB.casa, c = z + v * CAB.casa; let m = 1e9; for (const s of S1) { const dx = Math.max(s[0] - a, 0, a - s[2]), dz = Math.max(s[1] - c, 0, c - s[3]); m = Math.min(m, dx * dx + dz * dz); } if (m > ALC * ALC) continue;
+      const d = cod(20 - Math.sqrt(m) + (ruido(a * .016, c * .016, 71) - .5) * 20 + (ruido(a * .055, c * .055, 73) - .5) * 9), k = o + v * N + u; if (d > BL[k]) BL[k] = d; } }
 }
 // distância lisa da grade (sem o ruído da linha)
 const dist0 = (x0, z0) => { const x = mx(x0, z0), z = mz(x0, z0);

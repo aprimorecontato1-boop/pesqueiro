@@ -2,10 +2,10 @@
 // e guarda a própria cor, a luz de três sóis (esquerda, direita, atrás) e a do céu: a mesma imagem serve para qualquer hora do dia.
 import * as THREE from './three.module.js';
 import { bin } from './pacote.js'; import { arq, REPRESA } from './lago.js';
-import { G, NEVOA, RAJ } from './glob.js';
+import { G, NEVOA, RAJ } from './glob.js'; import { placa } from './placa.js';
 const val = v => ({ value: v });
 export async function criarMata({ r, imagem, prepara, desfoco, leve }) {
-  const [M, B, c, a, l, s] = await Promise.all([fetch(arq('dados/mata_i.json')).then(q => q.json()), bin(arq('dados/mata.json')), ...['c', 'a', 'l', 's'].map(n => imagem(`img/mata_${n}.webp`))]);
+  const [M, B, c, a, l, s] = await Promise.all([fetch(arq('dados/mata_i.json')).then(q => q.json()), bin(arq('dados/mata.json')), ...['c', 'a', 'l', 's'].map(n => placa(r, `img/mata_${n}.webp`, false))]);
   const junta = (x, y, k) => { const t = prepara(r, M.w * k, M.h * k, 'uniform sampler2D c,a;void main(){gl_FragColor=vec4(texture2D(c,u).rgb,texture2D(a,u).r);}', { c: val(x), a: val(y) }, { aniso: 2 }); x.dispose(); y.dispose(); return t; };
   const tM = junta(c, a, leve ? .5 : 1), tL = junta(l, s, .5); /* a luz é lisa: metade do tamanho basta */ const f9 = await imagem('lagocasa/img/verde_folhinha.webp'), tF = prepara(r, 512, 512, 'uniform sampler2D c;void main(){gl_FragColor=texture2D(c,u);}', { c: val(f9) }, { rep: 1, aniso: 2 }); f9.dispose();
   let o = 0; const pega = (T, n) => { const v = new T(B, o, n); o += n * T.BYTES_PER_ELEMENT; return v; }, g = new THREE.BufferGeometry();

@@ -5,7 +5,7 @@
 // - Cada página aberta usa uma lista só, do começo ao fim.
 // - Voltar atrás: lista.json com "desliga" e desliga.json com {"desliga": true} apagam as cópias e tiram este arquivo do aparelho. O caderno (recordes) não é tocado.
 const CX = 'pesqueiro-jogo', RAIZ = new URL('./', self.location.href).href, ESPERA = 4000, PRAZO = 7000, POUCO = 6e6;
-const TIPO = { js: 'text/javascript', css: 'text/css', html: 'text/html; charset=utf-8', json: 'application/json', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', mp3: 'audio/mpeg', woff2: 'font/woff2', txt: 'text/plain; charset=utf-8', webmanifest: 'application/manifest+json' };
+const TIPO = { js: 'text/javascript', css: 'text/css', html: 'text/html; charset=utf-8', json: 'application/json', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', mp3: 'audio/mpeg', mp4: 'video/mp4', woff2: 'font/woff2', txt: 'text/plain; charset=utf-8', webmanifest: 'application/manifest+json' };
 const chave = h => RAIZ + '__f/' + h, daLista = v => RAIZ + '__l/' + v, doCliente = id => RAIZ + '__c/' + id, ATUAL = RAIZ + '__atual' /* a última aberta ('' = pela internet) */, COMPLETA = RAIZ + '__completa';
 const donos = new Map(), nascidos = new Map(), listas = new Map(), dorme = ms => new Promise(r => setTimeout(r, ms));
 self.addEventListener('install', () => self.skipWaiting()); // quem está jogando agora não muda em nada: só a próxima abertura passa por aqui

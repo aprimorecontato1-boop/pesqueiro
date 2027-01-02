@@ -12,3 +12,5 @@
 .salto .p-esp,.salto .p-avisa{opacity:0!important;pointer-events:none!important}
 #painel.f-sem :is(.p-esp,.p-avisa){opacity:0!important;pointer-events:none!important}
 @media (orientation:landscape){#painel .p-esp{right:calc(232px + var(--ar));bottom:calc(33px + var(--ab))}}
+
+#painel .p-avisa.forte{min-height:60px;padding:0 20px;border-radius:30px;font-size:23px;animation:av-toca .5s ease-in-out infinite alternate}@keyframes av-toca{from{box-shadow:0 0 0 0 rgba(233,198,90,.55)}to{box-shadow:0 0 0 9px rgba(233,198,90,0)}}@media (prefers-reduced-motion:reduce){#painel .p-avisa.forte{animation:none}}

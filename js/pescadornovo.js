@@ -72,6 +72,11 @@ transformed+=uBal*(smoothstep(${h(1.0)},${h(1.05)},position.y)*smoothstep(${h(1.
 #ifdef COM_DOBRA
 if(uBar>.5&&vPec.y>.5){float a=vP0.y-CORTE_BAR,w=fwidth(a)*.7+.0003;diffuseColor.rgb*=(1.-.34*(1.-smoothstep(.0004,.0004+w,abs(a-.022))))*(1.-.30*smoothstep(.003,.0,a));}
 if(uEst>.5&&vPec.x>.75){vec3 r=vP0-(vP0.x>0.?BRA_L:BRA_R),d=vP0.x>0.?DIR_L:DIR_R;float u=dot(r,d);bool m=vP0.y>CORTE&&u>0.&&length(r-d*u)<RAIO;vec2 q=m?vec2(atan(r.z,dot(r,vec3(d.y,-d.x,0.)))*.056,u):vec2(vP0.x*mix(1.,1.25,smoothstep(.05,.2,abs(vP0.x))),vP0.y);vec3 b=diffuseColor.rgb;
+if(uEst<3.5&&!m){ /* gola e carcela: o desenho apagava a costura e a gola parecia rasgada. Folha da gola cortada no viés, beirada, pesponto e sombra no peito */
+float x=abs(vP0.x),y=vP0.y,fo=y<1.463?mix(.070,.087,(y-1.420)/.043):mix(.087,.096,clamp((y-1.463)/.067,0.,1.)),d1=dot(vec2(x-.070,y-1.420),vec2(.841,.541)),d2=fo-x,dc=vP0.z>-.02?min(d1,d2):y-1.500,w=fwidth(dc)*.7+.0003;
+float ng=smoothstep(-w,w,dc);if(ng>.5&&uEst<1.5)q=vec2(x*.77-y*.64,x*.64+y*.77)+vec2(.011,.004);
+b*=1.-.50*(1.-smoothstep(.0005,.0005+w,abs(dc)));b*=1.-.20*(1.-smoothstep(.0004,.0004+w,abs(dc-.006)));b*=mix(1.-.42*smoothstep(-.013,0.,dc)*step(0.,vP0.z),1.05,ng);
+if(vP0.z>.03&&y<1.425){float c=abs(vP0.x-.004)-.0145,wc=fwidth(c)*.7+.0003;b*=1.-.38*(1.-smoothstep(.0005,.0005+wc,abs(c)));b*=1.-.16*(1.-smoothstep(.0004,.0004+wc,abs(c+.004)));b*=1.-.16*smoothstep(.006,0.,c)*step(0.,c);}}
 if(uEst<1.5){vec2 w=fwidth(q)*1.2+.0004,f=abs(fract(q/.052)-.5)*.052,g=abs(fract(q/.052+.5)-.5)*.052,l=1.-smoothstep(vec2(.0085)-w,vec2(.0085)+w,f),n=1.-smoothstep(vec2(.0011)-w,vec2(.0011)+w,g);b*=1.-.46*l.x;b*=1.-.46*l.y;b=mix(b,vec3(dot(b,vec3(.33)))*1.9+.03,.55*max(n.x,n.y));b*=1.10;}
 else if(uEst<2.5){float k=m?1.:smoothstep(1.375,1.378,vP0.y-.10*abs(vP0.x)),e=m?0.:1.-smoothstep(.0008,.0018,abs(vP0.y-.10*abs(vP0.x)-1.3745));b=mix(b,b*vec3(.36,.38,.42),k)*(1.-.35*e);}
 else if(uEst>3.5){ /* camisa de pesca: pele de peixe subindo da barra e do punho, a cor escolhida fica no peito e no ombro. Os claros e escuros do pano continuam os da foto */

@@ -25,8 +25,8 @@ export function criarMundo({ grupo, tex, verde, renderer: r, beira }) {
     // mata em camadas: fundo alto, frente fechada, arbusto debruçado, palmeira, árvore com o pé na água
     const ma = RIO_JOGO.mata || 1;
     // campo alagado: capim alto até a mata baixa do fundo, com uma árvore aqui e outra ali. Por cima dele se vê longe
-    yield* passada(2.6, 320, -.5, 30, (d, zo, h, x, z, pr) => zo !== CAMPO || pr > .1 || h(0) > .93 - .012 * d ? null : ['k1', (.55 + .55 * T.ruido(x * .05, z * .05, 321) + .25 * h(2)) * (d < 2 ? .8 : 1)]);
-    yield* passada(5.2, 340, 30, 72, (d, zo, h, x, z) => zo !== CAMPO || h(0) > .9 ? null : ['k1', 1.15 + .5 * h(2)]);
+    yield* passada(2.6, 320, -.5, 30, (d, zo, h, x, z, pr) => zo !== CAMPO || pr > .1 || h(0) > .93 - .012 * d ? null : ['k1', (.55 + .55 * T.ruido(x * .05, z * .05, 321) + .25 * h(2)) * (d < 2 ? .8 : 1)], L, 520);
+    yield* passada(5.2, 340, 30, 72, (d, zo, h, x, z) => zo !== CAMPO || h(0) > .9 ? null : ['k1', 1.15 + .5 * h(2)], L, 520);
     yield* passada(8.5, 360, 1.5, 60, (d, zo, h, x, z) => zo !== CAMPO || h(0) > .05 + .10 * T.ruido(x * .02, z * .02, 323) ? null : h(1) < .45 ? [h(3) < .5 ? 'a1' : 'a2', .7 + .35 * h(2)] : [['b1', 'b2', 'b3'][h(1) * 30 % 3 | 0], .55 + .45 * h(2)]);
     yield* passada(9, 380, 62, 92, (d, zo, h) => zo !== CAMPO || h(0) > .9 ? null : [['m1', 'm2', 'm4', 'm3'][h(1) * 4 | 0], .42 + .22 * h(2)]);
     yield* passada(9.5, 100, 9, 34, (d, zo, h) => zo === CAMPO || h(0) > .86 ? null : [['m1', 'm2', 'm4', 'm3'][h(1) * 4 | 0], ((h(0) < .16 ? .36 : 0) + 1.08 + .012 * d + .26 * h(2)) * ma]);
