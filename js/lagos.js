@@ -72,5 +72,5 @@ export const podeEstilo = (l, est) => { const r = (LAGOS[l] || {}).regra; return
 export const podeIsca = (l, est, id) => { const r = (LAGOS[l] || {}).regra; return r ? !!r.iscas[est] && r.iscas[est].includes(id) : !SO_RIO.includes(id); };
 export const podeVara = (l, v) => v !== 'mao' || podeEstilo(l, 'mao');
 export const semCeva = l => !!(LAGOS[l] || {}).regra;
-export const semNoite = l => l === 'represa' || !!(LAGOS[l] || {}).acampa /* rio: por enquanto só de manhã */;
+export const semNoite = l => l === 'represa';
 export const tempoFixo = (n, h) => { if (h === undefined) { const q = /[#&?]tempoh=([\d.]+)/.exec(globalThis.location ? location.href : ''); h = q ? +q[1] : new Date().getHours() + new Date().getMinutes() / 60; } return n === 'auto' ? h >= 5 && h < 16 ? 'sol' : 'tarde' : n === 'noite' ? 'tarde' : n === 'solchuva' ? 'garoa' : n; };

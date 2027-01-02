@@ -10,7 +10,7 @@ const T = criarTempo(); export const relogio = T;
 const mis = (a, b, k) => Array.isArray(a) ? a.map((v, i) => v + (b[i] - v) * k) : a + (b - a) * k, vz = (a, k) => a.map((v, i) => v * (Array.isArray(k) ? k[i] : k)), mais = (a, b) => a.map((v, i) => v + b[i]);
 // o que a tabela não tem: et = tinta do ambiente, na/ns = nuvem na sombra/no sol, ck = força do céu calculado
 const E = { d31: { et: [1, 1, 1], na: [.36, .41, .50], ns: [.50, .46, .40], ck: 1 }, d20: { et: [1, .98, .96], na: [.36, .38, .46], ns: [.56, .47, .35], ck: 1 } };
-let ANC = null; const monta = () => { const S = { ...TEMPO.sol, ...E.d31 }, A = { ...TEMPO.tarde, ...E.d20 }, q = (b, o) => ({ ...b, ...o });
+let ANC = null; const monta = () => { const S = { ...TEMPO.sol, ...E.d31, ...(auto.rio ? auto.rio.base : null) }, A = { ...TEMPO.tarde, ...E.d20 }, q = (b, o) => ({ ...b, ...o });
   // graus do sol → registro de céu limpo. Abaixo do horizonte a luz direta some e fica a do céu, cada vez mais fria
   ANC = [[-90, 0], [-17, q(A, { s: [0, 0, 0], g: [2.3, 2.3, 2.3], ce: [.20, .29, .50], fc: [.062, .094, .160], am: [.20, .265, .41], ts: [.44, .58, .86], ta: [.46, .62, .94], mt: [.38, .52, .80], ms: 3.4, tv: [.020, .031, .040], b: .30, ar: .0013, ct: [1, 1, 1], cl: [0, 0, 0], pi: [.13, .16, .20], et: [.23, .30, .46], na: [.15, .19, .28], ns: [0, 0, 0], ck: .012, nu: 0 })],
     [-11, q(A, { s: [0, 0, 0], g: [2.0, 2.0, 2.0], ce: [.23, .31, .53], fc: [.085, .115, .180], am: [.215, .275, .42], ts: [.40, .50, .72], ta: [.40, .52, .78], mt: [.32, .43, .65], ms: 3.4, tv: [.021, .031, .038], b: .33, ar: .0013, ct: [1, 1, 1], cl: [0, 0, 0], pi: [.12, .145, .18], et: [.25, .32, .47], na: [.13, .165, .24], ns: [.05, .022, .010], ck: .14, nu: 0 })],
@@ -57,6 +57,7 @@ auto.registro = dt => {
   r.mt = vz(r.mt, 1 / Math.max(r.b, .1)); r.tv = vz(r.tv, 1 / Math.max(r.b, .1)); if (qd > .97 && F < .01 && N < .01) { /* céu limpo de dia: igual à tabela */ }
   // de onde vem a luz: o sol e, de noite, a lua. Nunca rente ao chão (a sombra seria infinita)
   const as = usaLua ? lua : c.sol, d = rumo(Math.max(as.el, 3.6), as.az); r.d = d; r.gi = -((as.az - 270 + LUGAR.oeste) + 113) / 360; r.nome = c.nome; L.d = d; L.el = el; L.registro = r;
+  if (auto.rio) auto.rio.ajusta(r, el, F); // rio: a água, o ar e o vento de cada lugar
   // valores a mais
   if (auto.pula) { auto.pula = false; kA = 1; } kA = auto.on ? Math.min(1, kA + dt / 5) : kA; const U = (n, a, neutro) => { const v = G[n].value; v.set(...(neutro ? mis(neutro, a, kA) : a)); };
   U('uEnvT', r.et, [1, 1, 1]); U('uNuA', r.na); U('uNuS', r.ns); U('uTeC', vz(esc, 1 + .4 * fL)); U('uSolR', rumo(c.sol.el, c.sol.az)); U('uSolCor', vz(limpo(Math.max(el, -.5)).s, sstep(-1.2, 1.5, el) * V)); G.uCeuK.value = r.ck; G.uCob.value = c.base; G.uAuto.value = tempo.b >= 0 ? kA : 0; G.uNoite.value = sstep(-3.5, -10.5, el) * (1 - .97 * sstep(.1, .8, nu)) * (1 - .8 * N);
