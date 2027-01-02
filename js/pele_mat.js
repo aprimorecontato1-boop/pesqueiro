@@ -27,7 +27,7 @@ ${pelo ? `// pelo fino contra a luz: um véu dourado na beirada\n{float fz=clamp
 #define LUZ_PASSA
 #undef RE_Direct
 #define RE_Direct RE_Pele`)
-      .replace('#include <aomap_fragment>', `reflectedLight.indirectDiffuse*=vec3(1.10,.985,.87); // na sombra a pele fica quente, não cinza: a luz do céu volta tingida de sangue
+      .replace('#include <aomap_fragment>', `reflectedLight.indirectDiffuse*=vec3(1.10,.985,.87)*1.38; // na sombra a pele fica quente, não cinza: a luz do céu volta tingida de sangue
 {float pl=smoothstep(.012,.075,dot(diffuseColor.rgb,vec3(.33)));reflectedLight.directSpecular*=pl;reflectedLight.indirectSpecular*=.6*(.15+.85*pl);} // pelo pintado na pele não brilha como pele
 ${comAo ? `{float ao=mix(1.,vAo,.88);vec3 mb=pow(vec3(max(ao,.02)),vec3(.90,.96,1.));reflectedLight.indirectDiffuse*=mb;reflectedLight.indirectSpecular*=ao*ao;reflectedLight.directDiffuse*=smoothstep(0.,.22,vAo);reflectedLight.directSpecular*=smoothstep(.05,.4,vAo);}` : ''}
 #if NUM_DIR_LIGHTS > 0
