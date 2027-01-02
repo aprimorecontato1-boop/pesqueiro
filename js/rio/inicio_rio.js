@@ -36,7 +36,7 @@ export async function abre(barra = () => {}, FLUXO = null) {
   FLUXO && FLUXO.folga && await FLUXO.folga(); P.pesca = await (await import('../pescaria.js')).criarPescaria({ renderer: r, scene, cam, Q, ...P, painel: $('#painel') }); mudaClima('sol', true); passaClima(.01); poeSol(); barra(.9);
   P.noite = (await import('./lampiao_rio.js')).criarLampiao({ scene, camp, chao: T.altura, mar: RIO_JOGO.mar, id: RIO_JOGO.id }); const J = window.T, vida = criarVida({ grupo, agua, eixo, verde }); J.corpo.poe(-.4, 1.2, 0);
   P.tv = (await import('../tv.js')).criarTV({ painel: $('#painel'), P: J.P, estado: () => P.pesca.estado() });
-  PV.muda = (n = 'sol') => { mudaClima(n, true); passaClima(.01); poeSol(); sol.position.copy(G.uSol.value).multiplyScalar(50); sombra(true); sombra(true); };
+  { const q = new URLSearchParams(location.search); if (q.has('tempoh') || q.has('vezes') || q.has('clima') || q.has('dia')) (await import('../tempoluz.js')).opcoes(q); } PV.muda = (n = 'sol') => { mudaClima(n, true); passaClima(.01); poeSol(); sol.position.copy(G.uSol.value).multiplyScalar(50); sombra(true); sombra(true); };
   // quem está na praia nunca vê a barraca no espelho da água: ela só entra nele de dentro do rio
   agua.temAgua = (x, z) => T.beiraLisa(x, z) < 2.5; const espelho = c => { const p = c.position, terra = T.altura(p.x, p.z) > -.25; camp.malha.layers.set(terra ? 1 : 0); camp.malha.visible = Math.hypot(p.x - camp.x, p.z - camp.z) < 260; /* mais longe, a mata da curva já esconde */ mundo.camadas(p.x, p.z, terra); agua.refletir(c); };
   // o capim abre para o casco passar; a pé, abre em volta das pernas
