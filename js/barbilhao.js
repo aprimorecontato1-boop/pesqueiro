@@ -1,13 +1,13 @@
 // Barbilhões vivos dos peixes de couro. Cada um é uma corrente de 6 nós calculada no processador; a placa de vídeo só veste o fio em volta.
 // Na água boiam e varrem para trás com o nado; perto do fundo apalpam; fora da água pendem moles. Não furam a pele, o chão, o tapete nem a mão.
-// A malha traz aBarb = (número 1..6, t de 0 na raiz a 1 na ponta, cos*raio, sen*raio); F.C.barb diz onde cada um nasce (medidas de js/peixeforma.js).
+// A malha traz aBarb = (número 1..8, t de 0 na raiz a 1 na ponta, cos*raio, sen*raio); F.C.barb diz onde cada um nasce (medidas de js/peixeforma.js).
 import { Vector3 as V3 } from './three.module.js';
 const DS = 1.3 / 16; // passo entre vértebras, o mesmo de js/espinha.js (repetido aqui para um arquivo não depender do outro em círculo)
-export const NB = 6, NO = 6; // barbilhões, nós por barbilhão
+export const NB = 8, NO = 6; // barbilhões (até 8: vundu e bagre-africano têm 4 pares), nós por barbilhão
 export const semBarba = () => ({ uBb: { value: Array.from({ length: NB * NO }, () => new V3()) }, uBarbR: { value: Array.from({ length: NB }, () => new V3(0, 1, 0)) }, uBv: { value: 0 } }); // uBv 0 = pose parada da malha
 export const PARS_BARBA = `
 #ifdef COM_BARBA
-attribute vec4 aBarb;uniform vec3 uBb[36],uBarbR[6];uniform float uBv;
+attribute vec4 aBarb;uniform vec3 uBb[48],uBarbR[8];uniform float uBv;
 void barba(out vec3 p,out vec3 n){int b=int(aBarb.x-.5)*6;float f=clamp(aBarb.y,0.,.9999)*5.;int i=int(f);f-=float(i);
 vec3 B=uBb[b+i],C=uBb[b+i+1],A=i>0?uBb[b+i-1]:2.*B-C,D=i<4?uBb[b+i+2]:2.*C-B;
 float g=1.-f;p=(g*g*g*A+(3.*f*f*(f-2.)+4.)*B+(3.*g*g*(g-2.)+4.)*C+f*f*f*D)/6.;vec3 t=normalize(g*g*(B-A)+(1.+2.*f*g)*(C-B)+f*f*(D-C)+vec3(1e-6)); // sem quina: a curvatura corre contínua
