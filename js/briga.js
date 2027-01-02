@@ -71,6 +71,11 @@ export const ESPECIES = {
     isca: 'Spinner', rig: 'artificial', beliscos: [0, 0], entre: [.25, .4], janela: .8, tomada: 'dispara', boca: 1.1, espera: [3.5, 8],
     corrida: [1.3, 2.6], vira: .85, circula: .2, cabeca: .26, vem: .12, poste: .14, fundo: .4, arranque: .32,
     saltos: { ini: .8, chance: .40, perto: .55, max: 6, h: [.45, 1.0], pausa: 1.7, aviso: .6, solta: [.34, .64] } },
+  // esturjão-branco (Acipenser transmontanus): toque leve no fundo, corrida longa e pesada, às vezes sai inteiro da água. Estimativa
+  esturjao: { nome: 'Esturjão-branco', kg: [12, 90], tipico: 38, vara: '80 lb', max: 36.3, rec: 1.05, curso: 1.35, forca: [2.60, .63], vel: 3.9, folego: 30, k: 7.6,
+    isca: 'Peixe de isca no fundo', rig: 'boia', beliscos: [1, 3], entre: [.7, 1.5], janela: 1.5, tomada: 'arrasta', boca: 1.5, bocaMin: 16, bocaLeve: .7, espera: [8, 18],
+    corrida: [3.8, 7.0], vira: .4, circula: .2, cabeca: .16, vem: .08, poste: .3, fundo: 1.25, arranque: .48, mole: 2.2, planta: .35, margem: 3,
+    saltos: { ini: 4, chance: .10, perto: .2, max: 2, h: [.5, 1.0], pausa: 7, aviso: .8, solta: [.22, .44] } },
   siluro: { nome: 'Siluro', kg: [8, 60], tipico: 24, vara: '80 lb', max: 36.3, rec: 1.05, curso: 1.35, forca: [2.85, .63], vel: 3.5, folego: 31, k: 6.7,
     isca: 'Peixe de isca no fundo', rig: 'boia', beliscos: [1, 2], entre: [.8, 1.6], janela: 1.5, tomada: 'arrasta', boca: 1.6, bocaMin: 16, bocaLeve: .7, espera: [9, 20],
     corrida: [3.8, 6.6], vira: .4, circula: .24, cabeca: .16, vem: .06, poste: .4, saltos: null, fundo: 1.3, arranque: .5, mole: 2.5, planta: .5, margem: 3 },
@@ -116,13 +121,14 @@ export const GENIO = {
   pirarara: { vida: [3.4, 1.7, .7, 1, 1, .06], pf: [1, 1, 1.1, .9], erra: { folga: .6, teima: 1, pena: .3 }, cola: 1.35, arr: [4, 6.8], longa: .42, zig: 0, planta: .62, cab: [1.1, .30], finge: .10, medo: [6, 3], pier: .55, surto: .05 }, // gruda no fundo
   salmao: { vida: [2.6, .95, .9, 3, 2.3, .12], pf: [1.3, .7, 1.1, .2], erra: { folga: .7, teima: 1.2, pena: .2 }, arr: [3.2, 5.6], longa: .50, zig: .18, planta: .06, cab: [3.4, .52], cabCorre: .8, finge: .20, medo: [7, 3], pier: .2, surto: .24 }, // corrida atrás de corrida
   truta: { vida: [1.35, .45, .9, 2, 4.2, .16], pf: [1.5, .3, .95, 0], boca: 1, arr: [1.3, 2.4], longa: .18, zig: .75, planta: 0, cab: [5.8, .5], cabCorre: .6, finge: .18, medo: [6, 2], pier: .12, surto: .38 }, // pula e muda de rumo
+  esturjao: { vida: [3.3, 1.5, .75, 1, 1.3, .08], pf: [1.1, .85, 1.1, .6], erra: { folga: .6, teima: 1, pena: .25 }, cola: 1.1, arr: [4, 7.5], longa: .52, zig: .06, planta: .30, cab: [1.6, .40], finge: .16, medo: [6, 3], pier: .3, surto: .10 }, // corrida longa, gruda menos que o siluro
   siluro: { vida: [3.5, 1.5, .75, 1, 1.2, .07], pf: [1.05, .9, 1.1, .7], erra: { folga: .6, teima: 1, pena: .3 }, cola: 1.3, arr: [4, 7], longa: .48, zig: .05, planta: .48, cab: [1.5, .36], finge: .14, medo: [6, 3], pier: .5, surto: .06 }, // corre longe e gruda
   piraiba: { vida: [3.5, 1.5, .75, 1, 1.2, .07], pf: [1.05, .9, 1.1, .7], erra: { folga: .6, teima: 1, pena: .3 }, cola: 1.25, arr: [4.4, 7.4], longa: .56, zig: .04, planta: .36, cab: [1.4, .32], finge: .14, medo: [6, 3], pier: .4, surto: .07 }, // dispara no canal
   jau: { vida: [3.4, 1.7, .7, 1, 1, .06], pf: [1, 1, 1.1, .9], erra: { folga: .6, teima: 1, pena: .3 }, cola: 1.4, arr: [3.8, 6.4], longa: .36, zig: 0, planta: .66, cab: [1.3, .36], finge: .10, medo: [6, 3], pier: .55, surto: .05 }, // gruda na pedra
   pintado: { vida: [2.3, .75, .85, 2, 1.7, .12], pf: [1.2, .5, 1.04, .15], cola: 1.1, arr: [2, 3.6], longa: .26, zig: .12, planta: .10, cab: [2.9, .54], cabCorre: .6, finge: .18, medo: [6, 2], pier: .40, surto: .10 }, // cabeçada seca
 };
 // barranco: altura e grossura do corpo, em fração do comprimento (medidas nos modelos). É o que diz com quanta água cada peixe começa a raspar e com quanta ele deita
-const CORPO = { tilapia: [.345, .136], piau: [.279, .147], tambaqui: [.365, .171], tambacu: [.4, .156], pacu: [.423, .17], matrinxa: [.305, .139], dourado: [.267, .139], carpa: [.298, .169], capim: [.208, .145], cabecuda: [.241, .16], tucunare: [.265, .142], trairao: [.20, .15], pirarucu: [.186, .136], pirarara: [.222, .24], pintado: [.169, .158], siluro: [.191, .181], salmao: [.262, .151], truta: [.244, .148], piraiba: [.158, .150], jau: [.197, .224] };
+const CORPO = { tilapia: [.345, .136], piau: [.279, .147], tambaqui: [.365, .171], tambacu: [.4, .156], pacu: [.423, .17], matrinxa: [.305, .139], dourado: [.267, .139], carpa: [.298, .169], capim: [.208, .145], cabecuda: [.241, .16], tucunare: [.265, .142], trairao: [.20, .15], pirarucu: [.186, .136], pirarara: [.222, .24], pintado: [.169, .158], siluro: [.191, .181], esturjao: [.155, .135], salmao: [.262, .151], truta: [.244, .148], piraiba: [.158, .150], jau: [.197, .224] };
 const GUINCHO = .2; // video: quanto a manivela arrasta sozinha, em fração do que a linha aguenta
 const DURA = 1.2; // video: ajuste geral de duração
 const CURSO = 1.9; // metros de linha que a ponta da vara ganha do ponto mais baixo ao mais alto (medido no corpo do jogo)

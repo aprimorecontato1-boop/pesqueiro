@@ -24,7 +24,7 @@ import { cede } from './nadadeira.js';
 import { criarGestos } from './gestos.js'; // briga64
 export const SOLTA = .222, SOLTAR_ABRE = 2.0, MASSA = 78;
 const NA_AGUA = 60; // redondos: peixe acima disto (kg) ninguém ergue: ele fica na água, junto da beira, com as mãos nele, e é solto dali mesmo
-const LIM = { tambaqui: 13.6, matrinxa: 6.4, dourado: 11.3, pirarucu: 36.2 }; LIM.pacu = 9; LIM.tucunare = 6.4; LIM.trairao = 11; LIM.truta = 9; LIM.salmao = 20; /* artificial */ // redondos
+const LIM = { tambaqui: 13.6, matrinxa: 6.4, dourado: 11.3, pirarucu: 36.2 }; LIM.pacu = 9; LIM.tucunare = 6.4; LIM.trairao = 11; LIM.esturjao = 18; LIM.truta = 9; LIM.salmao = 20; /* artificial */ // redondos
 class Mola { constructor(x = 0) { this.x = x; this.v = 0; } ir(a, w, z, dt) { const n = Math.max(1, Math.ceil(dt * 120)), h = dt / n; for (let i = 0; i < n; i++) { const f = 1 + 2 * h * z * w, o = w * w, ho = h * o, d = 1 / (f + h * ho); const x = (f * this.x + h * this.v + h * ho * a) * d; this.v = (this.v + ho * (a - this.x)) * d; this.x = x; } return this.x; } }
 const logQ = (q, o) => { const s = q.w < 0 ? -1 : 1, x = q.x * s, y = q.y * s, z = q.z * s, w = q.w * s, l = Math.hypot(x, y, z); if (l < 1e-7) return o.set(0, 0, 0); const a = 2 * Math.atan2(l, w) / l; return o.set(x * a, y * a, z * a); }, expQ = (v, o) => { const l = v.length(); if (l < 1e-7) return o.set(0, 0, 0, 1); const s = Math.sin(l / 2) / l; return o.set(v.x * s, v.y * s, v.z * s, Math.cos(l / 2)); };
 const ANDAR = ['devagar', 'anda', 'corre', 'corre2'];

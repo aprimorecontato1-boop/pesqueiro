@@ -186,3 +186,6 @@ Piraíba e jaú: modelados do zero para este jogo; proporções e cores conferid
 Rio Kenai: o traçado das margens sai de imagem de satélite. Contains modified Copernicus Sentinel data 2025. Serra: Copernicus DEM GLO-30, mesmos créditos do Ebro; no jogo a altura dela foi aumentada.
 Salmão-rei e truta arco-íris: modelados do zero para este jogo; proporções conferidas em fotos do iNaturalist (CC BY).
 Abetos e arbustos do Kenai: montados com plantas da Poly Haven (CC0).
+
+Rio Fraser: o traçado das margens sai de imagem de satélite. Contains modified Copernicus Sentinel data 2023. Serra: Copernicus DEM GLO-30, mesmos créditos do Ebro.
+Esturjão-branco: modelado do zero para este jogo; proporções e cores conferidas em fotos do iNaturalist (CC0 e CC BY).
