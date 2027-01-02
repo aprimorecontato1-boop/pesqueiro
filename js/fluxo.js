@@ -26,6 +26,9 @@ export async function criarFluxo({ op, Q }) {
   // ---------- cabana ----------
   const cabana = () => { onde = 'cabana'; document.querySelector('#painel').style.visibility = 'hidden'; if (tela) { tela.mostra(1); tela.tv(querTV); } fundo.hidden = !!C; if (C) { C.olhar && C.olhar([0, 0, 1], .9); C.hora(vistaAgora(tela.S.clima)); C.tamanho(innerWidth, innerHeight); } if (tela) { const q = quer; quer = ''; if (q === 'jogar') tela.jogar(); else if (q) tela.aba(q); } /* por último: com o lago já pronto, Jogar entra na hora e esconde a cabana */ };
   /* torneio e desafio (js/disputa.js): o lugar certo abre direto, com a tralha igual para todos */
+  /* escolheu o lugar em "Onde pescar?": se é o que já está carregado, entra; senão viaja até ele */
+  const viajaPara = l => { if (!poe(l)) location.hash = 'lago=' + l; onde = 'indo'; AB.viaja(l); if (tela) tela.mostra(0); setTimeout(() => location.search || location.href.includes('lago=') && !location.hash ? location.replace(location.pathname) : location.reload(), 350); };
+  AB.pescar = l => { cheia(); if (tela) tela.lago(l); else diario.escolha({ lago: l }); if (l !== lago) return viajaPara(l); entra('jogar'); };
   const DI = F.disputa = criarDisputa({ naAgua: () => onde === 'lago', vai: l => { diario.escolha({ lago: l }); if (onde === 'lago' && l === lago) { const e = tela.escolha(); arma(e); DI.entra(window.T.P); return; } if (!poe(l)) location.hash = 'lago=' + l; onde = 'indo'; AB.viaja(l); setTimeout(() => location.search ? location.replace(location.pathname) : location.reload(), 350); } });
   DI.aoSair = () => { if (onde === 'lago') arma(tela.escolha()); }; AB.torneio = c => DI.folha(c);
   /** da tralha, da roupa ou do caderno de volta ao menu inicial: tudo que ele mexeu já está guardado */
