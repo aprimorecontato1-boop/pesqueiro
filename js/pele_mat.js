@@ -5,13 +5,14 @@
 //     atravessa  luz que passa por dentro (orelha e nariz); desligada em braço e mão
 //     tom     THREE.Color que multiplica a cor (para igualar a mão ao rosto)
 export function materialPele({ THREE, fx, cor, relevo, vert, comAo = false, tom, pelo = 0 /* 1: o A do relevo diz onde há pelo fino (braço e peito) */, gotas = 240 /* gotinhas de suor na largura da imagem */, suor = .34, macia = 1 /* quanto a luz por dentro alisa o relevo: rosto 1, braço menos (músculo e veia aparecem) */, chave = 'pelePescador', atravessa = !/raco|mao/i.test(chave) }) {
-  const im = relevo && relevo.image, proporcao = (im && im.width ? im.height / im.width : 1).toFixed(3), U = { tRel: { value: relevo || null }, uForca: { value: .38 }, uTom: { value: tom || new THREE.Color(1, 1, 1) }, uOleo: { value: 1 }, uMolhaP: { value: 0 }, uSuor: { value: new THREE.Vector2(gotas, suor) }, uRosto: (globalThis.LUZP = globalThis.LUZP || { value: 4.2 }) };
+  const im = relevo && relevo.image, proporcao = (im && im.width ? im.height / im.width : 1).toFixed(3), U = { tRel: { value: relevo || null }, uForca: { value: .38 }, uTom: { value: tom || new THREE.Color(1, 1, 1) }, uOleo: { value: 1 }, uMolhaP: { value: 0 }, uSuor: { value: new THREE.Vector2(gotas, suor) }, uNeutra: (globalThis.NEUTRA = globalThis.NEUTRA || { value: .42 }), uRosto: (globalThis.LUZP = globalThis.LUZP || { value: 4.2 }) };
   const m = fx(new THREE.MeshStandardMaterial({ map: cor, roughness: .55, metalness: 0 }), s => {
     Object.assign(s.uniforms, U); vert && vert(s);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-uniform sampler2D tRel;uniform float uForca,uOleo,uMolhaP;uniform vec2 uSuor;uniform vec3 uTom;${comAo ? 'varying float vAo;' : ''}vec4 gRel;vec3 gLisa,gGota;float gTr,gS=0.;`)
+uniform sampler2D tRel;uniform float uForca,uOleo,uMolhaP;uniform vec2 uSuor;uniform vec3 uTom;uniform float uNeutra;${comAo ? 'varying float vAo;' : ''}vec4 gRel;vec3 gLisa,gGota;float gTr,gS=0.;`)
       .replace('#include <map_fragment>', `#include <map_fragment>
-diffuseColor.rgb*=uTom;${relevo ? 'gRel=texture2D(tRel,vMapUv);' : 'gRel=vec4(.5,.5,.55,.1);'}gTr=${atravessa ? 'max(gRel.a-.1,0.)*1.11' : '0.'};`)
+diffuseColor.rgb*=uTom;${relevo ? 'gRel=texture2D(tRel,vMapUv);' : 'gRel=vec4(.5,.5,.55,.1);'}{float l=dot(diffuseColor.rgb,vec3(.30,.55,.15));diffuseColor.rgb=mix(diffuseColor.rgb,l*vec3(1.17,.97,.56),uNeutra*smoothstep(.015,.07,l));} // pele menos laranja; o pelo escuro fica como está
+gTr=${atravessa ? 'max(gRel.a-.1,0.)*1.11' : '0.'};`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(gRel.b+.05-.20*uMolhaP,.25,.9);')
       // relevo: a inclinação foi tirada da foto; aqui vira direção da superfície sem precisar de tangente na malha
       .replace('#include <normal_fragment_maps>', `gLisa=normal;${relevo ? `{vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 a=dFdx(vMapUv),b=dFdy(vMapUv);vec3 p1=cross(q1,normal),p0=cross(normal,q0);vec3 t=p1*a.x+p0*b.x,v=p1*a.y+p0*b.y;float d=max(dot(t,t),dot(v,v));gGota=normal;if(d>1e-22){float k=inversesqrt(d);vec2 h=(gRel.xy*2.-1.)*uForca;normal=normalize(normal+(t*h.x+v*h.y)*k);
