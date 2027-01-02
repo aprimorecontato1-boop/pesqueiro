@@ -194,3 +194,6 @@ Lago Okeechobee: o traçado das margens sai de imagem de satélite. Contains mod
 Black bass, crappie e amia: modelados do zero; a pele da cabeça usa fotos do iNaturalist, adaptadas: black bass foto 234720485 (CC0), crappie foto 478790678 (CC BY 4.0), amia foto 106386 (CC BY 4.0).
 
 Foto de corpo inteiro do menu Pescador: chão com as texturas grass_path_3 e forrest_ground_01, Poly Haven (polyhaven.com), licença CC0.
+
+Rio Eg, Mongólia: o traçado das margens e as cores da serra saem de imagem de satélite. Contains modified Copernicus Sentinel data 2025. Relevo: Copernicus DEM GLO-30, © DLR e.V. 2010-2014 e © Airbus Defence and Space GmbH 2014-2018, fornecido pela União Europeia e ESA. Lariço, bétula, abeto e salgueiro: modelados do zero para este jogo.
+Taimen, lenok e tímalo: modelados e pintados do zero; fotos livres do iNaturalist usadas só para medir.

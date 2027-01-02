@@ -89,6 +89,19 @@ export const ESPECIES = {
     isca: 'Isca artificial', rig: 'artificial', beliscos: [0, 0], entre: [.3, .4], janela: 1.05, tomada: 'explode', boca: 1.3, espera: [3, 7],
     corrida: [1, 2.1], vira: .8, circula: .18, cabeca: .62, vem: .06, poste: .85, fundo: .8, arranque: .6,
     saltos: { ini: .8, chance: .30, perto: .7, max: 4, h: [.25, .7], pausa: 2.4, aviso: .55, solta: [.38, .60] } },
+  // Rio Eg, Mongólia. Taimen (Hucho taimen), lenok (Brachymystax lenok) e tímalo (Thymallus baicalensis). Estimativa
+  taimen: { nome: 'Taimen', kg: [5, 40], tipico: 17, vara: '50 lb', max: 22.7, rec: 1.2, curso: 1.25, forca: [2.8, .64], vel: 4.4, folego: 26, k: 8.7,
+    isca: 'Colher', rig: 'artificial', beliscos: [0, 0], entre: [.3, .4], janela: .95, tomada: 'dispara', boca: 1.3, espera: [5, 11],
+    corrida: [2.8, 5.2], vira: .5, circula: .18, cabeca: .30, vem: .10, poste: .22, fundo: .8, arranque: .42,
+    saltos: { ini: 2, chance: .16, perto: .3, max: 3, h: [.4, .95], pausa: 4, aviso: .6, solta: [.28, .56] } },
+  lenok: { nome: 'Lenok', kg: [.8, 6], tipico: 2, vara: '14 lb', max: 6.4, rec: 1.45, curso: 1.05, forca: [2.3, .68], vel: 4.0, folego: 13, k: 8.4,
+    isca: 'Spinner', rig: 'artificial', beliscos: [0, 0], entre: [.25, .4], janela: .8, tomada: 'dispara', boca: 1.1, espera: [3.5, 8],
+    corrida: [1.3, 2.6], vira: .85, circula: .2, cabeca: .26, vem: .12, poste: .14, fundo: .4, arranque: .32,
+    saltos: { ini: .8, chance: .40, perto: .55, max: 6, h: [.45, 1.0], pausa: 1.7, aviso: .6, solta: [.34, .64] } },
+  timalo: { nome: 'Tímalo', kg: [.3, 1.6], tipico: 0.7, vara: '14 lb', max: 4.5, rec: 1.45, curso: 1.05, forca: [2.1, .66], vel: 3.6, folego: 9, k: 7.5,
+    isca: 'Spinner', rig: 'artificial', beliscos: [0, 0], entre: [.25, .4], janela: .8, tomada: 'dispara', boca: 1.1, espera: [3.5, 8],
+    corrida: [1.3, 2.6], vira: .85, circula: .2, cabeca: .26, vem: .12, poste: .14, fundo: .4, arranque: .32,
+    saltos: { ini: .8, chance: .40, perto: .55, max: 6, h: [.45, 1.0], pausa: 1.7, aviso: .6, solta: [.34, .64] } },
   siluro: { nome: 'Siluro', kg: [8, 60], tipico: 24, vara: '80 lb', max: 36.3, rec: 1.05, curso: 1.35, forca: [2.85, .63], vel: 3.5, folego: 31, k: 6.7,
     isca: 'Peixe de isca no fundo', rig: 'boia', beliscos: [1, 2], entre: [.8, 1.6], janela: 1.5, tomada: 'arrasta', boca: 1.6, bocaMin: 16, bocaLeve: .7, espera: [9, 20],
     corrida: [3.8, 6.6], vira: .4, circula: .24, cabeca: .16, vem: .06, poste: .4, saltos: null, fundo: 1.3, arranque: .5, mole: 2.5, planta: .5, margem: 3 },
@@ -138,13 +151,16 @@ export const GENIO = {
   bass: { vida: [1.35, .42, 1.0, 2, 4.0, .15], pf: [1.9, .34, .85, 0], boca: 1, abrigo: 1, arr: [1.1, 2.0], longa: .06, zig: .70, planta: .08, cab: [6.2, .6], cabCorre: .6, finge: .2, medo: [6, 2], pier: .5, surto: .36 }, // corre para o junco e pula sacudindo a cabeça
   crappie: { vida: [.8, .40, .9, 2, 3.2, .12], pf: [1.3, .32, .8, 0], boca: 1, arr: [.8, 1.5], longa: .06, zig: .7, planta: 0, cab: [5.2, .35], cabCorre: .4, finge: .12, medo: [6, 2], pier: .3, surto: .22 }, // pequeno, boca mole
   amia: { vida: [1.7, .6, 1.0, 3, 2.9, .15], pf: [1.9, .42, .95, 0], boca: 1, abrigo: 1, arr: [1.3, 2.5], longa: .08, zig: .6, planta: .22, cab: [4.0, .62], cabCorre: .7, finge: .26, medo: [6, 3], pier: .5, surto: .34 }, // bruta, gira e volta para o mato
+  taimen: { vida: [3.0, 1.0, .95, 3, 2.2, .12], pf: [1.5, .7, 1.1, .2], erra: { folga: .7, teima: 1.2, pena: .2 }, arr: [2.6, 4.8], longa: .34, zig: .28, planta: .10, cab: [3.0, .60], cabCorre: .7, finge: .28, medo: [8, 3], pier: .3, surto: .30 }, // pesado: sacode a cabeça no fundo, corre e volta a afundar
+  lenok: { vida: [1.3, .45, .9, 2, 3.6, .15], pf: [1.5, .34, .95, 0], boca: 1, arr: [1.3, 2.3], longa: .14, zig: .55, planta: .03, cab: [5.0, .5], cabCorre: .6, finge: .2, medo: [6, 2], pier: .15, surto: .3 },
+  timalo: { vida: [.9, .38, .9, 2, 3.8, .12], pf: [1.3, .3, .85, 0], boca: 1, arr: [.9, 1.7], longa: .1, zig: .7, planta: 0, cab: [6.0, .4], cabCorre: .5, finge: .14, medo: [6, 2], pier: .12, surto: .28 }, // abre a vela e usa a correnteza
   siluro: { vida: [3.5, 1.5, .75, 1, 1.2, .07], pf: [1.05, .9, 1.1, .7], erra: { folga: .6, teima: 1, pena: .3 }, cola: 1.3, arr: [4, 7], longa: .48, zig: .05, planta: .48, cab: [1.5, .36], finge: .14, medo: [6, 3], pier: .5, surto: .06 }, // corre longe e gruda
   piraiba: { vida: [3.5, 1.5, .75, 1, 1.2, .07], pf: [1.05, .9, 1.1, .7], erra: { folga: .6, teima: 1, pena: .3 }, cola: 1.25, arr: [4.4, 7.4], longa: .56, zig: .04, planta: .36, cab: [1.4, .32], finge: .14, medo: [6, 3], pier: .4, surto: .07 }, // dispara no canal
   jau: { vida: [3.4, 1.7, .7, 1, 1, .06], pf: [1, 1, 1.1, .9], erra: { folga: .6, teima: 1, pena: .3 }, cola: 1.4, arr: [3.8, 6.4], longa: .36, zig: 0, planta: .66, cab: [1.3, .36], finge: .10, medo: [6, 3], pier: .55, surto: .05 }, // gruda na pedra
   pintado: { vida: [2.3, .75, .85, 2, 1.7, .12], pf: [1.2, .5, 1.04, .15], cola: 1.1, arr: [2, 3.6], longa: .26, zig: .12, planta: .10, cab: [2.9, .54], cabCorre: .6, finge: .18, medo: [6, 2], pier: .40, surto: .10 }, // cabeçada seca
 };
 // barranco: altura e grossura do corpo, em fração do comprimento (medidas nos modelos). É o que diz com quanta água cada peixe começa a raspar e com quanta ele deita
-const CORPO = { tilapia: [.345, .136], piau: [.279, .147], tambaqui: [.365, .171], tambacu: [.4, .156], pacu: [.423, .17], matrinxa: [.305, .139], dourado: [.267, .139], carpa: [.298, .169], capim: [.208, .145], cabecuda: [.241, .16], tucunare: [.265, .142], trairao: [.20, .15], pirarucu: [.186, .136], pirarara: [.222, .24], pintado: [.169, .158], siluro: [.191, .181], bass: [.285, .164], crappie: [.345, .124], amia: [.172, .129], esturjao: [.155, .135], salmao: [.262, .151], truta: [.244, .148], piraiba: [.158, .150], jau: [.197, .224] };
+const CORPO = { tilapia: [.345, .136], piau: [.279, .147], tambaqui: [.365, .171], tambacu: [.4, .156], pacu: [.423, .17], matrinxa: [.305, .139], dourado: [.267, .139], carpa: [.298, .169], capim: [.208, .145], cabecuda: [.241, .16], tucunare: [.265, .142], trairao: [.20, .15], pirarucu: [.186, .136], pirarara: [.222, .24], pintado: [.169, .158], siluro: [.191, .181], taimen: [.189, .147], lenok: [.205, .138], timalo: [.209, .127], bass: [.285, .164], crappie: [.345, .124], amia: [.172, .129], esturjao: [.155, .135], salmao: [.262, .151], truta: [.244, .148], piraiba: [.158, .150], jau: [.197, .224] };
 const GUINCHO = .2; // video: quanto a manivela arrasta sozinha, em fração do que a linha aguenta
 const DURA = 1.2; // video: ajuste geral de duração
 const CURSO = 1.9; // metros de linha que a ponta da vara ganha do ponto mais baixo ao mais alto (medido no corpo do jogo)

@@ -1,6 +1,7 @@
 // COPIA de agua.js para o rio (etapa 3). Mudancas: ver LEIAME.md
 // O lago: reflexo de verdade (o cenário desenhado de novo, de cabeça para baixo e menor), água verde turva, vento em manchas, anéis, rastro de peixe, espuma e 
 import * as THREE from '../three.module.js';
+import { RIO_JOGO } from './qual_rio.js';
 import { G, LAMPADAS, SOMBRA, NEVOA, RAJ, SOLV, clamp } from '../glob.js';
 import { imagem, prepara } from '../longe.js';
 import { AGUA_CHUVA, uniformesChuva } from '../chuva.js';
@@ -77,7 +78,7 @@ export function criarAgua({ renderer: r, scene, Q = {}, beira, lado, meio: uMeio
       gl_FragColor=vec4(co,al);}` });
   const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; m.renderOrder = -20; scene.add(m); L.malha = m;
   // fundo onde a luz já não chega: só a cor da água
-  const f = new THREE.Mesh(new THREE.PlaneGeometry(...(REPRESA ? [2400, 2400] : [2800, 2800])), new THREE.ShaderMaterial({ toneMapped: false, uniforms: { uAgua: G.uAgua, uMeio }, vertexShader: 'uniform vec2 uMeio;void main(){gl_Position=projectionMatrix*viewMatrix*vec4(position.x+uMeio.x,-1.9,position.y+uMeio.y,1.);}', fragmentShader: 'uniform vec3 uAgua;void main(){gl_FragColor=vec4(uAgua,1.);}', side: THREE.DoubleSide })); f.frustumCulled = false; f.layers.set(1); f.renderOrder = 40; scene.add(f); L.fundo = f;
+  const f = new THREE.Mesh(new THREE.PlaneGeometry(...(REPRESA ? [2400, 2400] : [2800, 2800])), new THREE.ShaderMaterial({ toneMapped: false, uniforms: { uAgua: G.uAgua, uMeio }, vertexShader: `uniform vec2 uMeio;void main(){gl_Position=projectionMatrix*viewMatrix*vec4(position.x+uMeio.x,${RIO_JOGO.outono ? '-4.2' : '-1.9'},position.y+uMeio.y,1.);}`, fragmentShader: 'uniform vec3 uAgua;void main(){gl_FragColor=vec4(uAgua,1.);}', side: THREE.DoubleSide })); f.frustumCulled = false; f.layers.set(1); f.renderOrder = 40; scene.add(f); L.fundo = f;
   Promise.all([imagem('img/longe_onda.webp'), imagem(arq('img/longe_beira.webp')), REPRESA ? imagem(arq('img/longe_luz.webp')).catch(() => null) : null]).then(([o, b, l]) => {
     W.tO.value = prepara(r, 512, 512, 'uniform sampler2D c;void main(){vec2 s=vec2(texture2D(c,vec2(u.x,u.y*.5)).r,texture2D(c,vec2(u.x,.5+u.y*.5)).r),d=(s-.5)*6.4;gl_FragColor=vec4(s,min(dot(d,d)/20.48,1.),1.);}', { c: val(o) }, { rep: 1, aniso: 4 }); o.dispose(); W.tB.value = beira; b.dispose(); if (l) W.tL.value = l;
     // espuma miúda: grumos e bolhinhas, calculada uma vez
