@@ -1,5 +1,6 @@
 // COLEÇÃO: cada carretilha, molinete e vara tem modelos. O de série vem de graça e não muda nada na pesca; os outros se compram só com moeda ganha pescando.
 // O modelo muda a cara da peça (rod.js) e soma uma ajuda pequena e dita na tela. A força que o conjunto aguenta continua sendo da vara, da linha e do líder.
+import { G } from './glob.js';
 const CH = 'pesqueiro.colecao.1'; export const PECAS = [], MARCAS = {}; let US = null, seg = 0;
 export const familia = (vara, carretel) => carretel === 'molinete' ? 'molinete' : vara === 'extra' || vara === 'fundo' ? 'redonda' : 'baixa';
 export const carregaColecao = async () => { if (PECAS.length) return; try { const d = await (await fetch('dados/colecao.json')).json(); PECAS.push(...d.pecas); Object.assign(MARCAS, d.marcas); } catch (e) { /* sem a coleção o jogo segue com as peças de série */ } };
@@ -11,7 +12,7 @@ export const minha = (p, diario) => !!p && (!p.preco || diario.tem('eq_' + p.id)
 /* na parede dá para ver a peça antes de comprar: só a figura muda */
 export const PROVA = {}; export const vista = fam => peca(PROVA[fam]) || usa(fam);
 /** soma do modelo da vara e do carretel. troca: { fam: id } para comparar antes de trocar */
-export function ajuda(vara, carretel, troca = {}) { const r = { lance: 1, rec: 1, curso: 1, firme: 0 }; if (vara === 'mao') return r; for (const f of [vara, familia(vara, carretel)]) { const p = peca(troca[f]) || vista(f); if (!p) continue; for (const k of ['lance', 'rec', 'curso']) r[k] *= p[k] || 1; r.firme += p.firme || 0; } return r; }
+export function ajuda(vara, carretel, troca = {}) { const r = { lance: 1, rec: 1, curso: 1, firme: 0 }; if (vara === 'mao' || G.justo) return r; /* disputa: tralha igual para todos */ for (const f of [vara, familia(vara, carretel)]) { const p = peca(troca[f]) || vista(f); if (!p) continue; for (const k of ['lance', 'rec', 'curso']) r[k] *= p[k] || 1; r.firme += p.firme || 0; } return r; }
 export const DIZ = p => [p.lance && `Joga ${Math.round((p.lance - 1) * 100)}% mais longe`, p.rec && `Recolhe ${Math.round((p.rec - 1) * 100)}% mais rápido`, p.curso && `Freio ${Math.round((p.curso - 1) * 100)}% mais macio`, p.firme && 'Fisgada mais firme'].filter(Boolean);
 /** o mesmo, curto e com a palavra da barra, para o cartão */
 export const CURTO = p => [p.lance && `Arremesso +${Math.round((p.lance - 1) * 100)}%`, p.rec && `Recolhimento +${Math.round((p.rec - 1) * 100)}%`, p.curso && `Freio macio +${Math.round((p.curso - 1) * 100)}%`, p.firme && 'Fisgada firme'].filter(Boolean);
