@@ -20,7 +20,7 @@ export const ESTAMPA_COLETE = [['lisa', 'Lisa'], ['camuflada', 'Camuflada'], ['e
 export const nomeCurto = v => String(v || '').replace(/[^\p{L}\p{N} .'-]/gu, '').replace(/\s+/g, ' ').trimStart().slice(0, 12);
 export const CORTE = [['curta', 'Manga curta'], ['comprida', 'Manga comprida']];
 export const PERNA = [['calca', 'Comprida'], ['bermuda', 'Bermuda']];
-export const BOTA = [['couro', 'Couro', '#6b5140'], ['preta', 'Preta', '#2a2a2c'], ['cafe', 'Café', '#3f2a1f'], ['caramelo', 'Caramelo', '#644a31']];
+export const BOTA = [['couro', 'Couro', '#6b5140'], ['preta', 'Preta', '#2a2a2c'], ['cafe', 'Café', '#1f1a17'], ['caramelo', 'Caramelo', '#644a31']];
 // manguito: tecido justo que protege do sol, do punho até por baixo da camisa
 export const MANGA = [['nada', 'Sem manguito', ''], ['branco', 'Branco', '#c9ccca'], ['cinza', 'Cinza', '#6f7679'], ['azul', 'Azul', '#46586a'], ['verde', 'Verde', '#4a5340'], ['preto', 'Preto', '#232528']];
 export const CABELO = [['castanho', 'Castanho', '#3a2a20'], ['preto', 'Preto', '#17161a'], ['claro', 'Castanho claro', '#7a5636'], ['grisalho', 'Grisalho', '#8f8f8f']], TOM = { castanho: null, preto: [.42, .42, .47], claro: [2.7, 1.75, .95], grisalho: [3.1, 3.1, 3.2] }; // tom = quanto cada cor cresce sobre o brilho do fio original
