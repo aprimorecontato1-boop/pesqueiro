@@ -25,5 +25,5 @@ export async function criarAcampamento({ grupo, eixo, metro = 1197 * 1, chao = T
   }, 'acampamento rio 2');
   const me = new THREE.Mesh(geo, mat); me.name = 'acampamento'; me.position.set(X0, 0, Z0); me.updateMatrixWorld(true); grupo.add(me); const so = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, map: tc, alphaTest: .5 })); so.position.copy(me.position); so.updateMatrixWorld(true); so.layers.set(5); so.name = 'sombra acampamento'; grupo.add(so);
   const obs = [[-2.9, 2.7, 1.75, 1.5], ...[-.55, 0, .55].map(k => [1.95 + k, 2.70, .36, .95]), [3.0, 3.40, .36, .42], [2.27, 3.53, .22, .35], [.9, 3.35, .5, .5], [2.95, 1.75, .28, .45], [.05, -.35, .36, .9], [1.25, -.75, .36, .9], [-.62, 1.75, .5, 1.0]].map(([x, z, r, h]) => { const [a, b] = mundo(x, z); return [a, b, r, chao(a, b) + h]; }); /* barraca, mesa, caixa térmica, galão, caixote, banco, cadeiras, varas */
-  return { x: X0, z: Z0, g, mundo, obstaculos: obs, malha: me, tri: M / 3 };
+  return { x: X0, z: Z0, g, mundo, obstaculos: obs, malha: me, tri: M / 3, tampa: { p: geo.attributes.position.array, ix: geo.index ? geo.index.array : Uint32Array.from({ length: geo.attributes.position.count }, (_, i) => i), dx: X0, dz: Z0, lo: 1.75, hi: 9 } /* toldo e alto da barraca: a câmera passa por baixo */ };
 }

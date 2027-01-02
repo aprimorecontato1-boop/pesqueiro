@@ -117,6 +117,23 @@ export const ESPECIES = {
   perca: { nome: 'Perca-do-nilo', kg: [6, 62], tipico: 20, vara: '80 lb', max: 33, rec: 1.05, curso: 1.35, forca: [2.80, .63], vel: 3.7, folego: 25, k: 18.8,
     isca: 'Peixe de isca no fundo', rig: 'boia', beliscos: [1, 2], entre: [.8, 1.6], janela: 1.5, tomada: 'arrasta', boca: 1.6, bocaMin: 16, bocaLeve: .7, espera: [9, 20],
     corrida: [3.8, 6.6], vira: .4, circula: .24, cabeca: .16, vem: .06, poste: .4, saltos: null, fundo: 1.3, arranque: .5, mole: 2.5, planta: .5, margem: 3 },
+  // Cabo San Lucas. Marlim-azul (Makaira nigricans), marlim-listrado (Kajikia audax), dourado-do-mar (Coryphaena hippurus) e peixe-galo (Nematistius pectoralis). Estimativa
+  marlim: { nome: 'Marlim-azul', kg: [60, 240], tipico: 110, vara: '80 lb', max: 33, rec: 1.05, curso: 1.35, forca: [2.62, .64], vel: 5.6, folego: 22, k: 7.2,
+    isca: 'Sardinha viva', rig: 'boia', beliscos: [0, 1], entre: [.7, 1.5], janela: 1.5, tomada: 'arrasta', boca: 1.5, bocaMin: 16, bocaLeve: .7, espera: [8, 18],
+    corrida: [3.4, 5.8], vira: .4, circula: .2, cabeca: .16, vem: .08, poste: 0.12, fundo: 0.5, arranque: .48, mole: 2.2, planta: 0.04, margem: 3,
+    saltos: { ini: 1, chance: 0.34, perto: .6, max: 9, h: [1.0, 1.9], pausa: 2.6, aviso: 0.8, solta: [.24, .58] } },
+  listrado: { nome: 'Marlim-listrado', kg: [25, 110], tipico: 52, vara: '80 lb', max: 30, rec: 1.05, curso: 1.35, forca: [2.60, .65], vel: 5.8, folego: 17, k: 6.2,
+    isca: 'Sardinha viva', rig: 'boia', beliscos: [0, 1], entre: [.7, 1.5], janela: 1.5, tomada: 'arrasta', boca: 1.5, bocaMin: 16, bocaLeve: .7, espera: [8, 18],
+    corrida: [3.6, 6.4], vira: .4, circula: .2, cabeca: .16, vem: .08, poste: 0.1, fundo: 0.4, arranque: .48, mole: 2.2, planta: 0.02, margem: 3,
+    saltos: { ini: 1, chance: 0.42, perto: .6, max: 11, h: [1.0, 2.0], pausa: 2.0, aviso: 0.7, solta: [.24, .58] } },
+  mahi: { nome: 'Dourado-do-mar', kg: [3, 20], tipico: 8, vara: '40 lb', max: 15, rec: 1.45, curso: 1.15, forca: [2.45, .66], vel: 5.4, folego: 15, k: 5.9,
+    isca: 'Isca artificial', rig: 'artificial', beliscos: [0, 0], entre: [.3, .4], janela: .8, tomada: 'explode', boca: 1.2, espera: [2.5, 6],
+    corrida: [1.6, 3], vira: .7, circula: .16, cabeca: .3, vem: .1, poste: .2, fundo: .35, arranque: .35,
+    saltos: { ini: 1, chance: 0.46, perto: .6, max: 9, h: [.9, 1.7], pausa: 1.4, aviso: 0.62, solta: [.24, .58] } },
+  galo: { nome: 'Peixe-galo', kg: [4, 32], tipico: 12, vara: '40 lb', max: 18, rec: 1.45, curso: 1.15, forca: [2.70, .66], vel: 4.8, folego: 18, k: 8.7,
+    isca: 'Isca artificial', rig: 'artificial', beliscos: [0, 0], entre: [.3, .4], janela: .8, tomada: 'explode', boca: 1.2, espera: [2.5, 6],
+    corrida: [2.4, 4.6], vira: .7, circula: .16, cabeca: .3, vem: .1, poste: .2, fundo: .35, arranque: .35,
+    saltos: { ini: 4, chance: 0.06, perto: .6, max: 1, h: [.3, .6], pausa: 6, aviso: 0.62, solta: [.24, .58] } },
   siluro: { nome: 'Siluro', kg: [8, 60], tipico: 24, vara: '80 lb', max: 36.3, rec: 1.05, curso: 1.35, forca: [2.85, .63], vel: 3.5, folego: 31, k: 6.7,
     isca: 'Peixe de isca no fundo', rig: 'boia', beliscos: [1, 2], entre: [.8, 1.6], janela: 1.5, tomada: 'arrasta', boca: 1.6, bocaMin: 16, bocaLeve: .7, espera: [9, 20],
     corrida: [3.8, 6.6], vira: .4, circula: .24, cabeca: .16, vem: .06, poste: .4, saltos: null, fundo: 1.3, arranque: .5, mole: 2.5, planta: .5, margem: 3 },
@@ -173,13 +190,17 @@ export const GENIO = {
   vundu: { vida: [3.5, 1.6, .75, 1, 1.2, .07], pf: [1.05, .95, 1.1, .8], erra: { folga: .6, teima: 1, pena: .3 }, cola: 1.3, arr: [4, 7], longa: .46, zig: .04, planta: .52, cab: [1.4, .36], finge: .12, medo: [6, 3], pier: .5, surto: .06 }, // corrida longa e pesada, depois gruda no fundo
   africano: { vida: [2.0, .8, .8, 2, 2, .09], pf: [1.15, .7, 1, .4], erra: { folga: .6, teima: 1, pena: .2 }, arr: [2, 3.6], longa: .22, zig: .22, planta: .30, cab: [2.4, .46], finge: .14, medo: [6, 2], pier: .4, surto: .12 }, // se enrola e sacode
   perca: { vida: [2.9, 1.25, .8, 2, 2.0, .10], pf: [1.2, .8, 1.1, .5], erra: { folga: .55, teima: 1.1, pena: .2 }, cola: 1.1, arr: [3, 5.2], longa: .42, zig: .10, planta: .24, cab: [2.6, .5], cabCorre: .5, finge: .18, medo: [7, 3], pier: .5, surto: .16 }, // arranca com força, sobe e sacode a cabeça fora d'água, depois corre para a pedra
+  marlim: { vida: [2.7, 1.1, .8, 2, 1.7, .10], pf: [1.5, .8, 1.14, .3], erra: { folga: .6, teima: 1.2, pena: .2 }, arr: [3.4, 6], longa: .44, zig: .16, planta: .04, cab: [2.6, .6], cabCorre: .8, finge: .24, medo: [9, 3], pier: .05, surto: .26 }, // dispara para o mar aberto, salta e sacode o bico
+  listrado: { vida: [2.4, .9, .8, 2, 2.2, .12], pf: [1.5, .7, 1.12, .2], erra: { folga: .6, teima: 1.2, pena: .2 }, arr: [3, 5.2], longa: .42, zig: .24, planta: 0, cab: [3.2, .6], cabCorre: .9, finge: .22, medo: [9, 3], pier: .05, surto: .32 }, // o que mais salta: anda em pé na água
+  mahi: { vida: [1.5, .5, .9, 2, 3.6, .15], pf: [1.5, .45, 1.08, 0], arr: [1.8, 3.2], longa: .34, zig: .55, planta: 0, cab: [5.2, .52], cabCorre: .9, finge: .16, medo: [7, 2], pier: .05, surto: .38 }, // rápido, pula e muda de rumo
+  galo: { vida: [1.9, .8, .95, 2, 2.9, .13], pf: [1.4, .6, 1.12, .2], erra: { folga: .6, teima: 1.3, pena: .2 }, arr: [2.4, 4.4], longa: .44, zig: .30, planta: .04, cab: [3.6, .48], cabCorre: .6, finge: .3, medo: [8, 3], pier: .05, surto: .32 }, // não pula: corre pela arrebentação sem parar
   siluro: { vida: [3.5, 1.5, .75, 1, 1.2, .07], pf: [1.05, .9, 1.1, .7], erra: { folga: .6, teima: 1, pena: .3 }, cola: 1.3, arr: [4, 7], longa: .48, zig: .05, planta: .48, cab: [1.5, .36], finge: .14, medo: [6, 3], pier: .5, surto: .06 }, // corre longe e gruda
   piraiba: { vida: [3.5, 1.5, .75, 1, 1.2, .07], pf: [1.05, .9, 1.1, .7], erra: { folga: .6, teima: 1, pena: .3 }, cola: 1.25, arr: [4.4, 7.4], longa: .56, zig: .04, planta: .36, cab: [1.4, .32], finge: .14, medo: [6, 3], pier: .4, surto: .07 }, // dispara no canal
   jau: { vida: [3.4, 1.7, .7, 1, 1, .06], pf: [1, 1, 1.1, .9], erra: { folga: .6, teima: 1, pena: .3 }, cola: 1.4, arr: [3.8, 6.4], longa: .36, zig: 0, planta: .66, cab: [1.3, .36], finge: .10, medo: [6, 3], pier: .55, surto: .05 }, // gruda na pedra
   pintado: { vida: [2.3, .75, .85, 2, 1.7, .12], pf: [1.2, .5, 1.04, .15], cola: 1.1, arr: [2, 3.6], longa: .26, zig: .12, planta: .10, cab: [2.9, .54], cabCorre: .6, finge: .18, medo: [6, 2], pier: .40, surto: .10 }, // cabeçada seca
 };
 // barranco: altura e grossura do corpo, em fração do comprimento (medidas nos modelos). É o que diz com quanta água cada peixe começa a raspar e com quanta ele deita
-const CORPO = { tilapia: [.345, .136], piau: [.279, .147], tambaqui: [.365, .171], tambacu: [.4, .156], pacu: [.423, .17], matrinxa: [.305, .139], dourado: [.267, .139], carpa: [.298, .169], capim: [.208, .145], cabecuda: [.241, .16], tucunare: [.265, .142], trairao: [.20, .15], pirarucu: [.186, .136], pirarara: [.222, .24], pintado: [.169, .158], siluro: [.191, .181], perca: [.214, .168], tigre: [.244, .147], vundu: [.173, .202], africano: [.152, .178], taimen: [.189, .147], lenok: [.205, .138], timalo: [.209, .127], bass: [.285, .164], crappie: [.345, .124], amia: [.172, .129], esturjao: [.155, .135], salmao: [.262, .151], truta: [.244, .148], piraiba: [.158, .150], jau: [.197, .224] };
+const CORPO = { tilapia: [.345, .136], piau: [.279, .147], tambaqui: [.365, .171], tambacu: [.4, .156], pacu: [.423, .17], matrinxa: [.305, .139], dourado: [.267, .139], carpa: [.298, .169], capim: [.208, .145], cabecuda: [.241, .16], tucunare: [.265, .142], trairao: [.20, .15], pirarucu: [.186, .136], pirarara: [.222, .24], pintado: [.169, .158], siluro: [.191, .181], marlim: [.226, .127], listrado: [.194, .127], mahi: [.247, .09], galo: [.269, .131], perca: [.214, .168], tigre: [.244, .147], vundu: [.173, .202], africano: [.152, .178], taimen: [.189, .147], lenok: [.205, .138], timalo: [.209, .127], bass: [.285, .164], crappie: [.345, .124], amia: [.172, .129], esturjao: [.155, .135], salmao: [.262, .151], truta: [.244, .148], piraiba: [.158, .150], jau: [.197, .224] };
 const GUINCHO = .2; // video: quanto a manivela arrasta sozinha, em fração do que a linha aguenta
 const DURA = 1.2; // video: ajuste geral de duração
 const CURSO = 1.9; // metros de linha que a ponta da vara ganha do ponto mais baixo ao mais alto (medido no corpo do jogo)

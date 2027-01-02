@@ -203,3 +203,6 @@ Peixe-tigre, vundu e bagre-africano: modelados e pintados do zero; fotos livres 
 
 Lago Nasser: o traçado das margens e as cores dos morros saem de imagem de satélite. Contains modified Copernicus Sentinel data 2021. Relevo: Copernicus DEM GLO-30, © DLR e.V. 2010-2014 e © Airbus Defence and Space GmbH 2014-2018, fornecido pela União Europeia e ESA. Pedras e palmeiras: modeladas do zero.
 Perca-do-nilo: modelada e pintada do zero; fotos do iNaturalist (170339702 e 336880517, CC BY) usadas só para medir e comparar a cor.
+
+Cabo San Lucas: o traçado da costa sai de imagem de satélite. Contains modified Copernicus Sentinel data 2021. Relevo: Copernicus DEM GLO-30, © DLR e.V. 2010-2014 e © Airbus Defence and Space GmbH 2014-2018, fornecido pela União Europeia e ESA. Costão, Arco e cactos: modelados do zero. Textura da rocha: marble_cliff_06, de Amal Kumar, Poly Haven (CC0).
+Marlim-azul, marlim-listrado, dourado-do-mar e peixe-galo: modelados e pintados do zero; fotos do iNaturalist usadas só para medir e comparar a cor.

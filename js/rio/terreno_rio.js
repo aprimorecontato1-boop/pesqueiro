@@ -9,7 +9,7 @@ export const fbm = (x, y, s = 0, o = 4) => { let a = .5, r = 0, p = 1; for (let 
 
 /** o mapa real encolhido por igual: curvas, ilha e praias iguais, rio de uns 65 m em vez de 155 (arremesso alcança a margem) */
 export const ESC = RIO_JOGO.esc;
-const BAIXO = !!RIO_JOGO.abeto;
+const BAIXO = !!RIO_JOGO.abeto, MAR = !!RIO_JOGO.mar;
 export let CAB = null;
 /** o jogo quer a água para -z e a partida em (0, 0): o mapa inteiro gira e anda para a beira da praia do acampamento ficar na origem. ox, oz = ponto do mapa; s, c = giro */
 export const GIRO = { ox: 0, oz: 0, s: 0, c: 1 }; const mx = (x, z) => GIRO.ox + GIRO.c * x + GIRO.s * z, mz = (x, z) => GIRO.oz - GIRO.s * x + GIRO.c * z, doMapa = (x, z) => { const a = x - GIRO.ox, b = z - GIRO.oz; return [GIRO.c * a - GIRO.s * b, GIRO.s * a + GIRO.c * b]; };
@@ -28,7 +28,7 @@ export function carregar(cab, bytes) {
   CAB = cab; X0 = cab.x0; Z0 = cab.z0; IC = 1 / cab.casa; T = cab.bloco; NBX = cab.nbx; NBZ = cab.nbz; GW = cab.g.w; GH = cab.g.h; IG = 1 / cab.g.casa;
   let o = 0; DIR = new Int16Array(ab, o, NBX * NBZ); o += NBX * NBZ * 2;
   const n = cab.blocos * (T + 1) * (T + 1); BL = new Int8Array(ab, o, n); o += n;
-  PROF = new Uint8Array(ab, o, GW * GH); o += GW * GH; PRAIA = new Uint8Array(ab, o, GW * GH); fechaCorte();
+  PROF = new Uint8Array(ab, o, GW * GH); o += GW * GH; PRAIA = new Uint8Array(ab, o, GW * GH); if (!MAR) fechaCorte();
 }
 /** onde o mapa do satélite acaba em cima da água sobrava um corte reto, sem margem nem árvore (a "mata preta" do fundo). Aqui o corte vira margem de verdade: terra que entra uns 20 m, com linha torta */
 export let CORTES = 0;
@@ -44,8 +44,8 @@ function fechaCorte() {
 }
 // distância lisa da grade (sem o ruído da linha)
 const dist0 = (x0, z0) => { const x = mx(x0, z0), z = mz(x0, z0);
-  const u = (x - X0) * IC, v = (z - Z0) * IC; if (!(u >= 0 && v >= 0 && u < NBX * T && v < NBZ * T)) return LONGE;
-  const i = u | 0, j = v | 0, bi = i / T | 0, bj = j / T | 0, b = DIR[bj * NBX + bi]; if (b < 0) return LONGE;
+  let u = (x - X0) * IC, v = (z - Z0) * IC; if (MAR) { u = Math.max(0, Math.min(NBX * T - .01, u)); v = Math.max(0, Math.min(NBZ * T - .01, v)); } if (!(u >= 0 && v >= 0 && u < NBX * T && v < NBZ * T)) return LONGE;
+  const i = u | 0, j = v | 0, bi = i / T | 0, bj = j / T | 0, b = DIR[bj * NBX + bi]; if (b < 0) return b === -2 ? -LONGE : LONGE;
   const k = b * (T + 1) * (T + 1) + (j - bj * T) * (T + 1) + i - bi * T, f = u - i, g = v - j;
   const a = LUT[BL[k] + 128], c = LUT[BL[k + T + 1] + 128], p = a + (LUT[BL[k + 1] + 128] - a) * f;
   return p + (c + (LUT[BL[k + T + 2] + 128] - c) * f - p) * g;
@@ -61,9 +61,9 @@ const grossa = (A, x0, z0) => { const x = mx(x0, z0), z = mz(x0, z0); let u = (x
   const i = u | 0, j = v | 0, k = j * GW + i, f = u - i, g = v - j, p = A[k] + (A[k + 1] - A[k]) * f; return p + (A[k + GW] + (A[k + GW + 1] - A[k + GW]) * f - p) * g; };
 /** a areia: 1 na clareira do acampamento e em pontas curtas das outras praias, 0 no resto (a praia do satélite ia longe demais) */
 let POSTO = false; const perto0 = (x, z) => x * x + z * z < 14400;
-export const praia = (x, z) => { let p = grossa(PRAIA, x, z) / 255; if (!POSTO || !p && !(RIO_JOGO.brejo && perto0(x, z))) return p; if (perto0(x, z)) { const w = (ruido(x * .11, z * .11, 83) - .5) * 5, q = Math.abs(x) + w; return Math.max(p, 1 - S(20, 26, q)) * (1 - S(10.5, 18, q)); } return p * S(.56, .70, ruido(x * .021, z * .021, 87)); };
+export const praia = (x, z) => { let p = grossa(PRAIA, x, z) / 255; if (MAR) return p; if (!POSTO || !p && !(RIO_JOGO.brejo && perto0(x, z))) return p; if (perto0(x, z)) { const w = (ruido(x * .11, z * .11, 83) - .5) * 5, q = Math.abs(x) + w; return Math.max(p, 1 - S(20, 26, q)) * (1 - S(10.5, 18, q)); } return p * S(.56, .70, ruido(x * .021, z * .021, 87)); };
 /** quantos metros de areia entre a água e o mato */
-export const areia = (x, z) => perto0(x, z) ? 12 - 7 * S(6, 14, Math.abs(x + 1)) + (ruido(x * .2, z * .2, 89) - .5) * 2 : 5;
+export const areia = (x, z) => MAR ? 60 : perto0(x, z) ? 12 - 7 * S(6, 14, Math.abs(x + 1)) + (ruido(x * .2, z * .2, 89) - .5) * 2 : 5;
 /** fundura do canal neste lugar, em metros (estimativa) */
 export const canal = (x, z) => grossa(PROF, x, z) / 20;
 
@@ -83,11 +83,11 @@ export const altura = (x, z) => {
     return -(barr + (rasa - barr) * p) - .02 - (ruido(x * .3, z * .3, 31) - .5) * .25 * S(2, 10, e); }
   let barr = 0, rasa = 0;
   if (p < 1) { const B = .5 + 1.5 * S(.2, .8, ruido(x * .018, z * .018, 43)); barr = BAIXO ? B * .52 * S(-.6, 5.2, d) : B * S(0, 2.4, d); /* rio de geleira: margem baixa de cascalho */ if (ALTO && d < 60) { const a = ALTO(x, z); if (a < 0) barr *= 1 + a; /* campo alagado: o capim encosta na água */ else if (a > 0) barr += a * (BAIXO ? .30 : 1) * (.62 * S(.1, 2.6, d) + .38 * S(2, 6.5, d)); } }
-  if (p > 0) rasa = .055 * (d < 14 ? d : 14) + .4 * S(10, 18, d);
+  if (p > 0) rasa = MAR ? .16 * (d < 5 ? d : 5) + .035 * (Math.max(5, Math.min(30, d)) - 5) + .25 * S(3, 9, d) * ruido(x * .11, z * .11, 91) : .055 * (d < 14 ? d : 14) + .4 * S(10, 18, d);
   return barr + (rasa - barr) * p - .02 + (fbm(x * .06, z * .06, 6, 2) - .5) * .7 * S(3, 14, d);
 };
 /** passa de 0 onde começa a mata fechada (na praia, só depois da areia) */
-export const mato = (x, z, d) => { if (GRADE) { const v = GRADE.mato(x, z); if (v === v) return v; } if (d === undefined) d = linha(x, z); const p = praia(x, z); return d - 2 - (p ? areia(x, z) * p : 0); };
+export const mato = (x, z, d) => { if (MAR) { const q = (.62 - praia(x, z)) * 6 + 1.2; return Math.min(q, linha(x, z) + 1.5); } /* só se anda na areia: o costão segura */ if (GRADE) { const v = GRADE.mato(x, z); if (v === v) return v; } if (d === undefined) d = linha(x, z); const p = praia(x, z); return d - 2 - (p ? areia(x, z) * p : 0); };
 /** 1 = barranco de terra, 0 = praia */
 export const degrau = (x, z) => 1 - praia(x, z);
 export const TRILHAS = [];
