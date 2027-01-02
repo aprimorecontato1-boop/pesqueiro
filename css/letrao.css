@@ -1,0 +1,18 @@
+/* Letra grande nas telas de tralha, roupas, caderno e fotos. A tela se arruma como num celular mais estreito, que ela já sabe fazer */
+@media (min-width:400px) and (orientation:portrait){.letrao #cabana .c-corpo,.letrao #cabana nav{zoom:1.17}}
+@media (max-width:399px) and (orientation:portrait){.letrao #cabana .c-corpo,.letrao #cabana nav{zoom:1.07}}
+@media (orientation:portrait){
+/* as fotos cedem lugar para a letra, e a tela inteira continua à vista */
+.letrao #cabana .t-pecas .t-im{height:72px}.letrao #cabana .t-pecas button{height:auto;min-height:0}
+.letrao #cabana .t-alvo .t-quem{padding-top:8px;padding-bottom:8px}.letrao #cabana .t-alvo .t-quem img{width:56px!important;min-width:0;height:auto}.letrao #cabana .t-alvo .t-quem{grid-template-columns:56px 1fr auto;gap:8px}.letrao #cabana .t-alvo .t-quem b{font-size:18px}.letrao #cabana .t-alvo .t-arr{flex-basis:96px;width:96px;font-size:16px}
+.letrao #cabana .t-abas b{font-size:14.5px;letter-spacing:-.01em;gap:3px;padding-left:2px;padding-right:2px}.letrao #cabana .t-abas b i{min-width:16px;width:16px;height:16px;font-size:12px}}
+@media (orientation:portrait){.letrao #cabana .t-pecas .t-im img{width:100%!important;height:100%!important;object-fit:contain!important;transform:none!important}}
+@media (orientation:portrait) and (max-height:780px){.letrao #cabana .t-pecas .t-im{height:46px}.letrao #cabana .t-abas b{font-size:13px}}
+@media (orientation:portrait){.letrao #pausa .cx{zoom:1.1}.letrao #pausa p{font-size:17px}.letrao #pausa h2{font-size:38px;margin-bottom:12px}.letrao #album p{font-size:18px}.letrao #album button{font-size:20px}.letrao .al-quadro b{font-size:22px}.letrao .f-ficha{zoom:1.1}}
+@media (orientation:portrait){.letrao #cabana .c-diz{font-size:17px}}
+@media (orientation:portrait) and (max-width:399px){.letrao #cabana .t-alvo .t-quem em{font-size:14px}}
+/* celular estreito: o nível não encosta no botão TV, com letra normal ou grande */
+@media (max-width:399px) and (orientation:portrait){#cabana .c-nv{max-width:112px!important}}
+/* a foto inteira cabe na moldura, seja qual for a altura */
+@media (orientation:portrait){.letrao #cabana .t-pecas .t-im{grid-template:100%/100%}}
+@media (orientation:portrait) and (max-width:399px){.letrao #cabana .t-abas b{font-size:12.5px;letter-spacing:-.025em;gap:2px;padding-left:0;padding-right:0}}
