@@ -2,16 +2,16 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Pesqueiro</title>
+<title>Fish Simulator</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10160f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Pesqueiro">
+<meta name="apple-mobile-web-app-title" content="Fish Simulator">
 <link rel="apple-touch-icon" href="img/icone180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="css/letras.css"><!-- letras dentro do jogo -->
+<link rel="preload" href="letras/raleway-latin-200-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="css/letras.css"><!-- letras dentro do jogo -->
 <link rel="stylesheet" href="css/painel.css">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/escolha.css"><!-- vara de mao -->
@@ -38,7 +38,7 @@
 <div id="painel"></div>
 <section id="abre">
   <div class="meio">
-    <h1>Pesqueiro</h1>
+    <h1>Fish Simulator</h1>
     <p>O lago da cabana, a Amazônia, o Pantanal, Três Marias, Paso de la Patria, o Rio Ebro, o Rio Kenai, o Rio Fraser, o Lago Okeechobee, o Rio Eg, o Rio Zambeze, o Lago Nasser e Cabo San Lucas. Vinte peixes, cada um com seu lugar e sua isca.</p>
     <button id="entrar" disabled>Carregando</button>
     <div id="barra" role="progressbar" aria-label="Carregando a cena"><i></i></div>

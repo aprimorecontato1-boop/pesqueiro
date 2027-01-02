@@ -6,7 +6,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#10160f;color:#f3f1e8;
 #abre.pronto{background:linear-gradient(#10160f00 45%,#10160fd9)}
 #abre[hidden]{display:none}
 #abre.sai{opacity:0;pointer-events:none}
-#abre h1{font:600 46px/1 'Barlow Condensed',Barlow,sans-serif;margin:0 0 8px}
+#abre h1{font:200 46px/1 Raleway,'Helvetica Neue',sans-serif;margin:0 0 8px}
 #abre p{margin:0 0 20px;max-width:32ch;color:#d9d8ca}
 #abre button,#teste button{font:600 18px/1 Barlow,sans-serif;color:#141a10;background:#e9c65a;border:0;border-radius:6px;padding:17px 26px;min-width:200px}
 #abre button:disabled{background:#3a4233;color:#c9ccba}

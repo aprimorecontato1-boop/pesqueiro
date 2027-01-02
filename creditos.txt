@@ -4,7 +4,7 @@ Poly Haven (polyhaven.com): texturas, árvores, plantas, pedras, toco, galhos e 
 Sons: Kenney (kenney.nl), autores do OpenGameArt e do Freesound (base FSD50K), licença CC0.
 Microsoft Rocketbox: base do corpo do pescador e movimentos, licença MIT, texto abaixo.
 three.js: desenho 3D, licença MIT, texto abaixo.
-Letras: Barlow e Barlow Condensed (The Barlow Project Authors, github.com/jpt/barlow), licença SIL Open Font 1.1, texto em letras/OFL.txt.
+Letras: Barlow e Barlow Condensed (The Barlow Project Authors, github.com/jpt/barlow), licença SIL Open Font 1.1, texto em letras/OFL.txt. Nome do jogo: Raleway (The Raleway Project Authors), mesma licença, texto em letras/OFL-Raleway.txt.
 
 ---- Microsoft Rocketbox ----
 MIT License
