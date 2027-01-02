@@ -233,7 +233,7 @@ export async function criarPescaria({ renderer, scene, cam, perto, agua, longe, 
     if (fase === 'rede') {
       const g = sstep(.80, .95, t), a = sstep(.90, 1.27, t), d = sstep(1.15, 1.50, t), s = sstep(1.72, 2.34, t), q = sstep(2.25, 2.85, t), y0 = corpo.pos.y; if (pou) rc.copy(pou.p); else noPe(rc, .5, 0, .3); rc.y = Math.max(perto.piso(rc.x, rc.z), y0 - .3) + .20; /* o saco encosta no chão com o peixe dentro, o aro um palmo acima */
       // mão (sempre por fora do ombro, para o cabo não atravessar o corpo): do cabo no chão, para a frente e para cima, traz de volta e baixa
-      rd.p.copy(rd.c0).addScaledVector(rd.d0, -rd.m); rd.p.y += .18 * g; rd.p.lerp(noPe(ra, .46, .40, .46), a).lerp(noPe(ra, .60, .34, .58), d).lerp(noPe(ra, .46, .44, .60), s).lerp(noPe(ra, .12, .50, rc.y - y0 + .18), q);
+      rd.p.copy(rd.c0).addScaledVector(rd.d0, -rd.m); rd.p.y += .18 * g; rd.p.lerp(noPe(ra, .46, .40, .46), a).lerp(noPe(ra, .60, .34, .58), d).lerp(noPe(ra, .64, .44, .56), s).lerp(noPe(ra, .12, .50, rc.y - y0 + .18), q);
       // aro: levanta, passa da ponta das tábuas, mergulha por baixo do peixe, sobe por fora da beira e volta para o colo
       rd.C.copy(rd.c0).lerp(noPe(ra, 1.16, .10, .72), a); rd.C.y += .10 * Math.sin(PI * a) + .14 * g * (1 - a); ra.copy(W.p).addScaledVector(W.n, lerp(.22, .04, sstep(1.35, 1.7, t))); ra.y = -.26; rd.C.lerp(ra, d); rb.copy(noPe(rb, .86, .10, .64)); rd.C.lerp(rb, s).addScaledVector(W.n, .24 * Math.sin(PI * s)); rd.C.lerp(rc, q);
       rd.d.copy(rd.C).sub(rd.p); const L = clamp(rd.d.length(), .36, 1.46); rd.d.normalize(); rd.C.copy(rd.p).addScaledVector(rd.d, L); redeP.copy(rd.C);
