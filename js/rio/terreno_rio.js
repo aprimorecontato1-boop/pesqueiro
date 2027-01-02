@@ -61,7 +61,7 @@ const grossa = (A, x0, z0) => { const x = mx(x0, z0), z = mz(x0, z0); let u = (x
   const i = u | 0, j = v | 0, k = j * GW + i, f = u - i, g = v - j, p = A[k] + (A[k + 1] - A[k]) * f; return p + (A[k + GW] + (A[k + GW + 1] - A[k + GW]) * f - p) * g; };
 /** a areia: 1 na clareira do acampamento e em pontas curtas das outras praias, 0 no resto (a praia do satélite ia longe demais) */
 let POSTO = false; const perto0 = (x, z) => x * x + z * z < 14400;
-export const praia = (x, z) => { let p = grossa(PRAIA, x, z) / 255; if (!POSTO || !p) return p; if (perto0(x, z)) { const w = (ruido(x * .11, z * .11, 83) - .5) * 5, q = Math.abs(x) + w; return Math.max(p, 1 - S(20, 26, q)) * (1 - S(10.5, 18, q)); } return p * S(.56, .70, ruido(x * .021, z * .021, 87)); };
+export const praia = (x, z) => { let p = grossa(PRAIA, x, z) / 255; if (!POSTO || !p && !(RIO_JOGO.brejo && perto0(x, z))) return p; if (perto0(x, z)) { const w = (ruido(x * .11, z * .11, 83) - .5) * 5, q = Math.abs(x) + w; return Math.max(p, 1 - S(20, 26, q)) * (1 - S(10.5, 18, q)); } return p * S(.56, .70, ruido(x * .021, z * .021, 87)); };
 /** quantos metros de areia entre a água e o mato */
 export const areia = (x, z) => perto0(x, z) ? 12 - 7 * S(6, 14, Math.abs(x + 1)) + (ruido(x * .2, z * .2, 89) - .5) * 2 : 5;
 /** fundura do canal neste lugar, em metros (estimativa) */
