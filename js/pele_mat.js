@@ -5,7 +5,7 @@
 //     atravessa  luz que passa por dentro (orelha e nariz); desligada em braço e mão
 //     tom     THREE.Color que multiplica a cor (para igualar a mão ao rosto)
 export function materialPele({ THREE, fx, cor, relevo, vert, comAo = false, tom, pelo = 0 /* 1: o A do relevo diz onde há pelo fino (braço e peito) */, gotas = 240 /* gotinhas de suor na largura da imagem */, suor = .34, macia = 1 /* quanto a luz por dentro alisa o relevo: rosto 1, braço menos (músculo e veia aparecem) */, chave = 'pelePescador', atravessa = !/raco|mao/i.test(chave) }) {
-  const im = relevo && relevo.image, proporcao = (im && im.width ? im.height / im.width : 1).toFixed(3), U = { tRel: { value: relevo || null }, uForca: { value: .38 }, uTom: { value: tom || new THREE.Color(1, 1, 1) }, uOleo: { value: 1 }, uMolhaP: { value: 0 }, uSuor: { value: new THREE.Vector2(gotas, suor) } };
+  const im = relevo && relevo.image, proporcao = (im && im.width ? im.height / im.width : 1).toFixed(3), U = { tRel: { value: relevo || null }, uForca: { value: .38 }, uTom: { value: tom || new THREE.Color(1, 1, 1) }, uOleo: { value: 1 }, uMolhaP: { value: 0 }, uSuor: { value: new THREE.Vector2(gotas, suor) }, uRosto: (globalThis.LUZP = globalThis.LUZP || { value: 4.2 }) };
   const m = fx(new THREE.MeshStandardMaterial({ map: cor, roughness: .55, metalness: 0 }), s => {
     Object.assign(s.uniforms, U); vert && vert(s);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
@@ -18,6 +18,7 @@ diffuseColor.rgb*=uTom;${relevo ? 'gRel=texture2D(tRel,vMapUv);' : 'gRel=vec4(.5
 // suor: gotinhas miúdas, juntas em manchas e só na pele oleosa; de longe somem sozinhas e não piscam
 vec2 c=vMapUv*uSuor.x*vec2(1.,${proporcao});float fw=max(length(dFdx(c)),length(dFdy(c))),pe=1.-smoothstep(.40,1.05,fw);if(pe>.01){vec2 i=floor(c),f=fract(c)-.5;vec3 q=fract(vec3(i.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);q=fract((q.xxy+q.yzz)*q.zyx);vec2 o=f-(q.xy-.5)*.55;float es=clamp(sqrt(length(v)*${proporcao}/max(length(t),1e-12)),.45,2.2);o*=vec2(es,1./es);float r=.13+.20*q.z,l=length(o)/r,mz=smoothstep(-.10,.35,sin(c.x*.23+2.*sin(c.y*.13))*sin(c.y*.19+1.7*sin(c.x*.11+1.)));gS=pe*(1.-smoothstep(.75,1.,l))*step(.42,fract(q.x*7.7+q.y*3.1))*mz*(1.-smoothstep(.54,.70,gRel.b))*smoothstep(.05,.13,dot(diffuseColor.rgb,vec3(.33)));o*=.85/r;gGota=normalize(normal+(t*o.x+v*o.y)*k);}}}` : ''}`)
       .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>
+uniform float uRosto;
 // luz sob a pele: o vermelho anda mais que o azul, então cada cor enxerga um relevo mais liso e passa um pouco da linha da sombra
 void RE_Pele(const in IncidentLight L,const in vec3 gp,const in vec3 gn,const in vec3 gv,const in vec3 gc,const in PhysicalMaterial mt,inout ReflectedLight r){
 float a=dot(gn,L.direction),b=dot(gLisa,L.direction);vec3 nl=mix(vec3(a),vec3(b),vec3(.85,.45,.25)*${macia.toFixed(2)}),w=vec3(.07,.045,.035);vec3 d=clamp((nl+w)/(1.+w),0.,1.);d*=mix(vec3(1.),d,vec3(.14,.05,.03));
@@ -27,7 +28,7 @@ ${pelo ? `// pelo fino contra a luz: um véu dourado na beirada\n{float fz=clamp
 #define LUZ_PASSA
 #undef RE_Direct
 #define RE_Direct RE_Pele`)
-      .replace('#include <aomap_fragment>', `reflectedLight.indirectDiffuse*=vec3(1.10,.985,.87)*1.38; // na sombra a pele fica quente, não cinza: a luz do céu volta tingida de sangue
+      .replace('#include <aomap_fragment>', `reflectedLight.indirectDiffuse*=vec3(1.06,1.,.95)*mix(uRosto*${comAo ? '1.' : chave === 'pelePeito' ? '.8' : '.62'},min(uRosto,1.5),smoothstep(.0,.16,dot(reflectedLight.directDiffuse,vec3(.3,.5,.2)))); // na sombra a pele fica quente, não cinza: a luz do céu volta tingida de sangue
 {float pl=smoothstep(.012,.075,dot(diffuseColor.rgb,vec3(.33)));reflectedLight.directSpecular*=pl;reflectedLight.indirectSpecular*=.6*(.15+.85*pl);} // pelo pintado na pele não brilha como pele
 ${comAo ? `{float ao=mix(1.,vAo,.88);vec3 mb=pow(vec3(max(ao,.02)),vec3(.90,.96,1.));reflectedLight.indirectDiffuse*=mb;reflectedLight.indirectSpecular*=ao*ao;reflectedLight.directDiffuse*=smoothstep(0.,.22,vAo);reflectedLight.directSpecular*=smoothstep(.05,.4,vAo);}` : ''}
 #if NUM_DIR_LIGHTS > 0

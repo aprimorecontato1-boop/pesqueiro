@@ -65,7 +65,7 @@ auto.registro = dt => {
   U('uLuaD', rumo(lua.el, lua.az)); { const q = rumo(lua.el, lua.az), l = [-q[2], 0, q[0]]; U('uLuaL', q.map((v, i) => -v * .80 + l[i] * .60)); } G.uLuaC.value = sstep(-.5, -8, el) * (1 - .92 * sstep(.15, .8, nu)); 
   { const s = c.sideral, f = LUGAR.lat * Math.PI / 180, o = (LUGAR.oeste - 270) * Math.PI / 180, cs = Math.cos(s), sn = Math.sin(s), cf = Math.cos(f), sf = Math.sin(f), ca = Math.cos(o), sa = Math.sin(o); // do céu das estrelas (x = ponto vernal, z = polo norte) para o jogo
     const zen = [cf * cs, cf * sn, sf], les = [-sn, cs, 0], nor = [-sf * cs, -sf * sn, cf]; /* x = sin(az+o), -z = cos(az+o) */ G.mEst.value.set(...les.map((v, i) => v * ca + nor[i] * sa), ...zen, ...les.map((v, i) => -(nor[i] * ca - v * sa))); }
-  L.noite = c.noite; L.F = F; L.V = V; return r;
+  L.noite = c.noite; { /* luz de rosto do pescador: cheia de dia, mais baixa de noite */ const k = 1 - .38 * clamp(c.noite || 0), g = globalThis; (g.LUZP = g.LUZP || { value: 0 }).value = 4.2 * k; (g.LUZB = g.LUZB || { value: 0 }).value = 3.6 * k; } L.F = F; L.V = V; return r;
 };
 /** com o tempo manual: devolve aos poucos os valores a mais ao neutro */
 export const semAuto = dt => { if (auto.on || kA <= 0 && G.uTeto2.value.w === 0) return; kA = Math.max(0, kA - dt / 1.2); G.uAuto.value = kA; const r = L.registro; G.uMataF.value = .10 + ((L.mf || .10) - .10) * kA; G.uCasaL.value.set(...mis([1, 1, 1], L.cs || [1, 1, 1], kA)); if (r) G.uEnvT.value.set(...mis([1, 1, 1], r.et, kA)); G.uGotaS.value.multiplyScalar(kA); G.uNoite.value *= kA; if (kA <= 0) { auto.c = null; G.uTeto2.value.w = 0; } };
